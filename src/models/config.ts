@@ -1,3 +1,6 @@
+import { BuildType } from "@/enums/misc";
+import type { HomeWidgetStateTuple } from "@/models/extension";
+
 export interface GameConfig {
   gameJava: {
     auto: boolean;
@@ -28,22 +31,39 @@ export interface GameConfig {
     enabled: boolean;
   };
   advanced: {
+    graphics: {
+      api: string;
+      renderer: string;
+    };
     customCommands: {
       minecraftArgument: string;
       precallCommand: string;
       wrapperLauncher: string;
       postExitCommand: string;
     };
+    proxy: {
+      enabled: boolean;
+      selectedType: string;
+      host: string;
+      port: number;
+    };
     jvm: {
-      args: string;
+      garbageCollector: string;
       javaPermanentGenerationSpace: number;
       environmentVariable: string;
+      args: string;
     };
     workaround: {
-      noJvmArgs: boolean;
       gameFileValidatePolicy: string;
+      autoCloseGameCrashWindow: string;
+      noJvmArgs: boolean;
       dontCheckJvmValidity: boolean;
       dontPatchNatives: boolean;
+      useLwjglUnsafeAgent: boolean;
+      useCustomAuthlibInjector: {
+        enabled: boolean;
+        path: string;
+      };
       useNativeGlfw: boolean;
       useNativeOpenal: boolean;
     };
@@ -53,33 +73,6 @@ export interface GameConfig {
 export interface GameDirectory {
   name: string;
   dir: string;
-}
-
-export enum LLMProviderType {
-  Ollama = "ollama",
-  OpenAiCompatible = "openAiCompatible",
-  Anthropic = "anthropic",
-  Gemini = "gemini",
-}
-
-export interface LLMParametersConfig {
-  temperature: number;
-  maxTokens: number;
-  topP: number;
-  frequencyPenalty: number;
-  presencePenalty: number;
-}
-
-export interface LLMProviderConfig {
-  id: string;
-  name: string;
-  enabled: boolean;
-  priority: number;
-  providerType: LLMProviderType;
-  baseUrl: string;
-  apiKey: string;
-  model: string;
-  parameters: LLMParametersConfig;
 }
 
 export interface LauncherConfig {
@@ -94,6 +87,9 @@ export interface LauncherConfig {
     isExePathAvailable: boolean;
     isChinaMainlandIp: boolean;
     allowFullLoginFeature: boolean;
+    // Build metadata, sourced from compile-time constants injected by build.rs.
+    buildType: BuildType;
+    buildCommitSha: string;
   };
   mocked: boolean;
   runCount: number;
@@ -103,10 +99,11 @@ export interface LauncherConfig {
       primaryColor: string;
       colorMode: "light" | "dark" | "system";
       useLiquidGlassDesign: boolean;
-      headNavStyle: string;
+      headNavStyle: "standard" | "simplified" | "adaptive";
     };
     font: {
       fontFamily: string;
+      logFontFamily: string;
       fontSize: number;
     };
     background: {
@@ -117,6 +114,7 @@ export interface LauncherConfig {
     accessibility: {
       invertColors: boolean;
       enhanceContrast: boolean;
+      reduceMotion: boolean;
     };
   };
   download: {
@@ -144,8 +142,10 @@ export interface LauncherConfig {
       language: string;
     };
     functionality: {
+      discoverPage: string;
       instancesNavType: string;
       launchPageQuickSwitch: boolean;
+      autoDownloadJava: boolean;
       resourceTranslation: boolean;
       translatedFilenamePrefix: boolean;
       skipFirstScreenOptions: boolean;
@@ -155,9 +155,16 @@ export interface LauncherConfig {
     };
   };
   intelligence: {
-    enabled: boolean;
-    activeProviderId: string;
-    providers: LLMProviderConfig[];
+    mcpServer: {
+      launcher: {
+        enabled: boolean;
+        port: number;
+      };
+    };
+  };
+  extension: {
+    enabled: string[];
+    homeWidgetState: HomeWidgetStateTuple[];
   };
   localGameDirectories: GameDirectory[];
   globalGameConfig: GameConfig;
@@ -205,8 +212,8 @@ export const defaultGameConfig: GameConfig = {
   },
   gameWindow: {
     resolution: {
-      width: 1280,
-      height: 720,
+      width: 854,
+      height: 480,
       fullscreen: false,
     },
     customTitle: "",
@@ -224,22 +231,39 @@ export const defaultGameConfig: GameConfig = {
     enabled: false,
   },
   advanced: {
+    graphics: {
+      api: "default",
+      renderer: "default",
+    },
     customCommands: {
       minecraftArgument: "",
       precallCommand: "",
       wrapperLauncher: "",
       postExitCommand: "",
     },
+    proxy: {
+      enabled: false,
+      selectedType: "http",
+      host: "",
+      port: 80,
+    },
     jvm: {
-      args: "",
+      garbageCollector: "auto",
       javaPermanentGenerationSpace: 0,
       environmentVariable: "",
+      args: "",
     },
     workaround: {
-      noJvmArgs: false,
       gameFileValidatePolicy: "normal",
+      autoCloseGameCrashWindow: "disabled",
+      noJvmArgs: false,
       dontCheckJvmValidity: false,
       dontPatchNatives: false,
+      useLwjglUnsafeAgent: true,
+      useCustomAuthlibInjector: {
+        enabled: false,
+        path: "",
+      },
       useNativeGlfw: false,
       useNativeOpenal: false,
     },
@@ -258,6 +282,8 @@ export const defaultConfig: LauncherConfig = {
     isExePathAvailable: true,
     isChinaMainlandIp: false,
     allowFullLoginFeature: false,
+    buildType: BuildType.Dev,
+    buildCommitSha: "",
   },
   mocked: true,
   runCount: -1,
@@ -267,20 +293,22 @@ export const defaultConfig: LauncherConfig = {
       primaryColor: "blue",
       colorMode: "light",
       useLiquidGlassDesign: false,
-      headNavStyle: "standard",
+      headNavStyle: "adaptive",
     },
     font: {
       fontFamily: "%built-in",
       fontSize: 100,
+      logFontFamily: "%built-in",
     },
     background: {
-      choice: "%built-in:Jokull",
+      choice: "%built-in:Florwyn",
       randomCustom: false,
-      autoDarken: true,
+      autoDarken: false,
     },
     accessibility: {
       invertColors: false,
       enhanceContrast: false,
+      reduceMotion: false,
     },
   },
   download: {
@@ -308,8 +336,10 @@ export const defaultConfig: LauncherConfig = {
       language: "zh-Hans",
     },
     functionality: {
+      discoverPage: "on",
       instancesNavType: "instance",
       launchPageQuickSwitch: true,
+      autoDownloadJava: true,
       resourceTranslation: true,
       translatedFilenamePrefix: true,
       skipFirstScreenOptions: false,
@@ -318,16 +348,23 @@ export const defaultConfig: LauncherConfig = {
       autoPurgeLauncherLogs: true,
     },
   },
-  globalGameConfig: { ...defaultGameConfig },
-  localGameDirectories: [{ name: "Current", dir: ".minecraft/" }],
   intelligence: {
-    enabled: false,
-    activeProviderId: "",
-    providers: [],
+    mcpServer: {
+      launcher: {
+        enabled: true,
+        port: 18970,
+      },
+    },
   },
+  extension: {
+    enabled: [],
+    homeWidgetState: [],
+  },
+  localGameDirectories: [{ name: "Current", dir: ".minecraft/" }],
+  globalGameConfig: defaultGameConfig,
   discoverSourceEndpoints: [
-    ["https://mc.sjtu.cn/api-sjmcl/article", true],
-    ["https://mc.sjtu.cn/api-sjmcl/article/mua", true],
+    ["https://www.mualliance.cn/news/api-sjmcl/article", true],
+    ["https://api.jsumc.fun/sjmcl?type=tribee&src=535", true],
   ],
   extraJavaPaths: [],
   suppressedDialogs: [],
@@ -372,24 +409,4 @@ export interface VersionMetaInfo {
 export const defaultVersionMetaInfo: VersionMetaInfo = {
   version: "",
   fileName: "",
-};
-
-export const defaultLLMParameters = {
-  temperature: 0.7,
-  maxTokens: 4096,
-  topP: 1.0,
-  frequencyPenalty: 0.0,
-  presencePenalty: 0.0,
-};
-
-export const defaultLLMProviderConfig: LLMProviderConfig = {
-  id: "",
-  name: "",
-  enabled: true,
-  priority: 0,
-  providerType: LLMProviderType.OpenAiCompatible,
-  baseUrl: "",
-  apiKey: "",
-  model: "",
-  parameters: { ...defaultLLMParameters },
 };

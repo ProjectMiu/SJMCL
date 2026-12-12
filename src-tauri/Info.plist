@@ -14,9 +14,61 @@
         </array>
       </dict>
     </array>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+      <dict>
+        <key>CFBundleTypeName</key>
+        <string>Modrinth Modpack</string>
+        <key>CFBundleTypeRole</key>
+        <string>Editor</string>
+        <key>LSHandlerRank</key>
+        <string>Default</string>
+        <key>LSItemContentTypes</key>
+        <array>
+          <string>com.modrinth.mrpack</string>
+        </array>
+      </dict>
+    </array>
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+      <dict>
+        <key>UTTypeIdentifier</key>
+        <string>com.modrinth.mrpack</string>
+        <key>UTTypeTagSpecification</key>
+        <dict>
+          <key>public.filename-extension</key>
+          <array>
+            <string>mrpack</string>
+          </array>
+          <key>public.mime-type</key>
+          <string>application/zip</string>
+        </dict>
+        <key>UTTypeDescription</key>
+        <string>Modrinth Modpack</string>
+        <key>UTTypeConformsTo</key>
+        <array>
+          <string>public.zip-archive</string>
+        </array>
+      </dict>
+    </array>
+    <key>CFBundleLocalizations</key>
+    <array>
+      <string>en</string>
+      <string>es</string>
+      <string>fr</string>
+      <string>ja</string>
+      <string>ko</string>
+      <string>ru</string>
+      <string>zh-Hans</string>
+      <string>zh-Hant</string>
+    </array>
+    <key>CFBundleAllowMixedLocalizations</key>
+    <true/>
     <key>NSCameraUsageDescription</key>
     <string>A Minecraft mod wants to access your camera.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>A Minecraft mod wants to access your microphone.</string>
+    <key>UIDesignRequiresCompatibility</key>
+    <true/>
   </dict>
 </plist>

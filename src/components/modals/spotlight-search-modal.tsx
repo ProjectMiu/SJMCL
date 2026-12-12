@@ -19,11 +19,11 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
+import Fuse from "fuse.js";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuSearch } from "react-icons/lu";
-import stringSimilarity from "string-similarity";
 import CountTag from "@/components/common/count-tag";
 import Empty from "@/components/common/empty";
 import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
@@ -36,7 +36,7 @@ import { OtherResourceSource, OtherResourceType } from "@/enums/resource";
 import { OtherResourceInfo } from "@/models/resource";
 import { ResourceService } from "@/services/resource";
 import { generatePlayerDesc } from "@/utils/account";
-import { generateInstanceDesc } from "@/utils/instance";
+import { generateInstanceDesc, getInstanceIconSrc } from "@/utils/instance";
 import { translateTag } from "@/utils/resource";
 
 interface SearchResult {
@@ -54,12 +54,16 @@ interface SearchResult {
   resourceType?: OtherResourceType;
 }
 
+const normalizeText = (value: string): string =>
+  value.normalize("NFKC").toLowerCase().trim();
+
 const SpotlightSearchModal: React.FC<Omit<ModalProps, "children">> = ({
   ...props
 }) => {
   // constants for online resource search
-  const RESOURCES_PER_REQUEST = 3;
-  const MIN_RELEVANCE_SCORE = 0.45;
+  const RESOURCES_PER_REQUEST = 6;
+  const FUSE_THRESHOLD = 0.4;
+  const MAX_SEARCH_RESULT_SCORE = 0.4;
   const MAX_SEARCH_RESULTS = 3;
 
   const { t } = useTranslation();
@@ -169,16 +173,23 @@ const SpotlightSearchModal: React.FC<Omit<ModalProps, "children">> = ({
             (instance) =>
               ({
                 type: "instance",
-                icon: instance.iconSrc,
+                icon: getInstanceIconSrc(
+                  instance.iconSrc,
+                  instance.versionPath
+                ),
                 title: instance.name,
                 description: generateInstanceDesc(instance),
-                url: `/instances/details/${encodeURIComponent(instance.id)}`,
+                action: () =>
+                  router.push({
+                    pathname: "/instances/details/[id]",
+                    query: { id: instance.id },
+                  }),
               }) as SearchResult
           ) || [];
 
       return [...routingHistoryMatches, ...playerMatches, ...instanceMatches];
     },
-    [getPlayerList, getInstanceList, history, t]
+    [getPlayerList, getInstanceList, history, router, t]
   );
 
   const handleResourceSearch = useCallback(
@@ -241,10 +252,11 @@ const SpotlightSearchModal: React.FC<Omit<ModalProps, "children">> = ({
 
   const performNetworkSearch = useCallback(
     async (query: string, signal?: AbortSignal): Promise<SearchResult[]> => {
-      if (!query.trim()) return [];
+      const normalizedQuery = normalizeText(query);
+      if (normalizedQuery.length < 2) return [];
 
       // Priority resource types for network search - performs concurrent searches
-      // 4 resource types * 2 sources * 3 results per request = 24 results before filtering
+      // 4 resource types * 2 sources * 6 results per request = 48 results before filtering
       const priorityResourceTypes = [
         OtherResourceType.Mod,
         OtherResourceType.ModPack,
@@ -275,25 +287,36 @@ const SpotlightSearchModal: React.FC<Omit<ModalProps, "children">> = ({
               return [];
             }
 
-            return response.data.list
-              .map((resource) => {
-                const relevanceScore = Math.max(
-                  stringSimilarity.compareTwoStrings(
-                    query.toLowerCase(),
-                    resource.name.toLowerCase()
-                  ),
-                  stringSimilarity.compareTwoStrings(
-                    query,
-                    resource.translatedName || ""
-                  )
-                );
+            const fuse = new Fuse(response.data.list, {
+              includeScore: true,
+              ignoreLocation: true,
+              minMatchCharLength: 2,
+              threshold: FUSE_THRESHOLD,
+              keys: [
+                { name: "name", weight: 0.5 },
+                { name: "translatedName", weight: 0.5 },
+                { name: "tags", weight: 0.1 },
+              ],
+              getFn: (resource, path) => {
+                switch (Array.isArray(path) ? path[0] : path) {
+                  case "name":
+                    return normalizeText(resource.name);
+                  case "translatedName":
+                    return normalizeText(resource.translatedName || "");
+                  case "tags":
+                    return Array.isArray(resource.tags)
+                      ? resource.tags.map((tag) => normalizeText(tag))
+                      : [];
+                  default:
+                    return "";
+                }
+              },
+            });
 
-                return { resource, relevanceScore };
-              })
-              .filter(
-                ({ relevanceScore }) => relevanceScore > MIN_RELEVANCE_SCORE
-              )
-              .map(({ resource }) => convertResourceToSearchResult(resource));
+            return fuse
+              .search(normalizedQuery)
+              .filter(({ score }) => (score ?? 1) <= MAX_SEARCH_RESULT_SCORE)
+              .map(({ item }) => convertResourceToSearchResult(item));
           })
         );
 
@@ -334,7 +357,8 @@ const SpotlightSearchModal: React.FC<Omit<ModalProps, "children">> = ({
       searchAbortControllerRef.current.abort();
     }
 
-    if (!queryText.trim()) {
+    const normalizedQuery = normalizeText(queryText);
+    if (!normalizedQuery || normalizedQuery.length < 2) {
       setNetworkSearchResults([]);
       setIsSearching(false);
       searchAbortControllerRef.current = null;
@@ -470,7 +494,7 @@ const SpotlightSearchModal: React.FC<Omit<ModalProps, "children">> = ({
   };
 
   return (
-    <Modal scrollBehavior="inside" {...props}>
+    <Modal scrollBehavior="inside" returnFocusOnClose={false} {...props}>
       <ModalOverlay />
       <ModalContent>
         <ModalHeader>

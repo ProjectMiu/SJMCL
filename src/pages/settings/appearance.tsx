@@ -41,15 +41,28 @@ const AppearanceSettingsPage = () => {
   const toast = useToast();
   const appearanceConfigs = config.appearance;
   const primaryColor = appearanceConfigs.theme.primaryColor;
+  const builtInBgPrefix = "%built-in:";
   const selectedBgKey = appearanceConfigs.background.choice.replace(
-    "%built-in:",
+    builtInBgPrefix,
     ""
   );
+
+  const [fonts, setFonts] = useState<string[]>([]);
 
   const [customBgList, setCustomBgList] = useState<Record<string, string>[]>(
     []
   );
   const [bgCacheKey, setBgCacheKey] = useState(0);
+
+  useEffect(() => {
+    const handleRetrieveFontList = async () => {
+      const res = await UtilsService.retrieveFontList();
+      if (res.status === "success") {
+        setFonts(["%built-in", ...res.data]);
+      }
+    };
+    handleRetrieveFontList();
+  }, []);
 
   const handleRetrieveCustomBackgroundList = useCallback(() => {
     appDataDir()
@@ -131,7 +144,7 @@ const AppearanceSettingsPage = () => {
 
           let newSelectedBgKey;
           if (customBgList.length === 1) {
-            newSelectedBgKey = "%built-in:Jokull";
+            newSelectedBgKey = `${builtInBgPrefix}Florwyn`;
             if (appearanceConfigs.background.randomCustom)
               update("appearance.background.randomCustom", false);
           } else {
@@ -156,7 +169,7 @@ const AppearanceSettingsPage = () => {
   };
 
   const HeadNavStyleMenu = () => {
-    const headNavStyleTypes = ["standard", "simplified"];
+    const headNavStyleTypes = ["standard", "simplified", "adaptive"];
 
     return (
       <MenuSelector
@@ -177,25 +190,19 @@ const AppearanceSettingsPage = () => {
     );
   };
 
-  const FontFamilyMenu = () => {
-    const [fonts, setFonts] = useState<string[]>([]);
+  const buildFontName = (font: string) => {
+    return font === "%built-in"
+      ? t("AppearanceSettingsPage.font.settings.fontFamily.default")
+      : font;
+  };
 
-    useEffect(() => {
-      const handleRetrieveFontList = async () => {
-        const res = await UtilsService.retrieveFontList();
-        if (res.status === "success") {
-          setFonts(["%built-in", ...res.data]);
-        }
-      };
-      handleRetrieveFontList();
-    }, []);
-
-    const buildFontName = (font: string) => {
-      return font === "%built-in"
-        ? t("AppearanceSettingsPage.font.settings.fontFamily.default")
-        : font;
-    };
-
+  const FontFamilyMenu = ({
+    value,
+    onChange,
+  }: {
+    value: string;
+    onChange: (v: string) => void;
+  }) => {
     return (
       <MenuSelector
         options={fonts.map((font) => ({
@@ -209,11 +216,10 @@ const AppearanceSettingsPage = () => {
             </Text>
           ),
         }))}
-        value={buildFontName(appearanceConfigs.font.fontFamily)}
-        onSelect={(value) =>
-          update("appearance.font.fontFamily", value as string)
-        }
-        placeholder={buildFontName(appearanceConfigs.font.fontFamily)}
+        value={value}
+        onSelect={(v) => onChange(v as string)}
+        placeholder={buildFontName(value)}
+        isLazy
         menuListProps={{ maxH: "40vh", overflowY: "auto" }}
       />
     );
@@ -313,7 +319,7 @@ const AppearanceSettingsPage = () => {
   };
 
   const PresetBackgroundList = () => {
-    const presetBgList = ["Jokull", "SJTU-eastgate", "GNLXC"];
+    const presetBgList = ["Florwyn", "SJTU-eastgate"];
 
     return (
       <Wrap spacing={3.5} justify="right">
@@ -321,10 +327,13 @@ const AppearanceSettingsPage = () => {
           <WrapItem key={bg}>
             <BackgroundCard
               bgAlt={bg}
-              bgSrc={`/images/backgrounds/${bg}.jpg`}
+              bgSrc={`/images/backgrounds/${bg}-thumbnail.jpg`}
               selected={selectedBgKey === bg}
               onSelect={() =>
-                update("appearance.background.choice", `%built-in:${bg}`)
+                update(
+                  "appearance.background.choice",
+                  `${builtInBgPrefix}${bg}`
+                )
               }
               label={t(
                 `AppearanceSettingsPage.background.presetBgList.${bg}.name`
@@ -458,7 +467,34 @@ const AppearanceSettingsPage = () => {
       items: [
         {
           title: t("AppearanceSettingsPage.font.settings.fontFamily.title"),
-          children: <FontFamilyMenu />,
+          children: (
+            <FontFamilyMenu
+              value={appearanceConfigs.font.fontFamily}
+              onChange={(v) => update("appearance.font.fontFamily", v)}
+            />
+          ),
+        },
+        {
+          title: t("AppearanceSettingsPage.font.settings.logFontFamily.title"),
+          description: (
+            <Text
+              fontFamily={
+                appearanceConfigs.font.logFontFamily !== "%built-in"
+                  ? appearanceConfigs.font.logFontFamily
+                  : "'Courier New', monospace"
+              }
+              fontSize="xs"
+              className="secondary-text"
+            >
+              [11:45:14] [Render thread/INFO]: Preparing spawn area: 23%
+            </Text>
+          ),
+          children: (
+            <FontFamilyMenu
+              value={appearanceConfigs.font.logFontFamily}
+              onChange={(v) => update("appearance.font.logFontFamily", v)}
+            />
+          ),
         },
         // font size settings cannot work in Windows now: https://github.com/UNIkeEN/SJMCL/issues/376
         ...(config.basicInfo.osType !== "windows"
@@ -495,7 +531,9 @@ const AppearanceSettingsPage = () => {
                 update("appearance.background.randomCustom", e.target.checked);
                 if (
                   e.target.checked &&
-                  appearanceConfigs.background.choice.startsWith("%built-in:")
+                  appearanceConfigs.background.choice.startsWith(
+                    builtInBgPrefix
+                  )
                 ) {
                   update(
                     "appearance.background.choice",
@@ -555,6 +593,23 @@ const AppearanceSettingsPage = () => {
               onChange={(e) => {
                 update(
                   "appearance.accessibility.enhanceContrast",
+                  e.target.checked
+                );
+              }}
+            />
+          ),
+        },
+        {
+          title: t(
+            "AppearanceSettingsPage.accessibility.settings.reduceMotion.title"
+          ),
+          children: (
+            <Switch
+              colorScheme={primaryColor}
+              isChecked={appearanceConfigs.accessibility.reduceMotion}
+              onChange={(e) => {
+                update(
+                  "appearance.accessibility.reduceMotion",
                   e.target.checked
                 );
               }}

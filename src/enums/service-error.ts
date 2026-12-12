@@ -1,6 +1,7 @@
 export enum AccountServiceError {
   Duplicate = "DUPLICATE",
   Expired = "EXPIRED",
+  FullLoginUnavailable = "FULL_LOGIN_UNAVAILABLE",
   Invalid = "INVALID",
   NotFound = "NOT_FOUND",
   TextureError = "TEXTURE_ERROR",
@@ -10,6 +11,13 @@ export enum AccountServiceError {
   NoDownloadApi = "NO_DOWNLOAD_API",
   SaveError = "SAVE_ERROR",
   NoMinecraftProfile = "NO_MINECRAFT_PROFILE",
+  XstsBanned = "XSTS_BANNED",
+  XstsParentalRestriction = "XSTS_PARENTAL_RESTRICTION",
+  XstsNoXboxAccount = "XSTS_NO_XBOX_ACCOUNT",
+  XstsTermsNotAccepted = "XSTS_TERMS_NOT_ACCEPTED",
+  XstsRegionBanned = "XSTS_REGION_BANNED",
+  XstsChildAccount = "XSTS_CHILD_ACCOUNT",
+  XstsUnknownError = "XSTS_UNKNOWN_ERROR",
 }
 
 export enum InstanceError {
@@ -44,6 +52,10 @@ export enum InstanceError {
   ProcessorExecutionFailed = "PROCESSOR_EXECUTION_FAILED",
   SemaphoreAcquireFailed = "SEMAPHORE_ACQUIRE_FAILED",
   LoaderInstallerNotFound = "LOADER_INSTALLER_NOT_FOUND",
+  InstallationInstanceMismatch = "INSTALLATION_INSTANCE_MISMATCH",
+  ModLoaderChanged = "MOD_LOADER_CHANGED",
+  OptifineMissing = "OPTIFINE_MISSING",
+  OptifineChanged = "OPTIFINE_CHANGED",
 }
 
 export enum ConfigServiceError {
@@ -68,6 +80,7 @@ export enum ResourceServiceError {
 
 export enum LaunchServiceError {
   ModLoaderNotInstalled = "MOD_LOADER_NOT_INSTALLED",
+  OptifineNotInstalled = "OPTIFINE_NOT_INSTALLED",
   NoSuitableJava = "NO_SUITABLE_JAVA",
   SelectedJavaUnavailable = "SELECTED_JAVA_UNAVAILABLE",
   GameFilesIncomplete = "GAME_FILES_INCOMPLETE",

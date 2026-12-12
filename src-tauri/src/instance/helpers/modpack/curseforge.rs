@@ -1,21 +1,19 @@
+use async_trait::async_trait;
+use serde::{Deserialize, Serialize};
+use sjmcl_types::error::{SJMCLError, SJMCLResult};
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
 use std::str::FromStr;
-
-use async_trait::async_trait;
-use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_http::reqwest;
 use zip::ZipArchive;
 
-use crate::error::{SJMCLError, SJMCLResult};
-use crate::instance::helpers::modpack::misc::{ModpackManifest, ModpackMetaInfo};
+use crate::download::DownloadTask;
+use crate::instance::helpers::modpack::import::{ModpackManifest, ModpackMetaInfo};
 use crate::instance::models::misc::{InstanceError, ModLoader, ModLoaderType};
-use crate::resource::helpers::curseforge::misc::CurseForgeProject;
+use crate::resource::helpers::curseforge::misc::{CURSEFORGE_API_KEY, CurseForgeProject};
 use crate::resource::models::OtherResourceSource;
-use crate::tasks::download::DownloadParam;
-use crate::tasks::PTaskParam;
 
 #[derive(Deserialize, Serialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -138,7 +136,7 @@ impl ModpackManifest for CurseForgeManifest {
     &self,
     app: &AppHandle,
     instance_path: &Path,
-  ) -> SJMCLResult<Vec<PTaskParam>> {
+  ) -> SJMCLResult<Vec<DownloadTask>> {
     let client = app.state::<reqwest::Client>();
     let instance_path = instance_path.to_path_buf();
 
@@ -152,7 +150,7 @@ impl ModpackManifest for CurseForgeManifest {
         let class_id = {
           let project_resp = client
             .get(format!("https://api.curseforge.com/v1/mods/{project_id}"))
-            .header("x-api-key", env!("SJMCL_CURSEFORGE_API_KEY"))
+            .header("x-api-key", CURSEFORGE_API_KEY.as_str())
             .header("accept", "application/json")
             .send()
             .await
@@ -166,7 +164,7 @@ impl ModpackManifest for CurseForgeManifest {
             .get(format!(
               "https://api.curseforge.com/v1/mods/{project_id}/files/{file_id}"
             ))
-            .header("x-api-key", env!("SJMCL_CURSEFORGE_API_KEY"))
+            .header("x-api-key", CURSEFORGE_API_KEY.as_str())
             .header("accept", "application/json")
             .send()
             .await
@@ -195,20 +193,23 @@ impl ModpackManifest for CurseForgeManifest {
           .and_then(|hs| hs.iter().find(|h| h.algo == 1))
           .map(|h| h.value.clone());
 
-        let task_param = PTaskParam::Download(DownloadParam {
-          src: url::Url::parse(&download_url).map_err(|_| InstanceError::InvalidSourcePath)?,
+        let task_param = DownloadTask {
+          sources: vec![
+            url::Url::parse(&download_url).map_err(|_| InstanceError::InvalidSourcePath)?,
+          ],
           sha1,
           dest: instance_path
             .join(match class_id {
-              Some(12) => "resourcepacks",
+              Some(12) | Some(6945) => "resourcepacks",
               Some(6552) => "shaderpacks",
               _ => "mods",
             })
             .join(&file_manifest.data.file_name),
           filename: Some(file_manifest.data.file_name.clone()),
-        });
+          size: None,
+        };
 
-        Ok::<PTaskParam, SJMCLError>(task_param)
+        Ok::<DownloadTask, SJMCLError>(task_param)
       }
     });
 

@@ -1,4 +1,4 @@
-import { ModLoaderType } from "@/enums/instance";
+import { ExportModpackFormat, ModLoaderType } from "@/enums/instance";
 import { OtherResourceSource } from "@/enums/resource";
 
 export enum ModLoaderStatus {
@@ -38,6 +38,7 @@ export interface InstanceSummary {
   supportQuickPlay: boolean;
   useSpecGameConfig: boolean;
   isVersionIsolated: boolean;
+  modpackVersion?: string;
 }
 
 export interface ModpackMetaInfo {
@@ -48,6 +49,23 @@ export interface ModpackMetaInfo {
   modpackType: OtherResourceSource;
   clientVersion: string;
   modLoader?: ModLoader;
+}
+
+export interface ModpackFileList {
+  all: string[];
+  unchecked: string[];
+}
+
+export interface ExportModpackOptions {
+  format: ExportModpackFormat;
+  name: string;
+  version: string;
+  author?: string;
+  description?: string;
+  packWithLauncher?: boolean;
+  minMemory?: number;
+  noCreateRemoteFiles?: boolean;
+  skipCurseForgeRemoteFiles?: boolean;
 }
 
 export interface GameServerInfo {
@@ -65,12 +83,14 @@ export interface GameServerInfo {
 export interface LocalModInfo {
   iconSrc: string;
   enabled: boolean;
+  modId: string;
   name: string;
   translatedName?: string;
   version: string;
   loaderType: ModLoaderType;
   fileName: string;
   filePath: string;
+  relativePath: string;
   description?: string;
   translatedDescription?: string;
   potentialIncompatibility: boolean;
@@ -86,6 +106,7 @@ export interface ResourcePackInfo {
 export interface SchematicInfo {
   name: string;
   filePath: string;
+  relativePath: string;
 }
 
 export interface ShaderPackInfo {

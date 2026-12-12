@@ -31,7 +31,7 @@ const InstanceSettingsPage = () => {
   const router = useRouter();
   const toast = useToast();
   const { t } = useTranslation();
-  const { config } = useLauncherConfig();
+  const { config, update } = useLauncherConfig();
   const primaryColor = config.appearance.theme.primaryColor;
   const { openGenericConfirmDialog } = useSharedModals();
 
@@ -43,26 +43,49 @@ const InstanceSettingsPage = () => {
     updateSummaryInContext,
     gameConfig: instanceGameConfig,
     handleUpdateInstanceConfig,
-    handleRestoreInstanceGameConfig,
+    handleResetInstanceGameConfig,
   } = useInstanceSharedData();
   const useSpecGameConfig = summary?.useSpecGameConfig || false;
 
   const handleRenameInstance = useCallback(
-    (name: string) => {
+    async (name: string) => {
       if (!instanceId) return;
-      InstanceService.renameInstance(instanceId, name).then((response) => {
-        if (response.status === "success") {
-          updateSummaryInContext("versionPath", response.data);
-          updateSummaryInContext("name", name);
-        } else
-          toast({
-            title: response.message,
-            description: response.details,
-            status: "error",
-          });
-      });
+      const response = await InstanceService.renameInstance(instanceId, name);
+      if (response.status === "success") {
+        const newInstanceId = instanceId.replace(/:[^:]*$/, `:${name}`);
+
+        await router.replace(
+          {
+            pathname: router.pathname,
+            query: { ...router.query, id: newInstanceId },
+          },
+          undefined,
+          { shallow: true }
+        );
+
+        // Sync frontend state after both backend state and route id are updated.
+        updateSummaryInContext("versionPath", response.data);
+        updateSummaryInContext("name", name);
+        updateSummaryInContext("id", newInstanceId);
+
+        if (config.states.shared.selectedInstanceId === instanceId) {
+          update("states.shared.selectedInstanceId", newInstanceId);
+        } // update in frontend to prevent error toast
+      } else
+        toast({
+          title: response.message,
+          description: response.details,
+          status: "error",
+        });
     },
-    [instanceId, toast, updateSummaryInContext]
+    [
+      config.states.shared.selectedInstanceId,
+      instanceId,
+      router,
+      toast,
+      update,
+      updateSummaryInContext,
+    ]
   );
 
   const instanceSpecSettingsGroups: OptionItemGroupProps[] = [
@@ -170,8 +193,8 @@ const InstanceSettingsPage = () => {
         ...(useSpecGameConfig && instanceGameConfig
           ? [
               {
-                title: t("InstanceSettingsPage.restoreSettings"),
-                description: t("InstanceSettingsPage.restoreSettingsDesc"),
+                title: t("InstanceSettingsPage.resetSettings"),
+                description: t("InstanceSettingsPage.resetSettingsDesc"),
                 children: (
                   <Button
                     colorScheme="red"
@@ -179,16 +202,16 @@ const InstanceSettingsPage = () => {
                     size="xs"
                     onClick={() => {
                       openGenericConfirmDialog({
-                        title: t("RestoreInstanceConfigConfirmDialog.title"),
-                        body: t("RestoreInstanceConfigConfirmDialog.body"),
+                        title: t("ResetInstanceConfigConfirmDialog.title"),
+                        body: t("ResetInstanceConfigConfirmDialog.body"),
                         isAlert: true,
-                        onOKCallback: handleRestoreInstanceGameConfig,
+                        onOKCallback: handleResetInstanceGameConfig,
                         showSuppressBtn: true,
-                        suppressKey: "restoreInstanceSpecConfig",
+                        suppressKey: "resetInstanceSpecConfig",
                       });
                     }}
                   >
-                    {t("InstanceSettingsPage.restore")}
+                    {t("InstanceSettingsPage.reset")}
                   </Button>
                 ),
               },
@@ -218,7 +241,7 @@ const InstanceSettingsPage = () => {
 
   return (
     <Box height="100%" overflowY="auto">
-      <VStack overflow="auto" align="stretch" spacing={4} flex="1">
+      <VStack overflow="clip" align="stretch" spacing={4} flex="1">
         {instanceSpecSettingsGroups.map((group, index) => (
           <OptionItemGroup
             title={group.title}
@@ -231,7 +254,7 @@ const InstanceSettingsPage = () => {
             <Trans
               i18nKey="InstanceSettingsPage.tipsToGlobal.content"
               components={{
-                terms: (
+                toGlobal: (
                   <Link
                     color={`${primaryColor}.500`}
                     onClick={() => {

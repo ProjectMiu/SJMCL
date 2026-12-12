@@ -4,16 +4,16 @@
     "windows": [
       {
         "label": "main",
-        "title": " ",
+        "title": "SJMC Launcher",
         "url": "/",
         "width": 800,
         "height": 550,
         "minWidth": 800,
         "minHeight": 550,
         "center": true,
-        "transparent": true,
+        "transparent": false,
         "decorations": false,
-        "dragDropEnabled": false
+        "dragDropEnabled": true
       },
       {
         "label": "game_error",
@@ -25,6 +25,8 @@
         "minWidth": 640,
         "minHeight": 440,
         "center": true,
+        "transparent": false,
+        "decorations": false,
         "dragDropEnabled": false
       },
       {
@@ -37,6 +39,8 @@
         "minWidth": 640,
         "minHeight": 440,
         "center": true,
+        "transparent": false,
+        "decorations": false,
         "dragDropEnabled": false
       }
     ]

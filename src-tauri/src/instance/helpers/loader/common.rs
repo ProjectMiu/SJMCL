@@ -1,24 +1,29 @@
+use sjmcl_types::error::{SJMCLError, SJMCLResult};
 use std::fs::File;
 use std::io::Read;
 use std::path::PathBuf;
 use std::process::Command;
-use std::sync::Mutex;
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 use zip::ZipArchive;
 
-use crate::error::SJMCLResult;
+use crate::download::DownloadTask;
 use crate::instance::helpers::client_json::{LibrariesValue, McClientInfo};
+use crate::instance::helpers::loader::cleanroom::install_cleanroom_loader;
 use crate::instance::helpers::loader::fabric::install_fabric_loader;
-use crate::instance::helpers::loader::forge::{install_forge_loader, InstallProfile};
+use crate::instance::helpers::loader::forge::{ProcessorsValue, install_forge_loader};
 use crate::instance::helpers::loader::neoforge::install_neoforge_loader;
 use crate::instance::helpers::loader::quilt::install_quilt_loader;
 use crate::instance::helpers::misc::get_instance_game_config;
 use crate::instance::models::misc::{Instance, InstanceError, ModLoader, ModLoaderType};
 use crate::launch::helpers::file_validator::merge_library_lists;
 use crate::launch::helpers::jre_selector::select_java_runtime;
-use crate::launcher_config::models::JavaInfo;
+use crate::launch::helpers::misc::get_separator;
 use crate::resource::models::SourceType;
-use crate::tasks::PTaskParam;
+
+pub struct InstallPlan {
+  pub tasks: Vec<DownloadTask>,
+  pub processors: Vec<ProcessorsValue>,
+}
 
 pub fn add_library_entry(
   libraries: &mut Vec<LibrariesValue>,
@@ -41,7 +46,7 @@ pub async fn install_mod_loader(
   lib_dir: PathBuf,
   mods_dir: PathBuf,
   client_info: &mut McClientInfo,
-  task_params: &mut Vec<PTaskParam>,
+  task_params: &mut Vec<DownloadTask>,
   is_install_fabric_api: Option<bool>,
   is_install_qf_api: Option<bool>,
 ) -> SJMCLResult<()> {
@@ -75,7 +80,18 @@ pub async fn install_mod_loader(
       .await
     }
     ModLoaderType::Forge => {
-      install_forge_loader(priority, game_version, loader, lib_dir.clone(), task_params).await
+      install_forge_loader(
+        &app,
+        priority,
+        game_version,
+        loader,
+        lib_dir.clone(),
+        task_params,
+      )
+      .await
+    }
+    ModLoaderType::Cleanroom => {
+      install_cleanroom_loader(priority, loader, lib_dir.clone(), task_params).await
     }
     ModLoaderType::NeoForge => {
       install_neoforge_loader(priority, loader, lib_dir, task_params).await
@@ -88,17 +104,17 @@ pub async fn execute_processors(
   app: &AppHandle,
   instance: &Instance,
   client_info: &McClientInfo,
-  install_profile: &InstallProfile,
+  processors: &[ProcessorsValue],
 ) -> SJMCLResult<()> {
-  let javas_state = app.state::<Mutex<Vec<JavaInfo>>>();
-  let javas = javas_state.lock()?.clone();
+  if processors.is_empty() {
+    return Ok(());
+  }
 
   let game_config = get_instance_game_config(app, instance);
 
   let selected_java = select_java_runtime(
     app,
-    &game_config.game_java,
-    &javas,
+    Some(&game_config.game_java),
     instance,
     client_info
       .java_version
@@ -107,21 +123,23 @@ pub async fn execute_processors(
   )
   .await?;
 
-  for processor in &install_profile.processors {
-    let mut archive = ZipArchive::new(File::open(processor.jar.clone())?)?;
-    let mut manifest = archive.by_name("META-INF/MANIFEST.MF")?;
-    let mut manifest_content = String::new();
-    manifest.read_to_string(&mut manifest_content)?;
-    let main_class = manifest_content
-      .lines()
-      .find_map(|line| {
-        if line.starts_with("Main-Class: ") {
-          Some(line.trim_start_matches("Main-Class: ").trim())
-        } else {
-          None
-        }
-      })
-      .ok_or(InstanceError::MainClassNotFound)?;
+  for processor in processors {
+    let main_class = {
+      let mut archive = ZipArchive::new(File::open(processor.jar.clone())?)?;
+      let mut manifest = archive.by_name("META-INF/MANIFEST.MF")?;
+      let mut manifest_content = String::new();
+      manifest.read_to_string(&mut manifest_content)?;
+      manifest_content
+        .lines()
+        .find_map(|line| {
+          if line.starts_with("Main-Class: ") {
+            Some(line.trim_start_matches("Main-Class: ").trim().to_string())
+          } else {
+            None
+          }
+        })
+        .ok_or(InstanceError::MainClassNotFound)?
+    };
     let mut cmd_base = Command::new(selected_java.exec_path.clone());
     #[cfg(target_os = "windows")]
     {
@@ -133,20 +151,19 @@ pub async fn execute_processors(
     let mut classpath_arr = processor.classpath.clone();
     classpath_arr.push(processor_path.to_string_lossy().to_string());
 
-    #[cfg(target_os = "windows")]
-    let classpath = classpath_arr.join(";");
-    #[cfg(not(target_os = "windows"))]
-    let classpath = classpath_arr.join(":");
+    let classpath = classpath_arr.join(get_separator());
 
     let args = &processor.args;
 
-    cmd_base.arg("-cp").arg(&classpath).arg(main_class);
+    cmd_base.arg("-cp").arg(&classpath).arg(&main_class);
 
     for arg in args {
       cmd_base.arg(arg);
     }
 
-    let output = cmd_base.output()?;
+    let output = tokio::task::spawn_blocking(move || cmd_base.output())
+      .await
+      .map_err(|error| SJMCLError(error.to_string()))??;
 
     if !output.status.success() {
       eprintln!(

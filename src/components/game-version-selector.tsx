@@ -20,9 +20,9 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuEarth, LuRefreshCcw, LuSearch } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import CountTag from "@/components/common/count-tag";
 import Empty from "@/components/common/empty";
+import LogoLoader from "@/components/common/logo-loader";
 import {
   OptionItemProps,
   VirtualOptionItemGroup,
@@ -36,7 +36,7 @@ import { GameClientResourceInfo } from "@/models/resource";
 import { ISOToDatetime } from "@/utils/datetime";
 import { getGameVersionWikiLink } from "@/utils/wiki";
 
-export const gameTypesToIcon: Record<string, string> = {
+const gameTypesToIcon: Record<string, string> = {
   release: "JEIcon_Release.png",
   snapshot: "JEIcon_Snapshot.png",
   old_beta: "StoneOldBeta.png",
@@ -44,15 +44,11 @@ export const gameTypesToIcon: Record<string, string> = {
 };
 
 interface GameVersionSelectorProps extends BoxProps {
-  initialGameType?: string;
-  initialGameId?: string;
   selectedVersion: GameClientResourceInfo | undefined;
   onVersionSelect: (version: GameClientResourceInfo) => void;
 }
 
 export const GameVersionSelector: React.FC<GameVersionSelectorProps> = ({
-  initialGameType,
-  initialGameId,
   selectedVersion,
   onVersionSelect,
   ...props
@@ -69,9 +65,7 @@ export const GameVersionSelector: React.FC<GameVersionSelectorProps> = ({
   >([]);
   const [counts, setCounts] = useState<Map<string, number>>();
   const [selectedTypes, setSelectedTypes] = useState<Set<string>>(
-    initialGameType
-      ? new Set([initialGameType])
-      : new Set(config.states.gameVersionSelector.gameTypes)
+    new Set(config.states.gameVersionSelector.gameTypes)
   );
   const [searchText, setSearchText] = useState("");
   const [mounted, setMounted] = useState(false);
@@ -80,14 +74,10 @@ export const GameVersionSelector: React.FC<GameVersionSelectorProps> = ({
     getGameVersionList(true)
       .then((data) => {
         if (data === GetStateFlag.Cancelled) return;
-        let initialVersion = data?.find((v) => v.id === initialGameId);
-        if (initialVersion) {
-          onVersionSelect(initialVersion);
-        }
         setVersions(data || []);
       })
       .catch((e) => setVersions([] as GameClientResourceInfo[]));
-  }, [getGameVersionList, initialGameId, onVersionSelect]);
+  }, [getGameVersionList]);
 
   useEffect(() => {
     if (!mounted) {
@@ -238,8 +228,8 @@ export const GameVersionSelector: React.FC<GameVersionSelectorProps> = ({
       </HStack>
       <Section overflow="auto" flexGrow={1} h="100%">
         {isLoading ? (
-          <Center mt={8}>
-            <BeatLoader size={16} color="gray" />
+          <Center h="100%">
+            <LogoLoader />
           </Center>
         ) : selectedTypes.size === 0 || filteredVersions.length === 0 ? (
           <Empty withIcon={false} size="sm" />

@@ -1,21 +1,21 @@
-use crate::instance::constants::INSTANCE_CFG_FILE_NAME;
-use crate::instance::helpers::game_version::{compare_game_versions, get_major_game_version};
-use crate::launcher_config::models::GameConfig;
-use crate::storage::{load_json_async, save_json_async};
-use crate::utils::image::ImageWrapper;
 use serde::{Deserialize, Serialize};
+use sjmcl_types::storage::{load_json_async, save_json_async};
 use std::cmp::{Ord, Ordering, PartialOrd};
 use std::path::PathBuf;
 use std::str::FromStr;
 use strum_macros::Display;
 use tauri::AppHandle;
 
+use crate::instance::constants::INSTANCE_CFG_FILE_NAME;
+use crate::instance::helpers::game_version::{compare_game_versions, get_major_game_version};
+use crate::launcher_config::models::GameConfig;
+use crate::utils::image::ImageWrapper;
+
 #[derive(Debug, Deserialize, Serialize)]
 pub enum InstanceSubdirType {
   Assets,
   Libraries,
   Mods,
-  NativeLibraries,
   ResourcePacks,
   Root,
   Saves,
@@ -25,12 +25,13 @@ pub enum InstanceSubdirType {
   ShaderPacks,
 }
 
-#[derive(Debug, PartialEq, Clone, Copy, Deserialize, Serialize, Default, Display)]
+#[derive(Debug, PartialEq, Eq, Clone, Copy, Deserialize, Serialize, Default, Display)]
 pub enum ModLoaderType {
   #[default]
   Unknown,
   Fabric,
   Forge,
+  Cleanroom,
   LegacyForge,
   NeoForge,
   LiteLoader,
@@ -45,6 +46,7 @@ impl FromStr for ModLoaderType {
       "unknown" => Ok(ModLoaderType::Unknown),
       "fabric" => Ok(ModLoaderType::Fabric),
       "forge" => Ok(ModLoaderType::Forge),
+      "cleanroom" => Ok(ModLoaderType::Cleanroom),
       "legacyforge" => Ok(ModLoaderType::LegacyForge),
       "neoforge" => Ok(ModLoaderType::NeoForge),
       "liteloader" => Ok(ModLoaderType::LiteLoader),
@@ -59,7 +61,8 @@ impl ModLoaderType {
     match self {
       ModLoaderType::Unknown => "/images/icons/JEIcon_Release.png",
       ModLoaderType::Fabric => "/images/icons/Fabric.png",
-      ModLoaderType::Forge | ModLoaderType::LegacyForge => "/images/icons/Anvil.png",
+      ModLoaderType::Forge | ModLoaderType::LegacyForge => "/images/icons/Forge.png",
+      ModLoaderType::Cleanroom => "/images/icons/Cleanroom.png",
       ModLoaderType::NeoForge => "/images/icons/NeoForge.png",
       ModLoaderType::LiteLoader => "/images/icons/LiteLoader.png",
       ModLoaderType::Quilt => "/images/icons/Quilt.png",
@@ -67,7 +70,7 @@ impl ModLoaderType {
   }
 }
 
-#[derive(Debug, PartialEq, Deserialize, Clone, Serialize, Default)]
+#[derive(Debug, PartialEq, Eq, Deserialize, Clone, Serialize, Default)]
 pub enum ModLoaderStatus {
   NotDownloaded, // mod loader's library has not been downloaded
   DownloadFailed, /* mod loader's library download process failed (including processor installation failed)
@@ -80,8 +83,8 @@ pub enum ModLoaderStatus {
 }
 
 structstruck::strike! {
-  #[strikethrough[derive(Debug, PartialEq, Clone, Deserialize, Serialize, Default)]]
-  #[strikethrough[serde(rename_all = "camelCase", deny_unknown_fields, default)]]
+  #[strikethrough[derive(Debug, PartialEq, Eq, Clone, Deserialize, Serialize, Default)]]
+  #[strikethrough[serde(rename_all = "camelCase", default)]]
   pub struct Instance {
     pub id: String,
     pub name: String,
@@ -103,6 +106,7 @@ structstruck::strike! {
     pub use_spec_game_config: bool,
     // if use_spec_game_config is false, this field is ignored
     pub spec_game_config: Option<GameConfig>,
+    pub modpack_version: Option<String>,
   }
 }
 
@@ -141,6 +145,7 @@ pub struct InstanceSummary {
   pub support_quick_play: bool,
   pub use_spec_game_config: bool,
   pub is_version_isolated: bool,
+  pub modpack_version: Option<String>,
 }
 
 impl InstanceSummary {
@@ -170,6 +175,7 @@ impl InstanceSummary {
         .is_ge(),
       use_spec_game_config: instance.use_spec_game_config,
       is_version_isolated,
+      modpack_version: instance.modpack_version.clone(),
     }
   }
 }
@@ -179,12 +185,14 @@ impl InstanceSummary {
 pub struct LocalModInfo {
   pub icon_src: ImageWrapper,
   pub enabled: bool,
+  pub mod_id: String,
   pub name: String,
   pub translated_name: Option<String>,
   pub version: String,
   pub loader_type: ModLoaderType,
   pub file_name: String,
   pub file_path: PathBuf,
+  pub relative_path: PathBuf,
   pub description: String,
   pub translated_description: Option<String>,
   pub potential_incompatibility: bool,
@@ -212,7 +220,7 @@ impl Ord for LocalModInfo {
   }
 }
 
-#[derive(Debug, PartialEq, Clone, Deserialize, Serialize, Default)]
+#[derive(Debug, PartialEq, Eq, Clone, Deserialize, Serialize, Default)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ResourcePackInfo {
   pub name: String,
@@ -222,21 +230,22 @@ pub struct ResourcePackInfo {
   pub file_path: PathBuf,
 }
 
-#[derive(Debug, PartialEq, Clone, Deserialize, Serialize, Default)]
+#[derive(Debug, PartialEq, Eq, Clone, Deserialize, Serialize, Default)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SchematicInfo {
   pub name: String,
   pub file_path: PathBuf,
+  pub relative_path: PathBuf,
 }
 
-#[derive(Debug, PartialEq, Clone, Deserialize, Serialize, Default)]
+#[derive(Debug, PartialEq, Eq, Clone, Deserialize, Serialize, Default)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ShaderPackInfo {
   pub file_name: String,
   pub file_path: PathBuf,
 }
 
-#[derive(Debug, PartialEq, Clone, Deserialize, Serialize, Default)]
+#[derive(Debug, PartialEq, Eq, Clone, Deserialize, Serialize, Default)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ScreenshotInfo {
   pub file_name: String,
@@ -274,13 +283,16 @@ pub enum InstanceError {
   UnsupportedModLoader,
   NotSupportChangeModLoader,
   MainClassNotFound,
-  InstallationDuplicated,
   ProcessorExecutionFailed,
   SemaphoreAcquireFailed,
   LoaderInstallerNotFound,
+  InstallationInstanceMismatch,
+  ModLoaderChanged,
+  OptifineMissing,
+  OptifineChanged,
 }
 
-#[derive(Debug, PartialEq, Clone, Deserialize, Serialize, Default)]
+#[derive(Debug, PartialEq, Eq, Clone, Deserialize, Serialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct OptiFine {
   pub filename: String,
@@ -289,3 +301,10 @@ pub struct OptiFine {
 }
 
 impl std::error::Error for InstanceError {}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ModpackFileList {
+  pub all: Vec<String>,
+  pub unchecked: Vec<String>,
+}

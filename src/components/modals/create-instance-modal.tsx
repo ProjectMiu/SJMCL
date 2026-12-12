@@ -54,20 +54,14 @@ export const gameTypesToIcon: Record<string, string> = {
 export const loaderTypesToIcon: Record<string, string> = {
   Unknown: "",
   Fabric: "/images/icons/Fabric.png",
-  Forge: "/images/icons/Anvil.png", // differ from that in mod-loader-selector
+  Forge: "/images/icons/Forge.png",
+  Cleanroom: "/images/icons/Cleanroom.png",
   NeoForge: "/images/icons/NeoForge.png",
   OptiFine: "/images/icons/OptiFine.png",
   Quilt: "/images/icons/Quilt.png",
 };
 
-interface CreateInstanceModalProps extends Omit<ModalProps, "children"> {
-  initialGameType?: string;
-  initialGameId?: string;
-}
-
-export const CreateInstanceModal: React.FC<CreateInstanceModalProps> = ({
-  initialGameType,
-  initialGameId,
+export const CreateInstanceModal: React.FC<Omit<ModalProps, "children">> = ({
   ...modalProps
 }) => {
   const { t } = useTranslation();
@@ -98,6 +92,7 @@ export const CreateInstanceModal: React.FC<CreateInstanceModalProps> = ({
 
   useEffect(() => {
     setSelectedModLoader(defaultModLoaderResourceInfo);
+    setSelectedOptiFine(undefined);
     setInstanceName("");
     setInstanceDescription("");
     setInstanceIconSrc(
@@ -157,8 +152,6 @@ export const CreateInstanceModal: React.FC<CreateInstanceModalProps> = ({
       <>
         <ModalBody>
           <GameVersionSelector
-            initialGameType={initialGameType}
-            initialGameId={initialGameId}
             selectedVersion={selectedGameVersion}
             onVersionSelect={setSelectedGameVersion}
           />
@@ -179,15 +172,7 @@ export const CreateInstanceModal: React.FC<CreateInstanceModalProps> = ({
         </ModalFooter>
       </>
     );
-  }, [
-    initialGameId,
-    initialGameType,
-    modalProps.onClose,
-    primaryColor,
-    selectedGameVersion,
-    setActiveStep,
-    t,
-  ]);
+  }, [modalProps.onClose, primaryColor, selectedGameVersion, setActiveStep, t]);
 
   const step2Content = useMemo(() => {
     return (
@@ -386,6 +371,7 @@ export const CreateInstanceModal: React.FC<CreateInstanceModalProps> = ({
     <Modal
       scrollBehavior="inside"
       size={{ base: "2xl", lg: "3xl", xl: "4xl" }}
+      returnFocusOnClose={false}
       {...modalProps}
     >
       <ModalOverlay />

@@ -2,16 +2,18 @@ import { invoke } from "@tauri-apps/api/core";
 import { InstanceSubdirType } from "@/enums/instance";
 import { GameConfig, GameDirectory } from "@/models/config";
 import {
+  ExportModpackOptions,
   GameServerInfo,
   InstanceSummary,
   LocalModInfo,
+  ModpackFileList,
   ModpackMetaInfo,
   ResourcePackInfo,
   SchematicInfo,
   ScreenshotInfo,
   ShaderPackInfo,
 } from "@/models/instance/misc";
-import { LevelData, WorldInfo } from "@/models/instance/world";
+import { WorldDetails, WorldInfo } from "@/models/instance/world";
 import {
   GameClientResourceInfo,
   ModLoaderResourceInfo,
@@ -47,7 +49,8 @@ export class InstanceService {
    * @param {string} [modpackPath] - Optional path to the modpack archive file.
    * @param {boolean} [isInstallFabricApi] - Optional flag to indicate whether to install Fabric API (only valid when modLoader is Fabric).
    * @param {boolean} [isInstallQfApi] - Optional flag to indicate whether to install QFAPI / QSL (only valid when modLoader is Quilt).
-   * @returns {Promise<InvokeResponse<null>>}
+   * @param {string} [modpackVersion] - Optional modpack version to use.
+   * @returns {Promise<InvokeResponse<string>>} The initial download task group ID.
    */
   @responseHandler("instance")
   static async createInstance(
@@ -60,8 +63,9 @@ export class InstanceService {
     optifine?: OptiFineResourceInfo,
     modpackPath?: string,
     isInstallFabricApi?: boolean,
-    isInstallQfApi?: boolean
-  ): Promise<InvokeResponse<null>> {
+    isInstallQfApi?: boolean,
+    modpackVersion?: string
+  ): Promise<InvokeResponse<string>> {
     return await invoke("create_instance", {
       directory,
       name,
@@ -73,6 +77,7 @@ export class InstanceService {
       modpackPath,
       isInstallFabricApi,
       isInstallQfApi,
+      modpackVersion,
     });
   }
 
@@ -112,15 +117,15 @@ export class InstanceService {
   }
 
   /**
-   * RESTORE the instance game config to use current global game config.
+   * RESET the instance game config to use current global game config.
    * @param {string} instanceId - The ID of the instance.
    * @returns {Promise<InvokeResponse<void>>}
    */
   @responseHandler("instance")
-  static async restoreInstanceGameConfig(
+  static async resetInstanceGameConfig(
     instanceId: string
   ): Promise<InvokeResponse<void>> {
-    return await invoke("restore_instance_game_config", {
+    return await invoke("reset_instance_game_config", {
       instanceId,
     });
   }
@@ -139,6 +144,31 @@ export class InstanceService {
     return await invoke("retrieve_instance_subdir_path", {
       instanceId,
       dirType,
+    });
+  }
+
+  /**
+   * READ a file under the specified instance directory type.
+   * @param {string} instanceId - The instance ID.
+   * @param {InstanceSubdirType} dirType - The directory type.
+   * @param {string} path - Relative path under the instance directory.
+   * @param {"string" | "base64"} [mode="string"] - Read mode, default=`string`; `string` reads UTF-8 text, while `base64` returns binary bytes encoded as base64.
+   * @returns {Promise<InvokeResponse<string>>}
+   *
+   * This command is mainly designed for extensions, CLI and external agents.
+   */
+  @responseHandler("instance")
+  static async readInstanceFile(
+    instanceId: string,
+    dirType: InstanceSubdirType,
+    path: string,
+    mode?: "string" | "base64"
+  ): Promise<InvokeResponse<string>> {
+    return await invoke("read_instance_file", {
+      instanceId,
+      dirType,
+      path,
+      mode,
     });
   }
 
@@ -174,22 +204,22 @@ export class InstanceService {
   }
 
   /**
-   * COPY the specified resource to the target instance(s).
-   * @param {string} srcFilePath - The path of the file (or the directory) to copy.
+   * COPY the specified resource(s) to the target instance(s).
+   * @param {string | string[]} srcFilePaths - The path(s) of the file(s) or directory(s) to copy.
    * @param {string[]} tgtInstIds - ID of the target instance(s).
    * @param {InstanceSubdirType} tgtDirType - The instance subdir type to operate.
    * @param {boolean} [decompress=false] - Whether to decompress as a zip file
    * @returns {Promise<InvokeResponse<void>>}
    */
   @responseHandler("instance")
-  static async copyResourceToInstances(
-    srcFilePath: string,
+  static async copyResourcesToInstances(
+    srcFilePaths: string | string[],
     tgtInstIds: string[],
     tgtDirType: InstanceSubdirType,
     decompress: boolean = false
   ): Promise<InvokeResponse<void>> {
-    return await invoke("copy_resource_to_instances", {
-      srcFilePath,
+    return await invoke("copy_resources_to_instances", {
+      srcFilePaths: Array.isArray(srcFilePaths) ? srcFilePaths : [srcFilePaths],
       tgtInstIds,
       tgtDirType,
       decompress,
@@ -390,13 +420,13 @@ export class InstanceService {
    * RETRIEVE the level details for a specific world.
    * @param {string} instanceId - The instance ID to retrieve the level detail for.
    * @param {string} worldName - The name of the world to retrieve details for.
-   * @returns {Promise<InvokeResponse<LevelData>>}
+   * @returns {Promise<InvokeResponse<WorldDetails>>}
    */
   @responseHandler("instance")
   static async retrieveWorldDetails(
     instanceId: string,
     worldName: string
-  ): Promise<InvokeResponse<LevelData>> {
+  ): Promise<InvokeResponse<WorldDetails>> {
     return await invoke("retrieve_world_details", {
       instanceId,
       worldName,
@@ -417,20 +447,6 @@ export class InstanceService {
     return await invoke("create_launch_desktop_shortcut", {
       instanceId,
       iconSrc,
-    });
-  }
-
-  /**
-   * Finish the mod loader installation.
-   * @param {string} instanceId - The ID of the instance to mark the mod loader as installed.
-   * @returns {Promise<InvokeResponse<void>>}
-   */
-  @responseHandler("instance")
-  static async finishModLoaderInstall(
-    instanceId: string
-  ): Promise<InvokeResponse<void>> {
-    return await invoke("finish_mod_loader_install", {
-      instanceId,
     });
   }
 
@@ -472,6 +488,51 @@ export class InstanceService {
   }
 
   /**
+   * REMOVE the mod loader from a given instance.
+   * @param {string} instanceId - The ID of the instance.
+   * @returns {Promise<InvokeResponse<void>>}
+   */
+  @responseHandler("instance")
+  static async removeModLoader(
+    instanceId: string
+  ): Promise<InvokeResponse<void>> {
+    return await invoke("remove_mod_loader", {
+      instanceId,
+    });
+  }
+
+  /**
+   * CHANGE the OptiFine version for a given instance.
+   * @param {string} instanceId - The ID of the instance to update.
+   * @param {OptiFineResourceInfo} newOptifine - The new OptiFine information.
+   * @returns {Promise<InvokeResponse<void>>}
+   */
+  @responseHandler("instance")
+  static async changeOptiFine(
+    instanceId: string,
+    newOptifine: OptiFineResourceInfo
+  ): Promise<InvokeResponse<void>> {
+    return await invoke("change_optifine", {
+      instanceId,
+      newOptifine,
+    });
+  }
+
+  /**
+   * REMOVE the OptiFine from a given instance.
+   * @param {string} instanceId - The ID of the instance.
+   * @returns {Promise<InvokeResponse<void>>}
+   */
+  @responseHandler("instance")
+  static async removeOptifine(
+    instanceId: string
+  ): Promise<InvokeResponse<void>> {
+    return await invoke("remove_optifine", {
+      instanceId,
+    });
+  }
+
+  /**
    * RETRIEVE the modpack meta info from a given manifest path.
    * @param {string} path - The path to the modpack manifest file.
    * @returns {Promise<InvokeResponse<ModpackMetaInfo>>}
@@ -500,6 +561,43 @@ export class InstanceService {
     return await invoke("add_custom_instance_icon", {
       instanceId,
       sourceSrc,
+    });
+  }
+
+  /**
+   * Retrieve exportable file list for modpack export.
+   * @param {string} instanceId - The ID of the instance.
+   * @returns {Promise<InvokeResponse<ModpackFileList>>}
+   */
+  @responseHandler("instance")
+  static async retrieveExportableFileList(
+    instanceId: string
+  ): Promise<InvokeResponse<ModpackFileList>> {
+    return await invoke("retrieve_exportable_file_list", {
+      instanceId,
+    });
+  }
+
+  /**
+   * Export the instance as a modpack.
+   * @param {string} instanceId - The ID of the instance to export.
+   * @param {string} savePath - The destination path for the exported modpack.
+   * @param {ExportModpackOptions} options - Export configuration options.
+   * @param {string[]} files - The selected files to include in the export.
+   * @returns {Promise<InvokeResponse<void>>}
+   */
+  @responseHandler("instance")
+  static async exportModpack(
+    instanceId: string,
+    savePath: string,
+    options: ExportModpackOptions,
+    files: string[]
+  ): Promise<InvokeResponse<void>> {
+    return await invoke("export_modpack", {
+      instanceId,
+      savePath,
+      options,
+      files,
     });
   }
 }

@@ -1,10 +1,11 @@
-use crate::error::SJMCLResult;
-use crate::resource::helpers::misc::get_download_api;
-use crate::resource::models::{GameClientResourceInfo, ResourceError, ResourceType, SourceType};
 use serde::{Deserialize, Serialize};
+use sjmcl_types::error::SJMCLResult;
 use std::fs;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_http::reqwest;
+
+use crate::resource::helpers::misc::get_download_api;
+use crate::resource::models::{GameClientResourceInfo, ResourceError, ResourceType, SourceType};
 
 #[derive(Serialize, Deserialize, Default)]
 struct VersionManifest {
@@ -54,7 +55,8 @@ pub async fn get_game_version_manifest(
       .versions
       .into_iter()
       .map(|info| {
-        let april_fool = info.release_time.contains("04-01");
+        let april_fool =
+          info.release_time.contains("04-01") && semver::Version::parse(&info.id).is_err();
         GameClientResourceInfo {
           id: info.id,
           game_type: if april_fool {

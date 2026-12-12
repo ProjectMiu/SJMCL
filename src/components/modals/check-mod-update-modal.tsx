@@ -1,4 +1,5 @@
 import {
+  Avatar,
   Box,
   Button,
   Checkbox,
@@ -16,9 +17,10 @@ import {
   VStack,
   useColorModeValue,
 } from "@chakra-ui/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLauncherConfig } from "@/contexts/config";
+import { useToast } from "@/contexts/toast";
 import { ModLoaderType } from "@/enums/instance";
 import { OtherResourceSource } from "@/enums/resource";
 import { InstanceSummary, LocalModInfo } from "@/models/instance/misc";
@@ -28,6 +30,7 @@ import {
   OtherResourceFileInfo,
 } from "@/models/resource";
 import { ResourceService } from "@/services/resource";
+import { base64ImgSrc } from "@/utils/string";
 
 interface CheckModUpdateModalProps extends Omit<ModalProps, "children"> {
   summary: InstanceSummary | undefined;
@@ -40,17 +43,23 @@ const CheckModUpdateModal: React.FC<CheckModUpdateModalProps> = ({
   ...modalProps
 }) => {
   const { t } = useTranslation();
+  const toast = useToast();
   const { config } = useLauncherConfig();
   const primaryColor = config.appearance.theme.primaryColor;
   const addPrefix =
     config.general.general.language === "zh-Hans" &&
     config.general.functionality.translatedFilenamePrefix;
+  const showZhTrans =
+    config.general.general.language === "zh-Hans" &&
+    config.general.functionality.resourceTranslation;
 
   const [selectedMods, setSelectedMods] = useState<ModUpdateRecord[]>([]);
   const [isCheckingUpdate, setIsCheckingUpdate] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [updateList, setUpdateList] = useState<ModUpdateRecord[]>([]);
   const [modsToUpdate, setModsToUpdate] = useState<LocalModInfo[]>([]);
   const [checkingUpdateIndex, setCheckingUpdateIndex] = useState<number>(1);
+  const scanIdRef = useRef(0);
 
   const headerBg = useColorModeValue("gray.50", "gray.800");
   const borderColor = useColorModeValue("gray.200", "gray.600");
@@ -68,11 +77,16 @@ const CheckModUpdateModal: React.FC<CheckModUpdateModalProps> = ({
     }
   };
 
+  const getModDisplayName = (mod: ModUpdateRecord) =>
+    showZhTrans && mod.translatedName
+      ? `${mod.translatedName} | ${mod.name}`
+      : mod.name || mod.fileName;
+
   const handleModToggle = (mod: ModUpdateRecord) => {
     setSelectedMods((prev) => {
-      const isSelected = prev.some((m) => m.name === mod.name);
+      const isSelected = prev.some((m) => m.oldFilePath === mod.oldFilePath);
       if (isSelected) {
-        return prev.filter((m) => m.name !== mod.name);
+        return prev.filter((m) => m.oldFilePath !== mod.oldFilePath);
       } else {
         return [...prev, mod];
       }
@@ -80,6 +94,7 @@ const CheckModUpdateModal: React.FC<CheckModUpdateModalProps> = ({
   };
 
   const onCheckUpdateModalClear = useCallback(() => {
+    scanIdRef.current += 1; // invalidate any in-flight scan
     setIsCheckingUpdate(true);
     setUpdateList([]);
     setModsToUpdate([]);
@@ -133,6 +148,7 @@ const CheckModUpdateModal: React.FC<CheckModUpdateModalProps> = ({
     const currentSummary = summary;
     const currentLocalMods = localMods;
     onCheckUpdateModalClear();
+    const scanId = scanIdRef.current;
 
     try {
       if (!currentSummary?.id || currentLocalMods.length === 0) {
@@ -170,7 +186,7 @@ const CheckModUpdateModal: React.FC<CheckModUpdateModalProps> = ({
               handleFetchLatestMod(
                 cfRemoteMod.resourceId,
                 mod.loaderType,
-                [currentSummary?.majorVersion || "All"],
+                [currentSummary?.version || "All"],
                 OtherResourceSource.CurseForge
               )
             );
@@ -217,6 +233,10 @@ const CheckModUpdateModal: React.FC<CheckModUpdateModalProps> = ({
               mod,
               updateRecord: {
                 name: mod.name,
+                translatedName: mod.translatedName,
+                iconSrc: mod.iconSrc,
+                oldFilePath: mod.filePath,
+                relativePath: mod.relativePath,
                 curVersion: mod.version,
                 newVersion: latestFile.name,
                 source: isCurseForgeNewer
@@ -240,10 +260,13 @@ const CheckModUpdateModal: React.FC<CheckModUpdateModalProps> = ({
       await Promise.allSettled(
         updatePromises.map(async (p) => {
           const res = await p;
+          if (scanId !== scanIdRef.current) return;
           setCheckingUpdateIndex(results.length + 1);
           results.push(res);
         })
       );
+
+      if (scanId !== scanIdRef.current) return;
 
       const validUpdates = results.filter(
         (result): result is NonNullable<typeof result> => result !== null
@@ -254,47 +277,56 @@ const CheckModUpdateModal: React.FC<CheckModUpdateModalProps> = ({
     } catch (error) {
       logger.error("Failed to check mod updates:", error);
     } finally {
-      setIsCheckingUpdate(false);
+      if (scanId === scanIdRef.current) setIsCheckingUpdate(false);
     }
   }, [summary, localMods, handleFetchLatestMod, onCheckUpdateModalClear]);
 
+  const summaryId = summary?.id;
+  const { onClose } = modalProps;
+
   const handleDownloadUpdatedMods = useCallback(
-    async (urlShaPairs: { url: string; sha1: string; fileName: string }[]) => {
-      let params: ModUpdateQuery[] = [];
-      if (summary?.id) {
-        for (const pair of urlShaPairs) {
-          const { url, sha1, fileName } = pair;
-          const oldMod = modsToUpdate.find((mod) =>
-            updateList.some(
-              (update) =>
-                update.fileName === fileName && update.name === mod.name
-            )
-          );
-          if (oldMod) {
-            const oldFilePath = oldMod.filePath;
-            const finalFileName =
-              addPrefix && oldMod.translatedName
-                ? `[${oldMod.translatedName}] ${fileName}`
-                : fileName;
-            params.push({
-              url,
-              sha1,
-              fileName: finalFileName,
-              oldFilePath,
-            });
-          }
+    async (queries: ModUpdateQuery[]) => {
+      if (!summaryId) return;
+
+      const params: ModUpdateQuery[] = [];
+      for (const query of queries) {
+        const oldMod = modsToUpdate.find(
+          (mod) => mod.filePath === query.oldFilePath
+        );
+        if (!oldMod) continue;
+
+        params.push({
+          ...query,
+          fileName:
+            addPrefix && oldMod.translatedName
+              ? `[${oldMod.translatedName}] ${query.fileName}`
+              : query.fileName,
+        });
+      }
+      setIsLoading(true);
+      try {
+        const response = await ResourceService.updateMods(summaryId, params);
+        if (response.status === "error") {
+          toast({
+            title: response.message,
+            description: response.details,
+            status: "error",
+          });
+        } else {
+          onClose();
         }
-        ResourceService.updateMods(summary.id, params);
+      } finally {
+        setIsLoading(false);
       }
     },
-    [summary?.id, modsToUpdate, updateList, addPrefix]
+    [summaryId, modsToUpdate, addPrefix, toast, onClose]
   );
 
   useEffect(() => {
-    if (modalProps.isOpen && summary?.id && localMods.length > 0) {
+    if (modalProps.isOpen && summaryId && localMods.length > 0) {
       handleCheckModUpdate();
     }
-  }, [modalProps.isOpen, summary?.id, localMods.length, handleCheckModUpdate]);
+  }, [modalProps.isOpen, summaryId, localMods.length, handleCheckModUpdate]);
 
   useEffect(() => {
     if (!modalProps.isOpen) {
@@ -306,6 +338,7 @@ const CheckModUpdateModal: React.FC<CheckModUpdateModalProps> = ({
     <Modal
       scrollBehavior="inside"
       size={{ base: "2xl", lg: "3xl", xl: "4xl" }}
+      returnFocusOnClose={false}
       {...modalProps}
     >
       <ModalOverlay />
@@ -375,9 +408,7 @@ const CheckModUpdateModal: React.FC<CheckModUpdateModalProps> = ({
                   colorScheme={primaryColor}
                 />
                 <Box flex="2" minW="0">
-                  <Text textAlign="center">
-                    {t("CheckModUpdateModal.updateList.mod")}
-                  </Text>
+                  <Text>{t("CheckModUpdateModal.updateList.mod")}</Text>
                 </Box>
                 <Box flex="2" minW="0">
                   <Text textAlign="center">
@@ -408,7 +439,7 @@ const CheckModUpdateModal: React.FC<CheckModUpdateModalProps> = ({
                 <VStack spacing={0} align="stretch">
                   {updateList.map((mod, index) => (
                     <HStack
-                      key={mod.fileName} // unique
+                      key={mod.oldFilePath}
                       py={3}
                       px={4}
                       borderBottom={
@@ -421,21 +452,37 @@ const CheckModUpdateModal: React.FC<CheckModUpdateModalProps> = ({
                     >
                       <Checkbox
                         isChecked={selectedMods.some(
-                          (m) => m.name === mod.name
+                          (m) => m.oldFilePath === mod.oldFilePath
                         )}
                         onChange={() => handleModToggle(mod)}
                         colorScheme={primaryColor}
                       />
-                      <Box flex="2" minW="0">
-                        <Text
-                          fontSize="xs"
-                          noOfLines={1}
-                          title={mod.name || mod.fileName}
-                          textAlign="center"
-                        >
-                          {mod.name || mod.fileName}
-                        </Text>
-                      </Box>
+                      <HStack flex="2" minW="0" spacing={2.5}>
+                        <Avatar
+                          src={base64ImgSrc(mod.iconSrc)}
+                          name={mod.name || mod.fileName}
+                          boxSize="28px"
+                          borderRadius="4px"
+                          flexShrink={0}
+                        />
+                        <Box minW="0">
+                          <Text
+                            fontSize="xs"
+                            noOfLines={1}
+                            title={getModDisplayName(mod)}
+                          >
+                            {getModDisplayName(mod)}
+                          </Text>
+                          <Text
+                            fontSize="xs"
+                            color={secondaryTextColor}
+                            noOfLines={1}
+                            title={mod.relativePath}
+                          >
+                            {mod.relativePath}
+                          </Text>
+                        </Box>
+                      </HStack>
                       <Box flex="2" minW="0">
                         <Text
                           fontSize="xs"
@@ -491,11 +538,12 @@ const CheckModUpdateModal: React.FC<CheckModUpdateModalProps> = ({
                       url: mod.downloadUrl,
                       sha1: mod.sha1,
                       fileName: mod.fileName,
+                      oldFilePath: mod.oldFilePath,
                     }))
                   );
-                  modalProps.onClose?.();
                 }}
                 isDisabled={selectedMods.length === 0}
+                isLoading={isLoading}
               >
                 {t("CheckModUpdateModal.button.update")}
               </Button>

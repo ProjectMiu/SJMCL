@@ -43,11 +43,8 @@ const HeadNavBar = () => {
     setIsAnimating(true);
     setTimeout(() => setIsAnimating(false), 700);
   }, [
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     config.appearance.theme.useLiquidGlassDesign,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     isDownloadIndicatorShown,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     isSimplified,
   ]);
 
@@ -76,7 +73,6 @@ const HeadNavBar = () => {
         pr={isDownloadIndicatorShown ? 4 : 8}
         py={2}
         className={`animated-card ${isAnimating ? "animate" : ""}`}
-        borderRadius="2xl"
       >
         <HStack spacing={4} h="100%">
           <TitleShort />

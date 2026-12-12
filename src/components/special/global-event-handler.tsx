@@ -1,9 +1,7 @@
 import { useRouter } from "next/router";
 import { useCallback, useMemo } from "react";
-import { useAgentChat } from "@/contexts/agent-chat";
 import { useSharedModals } from "@/contexts/shared-modal";
 import useDeepLink from "@/hooks/deep-link";
-import { useDragAndDrop } from "@/hooks/drag-and-drop";
 import useKeyboardShortcut from "@/hooks/keyboard-shortcut";
 
 // Handle global keyboard shortcuts, DnD events, etc.
@@ -11,16 +9,15 @@ const GlobalEventHandler: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const { openSharedModal } = useSharedModals();
-  const { toggle: toggleAgentChat } = useAgentChat();
   const router = useRouter();
   const isStandAlone = router.pathname.startsWith("/standalone");
 
   // ----------------- Keyboard Shortcuts -----------------
   const spotlightShortcuts = useMemo(
     () => ({
-      macos: { metaKey: true, key: "S" },
-      windows: { ctrlKey: true, key: "S" },
-      linux: { ctrlKey: true, key: "S" },
+      macos: { metaKey: true, key: "F" },
+      windows: { ctrlKey: true, key: "F" },
+      linux: { ctrlKey: true, key: "F" },
     }),
     []
   );
@@ -31,46 +28,29 @@ const GlobalEventHandler: React.FC<{ children: React.ReactNode }> = ({
 
   useKeyboardShortcut(spotlightShortcuts, openSpotlightSearch);
 
-  // Agent Chat shortcut: Cmd/Ctrl+Shift+O
-  const agentChatShortcuts = useMemo(
-    () => ({
-      macos: { metaKey: true, shiftKey: true, key: "O" },
-      windows: { ctrlKey: true, shiftKey: true, key: "O" },
-      linux: { ctrlKey: true, shiftKey: true, key: "O" },
-    }),
-    []
-  );
-
-  const openAgentChat = useCallback(() => {
-    if (!isStandAlone) toggleAgentChat();
-  }, [isStandAlone, toggleAgentChat]);
-
-  useKeyboardShortcut(agentChatShortcuts, openAgentChat);
-
   // ------------------- Drag and Drops -------------------
 
-  const addAuthServerByDnD = useCallback(
-    (data: string) => {
-      const prefix = "authlib-injector:yggdrasil-server:";
-      if (data.startsWith(prefix)) {
-        const url = data.slice(prefix.length);
-        const decodeUrl = decodeURIComponent(url);
-        if (!isStandAlone && decodeUrl)
-          openSharedModal("add-auth-server", { presetUrl: decodeUrl });
-      }
-    },
-    [isStandAlone, openSharedModal]
-  );
-
-  useDragAndDrop({
-    onDrop: addAuthServerByDnD,
-  });
-
+  // Disabled for now to avoid competing with the global file-drop flow.
   // KNOWN ISSUE: https://github.com/tauri-apps/tauri/issues/14055
-  // useTauriFileDrop({
-  //   pattern: "\\.zip$",
-  //   onMatch: (path) => openSharedModal("import-modpack", { path }),
+
+  // const addAuthServerByDnD = useCallback(
+  //   (data: string) => {
+  //     const prefix = "authlib-injector:yggdrasil-server:";
+  //     if (data.startsWith(prefix)) {
+  //       const url = data.slice(prefix.length);
+  //       const decodeUrl = decodeURIComponent(url);
+  //       if (!isStandAlone && decodeUrl)
+  //         openSharedModal("add-auth-server", { presetUrl: decodeUrl });
+  //     }
+  //   },
+  //   [isStandAlone, openSharedModal]
+  // );
+  //
+  // useDragAndDrop({
+  //   onDrop: addAuthServerByDnD,
   // });
+
+  // File drops are now handled by FileDnDOverlay.
 
   // ---------------------- Deeplinks ---------------------
 
@@ -83,6 +63,11 @@ const GlobalEventHandler: React.FC<{ children: React.ReactNode }> = ({
     []
   );
   const launchTrigger = useMemo(() => /^launch\/?(?:\?.*)?$/, []);
+
+  const importModpackTrigger = useMemo(
+    () => /^import-modpack\/?(?:\?.*)?$/,
+    []
+  );
 
   const addAuthServerByDeeplink = useCallback(
     (path: string | URL) => {
@@ -120,6 +105,19 @@ const GlobalEventHandler: React.FC<{ children: React.ReactNode }> = ({
     [isStandAlone, openSharedModal]
   );
 
+  const importModpackByDeeplink = useCallback(
+    (path: string | URL) => {
+      const url = new URL(path);
+      const filePath = url.searchParams.get("path") || "";
+      if (!isStandAlone && filePath) {
+        setTimeout(() => {
+          openSharedModal("import-modpack", { path: filePath });
+        }, 500);
+      }
+    },
+    [isStandAlone, openSharedModal]
+  );
+
   useDeepLink({
     trigger: addAuthServerTrigger,
     onCall: addAuthServerByDeeplink,
@@ -128,6 +126,11 @@ const GlobalEventHandler: React.FC<{ children: React.ReactNode }> = ({
   useDeepLink({
     trigger: launchTrigger,
     onCall: quickLaunchGame,
+  });
+
+  useDeepLink({
+    trigger: importModpackTrigger,
+    onCall: importModpackByDeeplink,
   });
 
   return <>{children}</>;

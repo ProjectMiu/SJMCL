@@ -1,6 +1,7 @@
 import {
   Avatar,
   Box,
+  Button,
   Card,
   Grid,
   HStack,
@@ -11,14 +12,21 @@ import {
   ModalBody,
   ModalCloseButton,
   ModalContent,
+  ModalFooter,
   ModalHeader,
   ModalOverlay,
   ModalProps,
+  Popover,
+  PopoverBody,
+  PopoverContent,
+  PopoverTrigger,
+  Radio,
   Tag,
   Text,
   VStack,
+  useDisclosure,
 } from "@chakra-ui/react";
-import { downloadDir } from "@tauri-apps/api/path";
+import { downloadDir, join } from "@tauri-apps/api/path";
 import { save } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useRouter } from "next/router";
@@ -38,6 +46,7 @@ import { MenuSelector } from "@/components/common/menu-selector";
 import NavMenu from "@/components/common/nav-menu";
 import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
 import { Section } from "@/components/common/section";
+import InstancesView from "@/components/instances-view";
 import MCVersionNumberHelper from "@/components/mc-version-number-helper";
 import { useLauncherConfig } from "@/contexts/config";
 import { useGlobalData } from "@/contexts/global-data";
@@ -46,19 +55,20 @@ import { useToast } from "@/contexts/toast";
 import { InstanceSubdirType, ModLoaderType } from "@/enums/instance";
 import { OtherResourceSource, OtherResourceType } from "@/enums/resource";
 import { GetStateFlag } from "@/hooks/get-state";
+import { SubmitDownloadTask } from "@/models/download";
+import { InstanceSummary } from "@/models/instance/misc";
 import {
   GameClientResourceInfo,
   OtherResourceFileInfo,
   OtherResourceInfo,
   OtherResourceVersionPack,
 } from "@/models/resource";
-import { TaskParam, TaskTypeEnums } from "@/models/task";
+import { DownloadService } from "@/services/download";
 import { InstanceService } from "@/services/instance";
 import { ResourceService } from "@/services/resource";
-import { TaskService } from "@/services/task";
 import cardStyles from "@/styles/card.module.css";
 import { ISOToDate } from "@/utils/datetime";
-import { translateTag } from "@/utils/resource";
+import { getResourceCompatibleModLoader, translateTag } from "@/utils/resource";
 import { formatDisplayCount, sanitizeFileName } from "@/utils/string";
 
 interface DownloadSpecificResourceModalProps extends Omit<
@@ -71,6 +81,9 @@ interface DownloadSpecificResourceModalProps extends Omit<
   curInstanceModLoader?: ModLoaderType;
 }
 
+// Resource version list with single-select; action buttons vary by type.
+// regular: [Cancel] [Download] [Install to Instance (popover picker)] [Install to Current Instance (only on instance details pages)]
+// modpack: [Cancel] [Download] [Install (download to cache dir then auto-install)]
 const DownloadSpecificResourceModal: React.FC<
   DownloadSpecificResourceModalProps
 > = ({
@@ -91,21 +104,56 @@ const DownloadSpecificResourceModal: React.FC<
   const addPrefix =
     config.general.general.language === "zh-Hans" &&
     config.general.functionality.translatedFilenamePrefix;
+  const curInstanceResourceModLoader = curInstanceModLoader
+    ? getResourceCompatibleModLoader(curInstanceModLoader)
+    : undefined;
 
   const [gameVersionList, setGameVersionList] = useState<string[]>([]);
   const [versionLabels, setVersionLabels] = useState<string[]>([]);
   const [selectedVersionLabel, setSelectedVersionLabel] = useState<string>("");
   const [selectedModLoader, setSelectedModLoader] = useState<
     ModLoaderType | "All"
-  >(curInstanceModLoader || "All");
+  >(curInstanceResourceModLoader || "All");
   const [isVersionPacksLoading, setIsLoadingVersionPacks] =
     useState<boolean>(true);
   const [versionPacks, setVersionPacks] = useState<OtherResourceVersionPack[]>(
     []
   );
+  const [selectedItem, setSelectedItem] =
+    useState<OtherResourceFileInfo | null>(null);
 
-  const { getGameVersionList, isGameVersionListLoading } = useGlobalData();
-  const { openSharedModal, closeSharedModal } = useSharedModals();
+  const { getGameVersionList, isGameVersionListLoading, getInstanceList } =
+    useGlobalData();
+  const { openSharedModal, closeSharedModal, modalStates } = useSharedModals();
+  const hasParentResource =
+    modalStates.filter(({ key }) => key === "download-specific-resource")
+      .length > 1;
+
+  const {
+    isOpen: isInstanceSelectorPopoverOpen,
+    onOpen: onInstanceSelectorPopoverOpen,
+    onClose: onInstanceSelectorPopoverClose,
+  } = useDisclosure();
+
+  const routeInstanceId = useMemo(() => {
+    const id = router.query.id;
+    return Array.isArray(id) ? id[0] : id;
+  }, [router.query.id]);
+
+  const isModpack = resource.type === OtherResourceType.ModPack;
+
+  const resourceTypeToDirType = useMemo<Record<string, InstanceSubdirType>>(
+    () => ({
+      mod: InstanceSubdirType.Mods,
+      world: InstanceSubdirType.Saves,
+      resourcepack: InstanceSubdirType.ResourcePacks,
+      shader: InstanceSubdirType.ShaderPacks,
+      datapack: InstanceSubdirType.Saves,
+    }),
+    []
+  );
+  const dirType =
+    resourceTypeToDirType[resource.type] ?? InstanceSubdirType.Root;
 
   const modLoaderLabels = [
     "All",
@@ -121,41 +169,51 @@ const DownloadSpecificResourceModal: React.FC<
     release: "green.500",
   };
 
-  const handleScheduleProgressiveTaskGroup = useCallback(
-    (taskGroup: string, params: TaskParam[]) => {
-      TaskService.scheduleProgressiveTaskGroup(taskGroup, params).then(
-        (response) => {
-          // success toast will now be called by task context group listener
-          if (response.status !== "success") {
-            toast({
-              title: response.message,
-              description: response.details,
-              status: "error",
-            });
-          }
-        }
-      );
+  const handleSubmitDownloadGroup = useCallback(
+    (taskGroup: string, tasks: SubmitDownloadTask[]) => {
+      DownloadService.submitGroup({
+        name: taskGroup,
+        tasks,
+        autoResume: true,
+      }).catch((error) => {
+        toast({
+          title: String(error),
+          status: "error",
+        });
+      });
     },
     [toast]
   ); // this is because TaskContext is now inside the SharedModalContext, use a separated function to avoid circular dependency
 
-  const versionLabelToParam = useCallback(
-    (label: string) => {
-      if (label === "All") return ["All"];
-      if (resource.source === OtherResourceSource.Modrinth)
-        return gameVersionList.filter((version) => version.startsWith(label));
-      return [label];
-    },
-    [gameVersionList, resource.source]
-  );
+  const filteredVersionPacks = useMemo(() => {
+    const shouldFilterLoader =
+      resource.type === OtherResourceType.Mod &&
+      !resource.tags.includes("datapack") &&
+      selectedModLoader !== "All";
 
-  const versionPackFilter = (pack: OtherResourceVersionPack): boolean => {
-    const matchesVersion =
-      selectedVersionLabel === "All" ||
-      new RegExp(`^${selectedVersionLabel}(\\.|$)`).test(pack.name);
-
-    return matchesVersion;
-  };
+    return versionPacks
+      .filter(
+        (pack) =>
+          selectedVersionLabel === "All" ||
+          new RegExp(`^${selectedVersionLabel}(\\.|$)`).test(pack.name)
+      )
+      .map((pack) => ({
+        ...pack,
+        items: shouldFilterLoader
+          ? pack.items.filter(
+              (item) =>
+                item.loader?.toLowerCase() === selectedModLoader.toLowerCase()
+            )
+          : pack.items,
+      }))
+      .filter((pack) => pack.items.length > 0);
+  }, [
+    resource.tags,
+    resource.type,
+    selectedModLoader,
+    selectedVersionLabel,
+    versionPacks,
+  ]);
 
   const buildVersionLabelItem = (version: string) => {
     return version !== "All"
@@ -163,71 +221,182 @@ const DownloadSpecificResourceModal: React.FC<
       : t("DownloadSpecificResourceModal.label.all");
   };
 
-  const getDefaultFilePath = useCallback(async (): Promise<string | null> => {
-    const resourceTypeToDirType: Record<string, InstanceSubdirType> = {
-      mod: InstanceSubdirType.Mods,
-      world: InstanceSubdirType.Saves,
-      resourcepack: InstanceSubdirType.ResourcePacks,
-      shader: InstanceSubdirType.ShaderPacks,
-      datapack: InstanceSubdirType.Saves,
-    };
-    const dirType =
-      resourceTypeToDirType[resource.type] ?? InstanceSubdirType.Root;
+  // add prefix and sanitize
+  const getSelectedFileName = useCallback(
+    (item: OtherResourceFileInfo) =>
+      sanitizeFileName(
+        addPrefix && resource.translatedName
+          ? `[${resource.translatedName}] ${item.fileName}`
+          : item.fileName
+      ),
+    [addPrefix, resource.translatedName]
+  );
 
-    let id = router.query.id;
-    const instanceId = Array.isArray(id) ? id[0] : id;
+  // resource dependencies alert
+  const withDependencyCheck = useCallback(
+    (action: () => void) => {
+      if (!selectedItem) return;
+      if (selectedItem.dependencies.length > 0 && !isModpack) {
+        openSharedModal(
+          "alert-resource-dependency",
+          {
+            dependencies: selectedItem.dependencies,
+            downloadSource: resource.source as OtherResourceSource,
+            curInstanceMajorVersion,
+            curInstanceVersion,
+            curInstanceModLoader,
+            downloadOriginalResource: action,
+          },
+          { stack: true }
+        );
+      } else {
+        action();
+      }
+    },
+    [
+      selectedItem,
+      isModpack,
+      resource.source,
+      openSharedModal,
+      curInstanceMajorVersion,
+      curInstanceVersion,
+      curInstanceModLoader,
+    ]
+  );
 
-    if (instanceId !== undefined) {
-      return InstanceService.retrieveInstanceSubdirPath(
-        instanceId,
+  // for the "download" button (save dialog), get default download path:
+  // on instance page use the instance's subdir
+  // modpacks always use system download dir
+  const getDefaultDownloadPath = useCallback(async (): Promise<string> => {
+    if (!isModpack && routeInstanceId !== undefined) {
+      const response = await InstanceService.retrieveInstanceSubdirPath(
+        routeInstanceId,
         dirType
-      ).then((response) => {
-        if (response.status === "success") {
-          return response.data;
-        } else {
-          toast({
-            title: response.message,
-            description: response.details,
-            status: "error",
-          });
-          return null;
-        }
+      );
+      if (response.status === "success") return response.data;
+      toast({
+        title: response.message,
+        description: response.details,
+        status: "error",
       });
     }
+    return downloadDir();
+  }, [isModpack, routeInstanceId, dirType, toast]);
 
-    const defaultDownloadPath = await downloadDir();
-    return defaultDownloadPath;
-  }, [resource.type, router.query.id, toast]);
-
-  const startDownload = async (
-    item: OtherResourceFileInfo,
-    translatedName?: string
-  ) => {
-    const dir = await getDefaultFilePath();
-    const fileName = sanitizeFileName(
-      addPrefix && translatedName
-        ? `[${translatedName}] ${item.fileName}`
-        : item.fileName
-    );
-    const savepath = await save({
-      defaultPath: dir + "/" + fileName,
+  const handleDownload = useCallback(() => {
+    if (!selectedItem) return;
+    withDependencyCheck(async () => {
+      const dir = await getDefaultDownloadPath();
+      const fileName = getSelectedFileName(selectedItem);
+      const savepath = await save({ defaultPath: await join(dir, fileName) });
+      if (!savepath) return;
+      // use "modpack-wo-install" group to prevent auto-triggering install
+      const taskGroup = isModpack ? "modpack-wo-install" : resource.type;
+      handleSubmitDownloadGroup(taskGroup, [
+        {
+          name: fileName,
+          executor: "download",
+          spec: { url: selectedItem.downloadUrl },
+          dest: savepath,
+          sha1: selectedItem.sha1,
+        },
+      ]);
+      modalProps.onClose();
+      if (!hasParentResource) {
+        closeSharedModal(isModpack ? "download-modpack" : "download-resource");
+        router.push("/downloads");
+      }
     });
-    if (!savepath) return;
-    handleScheduleProgressiveTaskGroup(resource.type, [
+  }, [
+    selectedItem,
+    withDependencyCheck,
+    getDefaultDownloadPath,
+    getSelectedFileName,
+    isModpack,
+    hasParentResource,
+    resource.type,
+    handleSubmitDownloadGroup,
+    closeSharedModal,
+    modalProps,
+    router,
+  ]);
+
+  const handleInstallToInstance = useCallback(
+    async (instance: InstanceSummary) => {
+      if (!selectedItem) return;
+      const response = await InstanceService.retrieveInstanceSubdirPath(
+        instance.id,
+        dirType
+      );
+      if (response.status === "success") {
+        const destPath = await join(
+          response.data,
+          getSelectedFileName(selectedItem)
+        );
+        handleSubmitDownloadGroup(resource.type, [
+          {
+            name: getSelectedFileName(selectedItem),
+            executor: "download",
+            spec: { url: selectedItem.downloadUrl },
+            dest: destPath,
+            sha1: selectedItem.sha1,
+          },
+        ]);
+        modalProps.onClose();
+      } else {
+        toast({
+          title: response.message,
+          description: response.details,
+          status: "error",
+        });
+      }
+    },
+    [
+      selectedItem,
+      dirType,
+      getSelectedFileName,
+      resource.type,
+      handleSubmitDownloadGroup,
+      modalProps,
+      toast,
+    ]
+  );
+
+  const handleInstallToCurrentInstance = useCallback(() => {
+    if (!routeInstanceId) return;
+    const instance = getInstanceList()?.find((i) => i.id === routeInstanceId);
+    if (instance) handleInstallToInstance(instance);
+  }, [routeInstanceId, getInstanceList, handleInstallToInstance]);
+
+  const handleInstallModpack = useCallback(async () => {
+    if (!selectedItem) return;
+    const cacheDir = config.download.cache.directory.trim();
+    if (!cacheDir) return;
+    const fileName = sanitizeFileName(selectedItem.fileName);
+    const destPath = await join(cacheDir, fileName);
+    handleSubmitDownloadGroup("modpack", [
       {
-        src: item.downloadUrl,
-        dest: savepath,
-        sha1: item.sha1,
-        taskType: TaskTypeEnums.Download,
+        name: fileName,
+        executor: "download",
+        spec: { url: selectedItem.downloadUrl },
+        dest: destPath,
+        sha1: selectedItem.sha1,
       },
     ]);
-
-    if (resource.type === OtherResourceType.ModPack) {
-      closeSharedModal("download-specific-resource");
+    modalProps.onClose();
+    if (!hasParentResource) {
       closeSharedModal("download-modpack");
       router.push("/downloads");
     }
-  };
+  }, [
+    selectedItem,
+    config.download.cache.directory,
+    hasParentResource,
+    handleSubmitDownloadGroup,
+    closeSharedModal,
+    modalProps,
+    router,
+  ]);
 
   const getRecommendedFiles = useMemo((): OtherResourceFileInfo[] => {
     if (!curInstanceVersion || !versionPacks.length) return [];
@@ -242,12 +411,13 @@ const DownloadSpecificResourceModal: React.FC<
       resource.type === OtherResourceType.Mod &&
       !resource.tags.includes("datapack")
     ) {
-      if (curInstanceModLoader) {
+      if (curInstanceResourceModLoader) {
         for (const pack of matchingPacks) {
           const matchingFiles = pack.items.filter(
             (item) =>
               item.loader &&
-              item.loader.toLowerCase() === curInstanceModLoader.toLowerCase()
+              item.loader.toLowerCase() ===
+                curInstanceResourceModLoader.toLowerCase()
           );
           candidateFiles.push(...matchingFiles);
         }
@@ -272,7 +442,7 @@ const DownloadSpecificResourceModal: React.FC<
     versionPacks,
     resource.type,
     resource.tags,
-    curInstanceModLoader,
+    curInstanceResourceModLoader,
   ]);
 
   const shouldShowRecommendedSection = (): boolean => {
@@ -284,7 +454,8 @@ const DownloadSpecificResourceModal: React.FC<
       selectedVersionLabel === curInstanceMajorVersion;
 
     const isCorrectModLoaderFilter =
-      selectedModLoader === "All" || selectedModLoader === curInstanceModLoader;
+      selectedModLoader === "All" ||
+      selectedModLoader === curInstanceResourceModLoader;
 
     return isCorrectVersionFilter && isCorrectModLoaderFilter;
   };
@@ -322,7 +493,8 @@ const DownloadSpecificResourceModal: React.FC<
         resourceId,
         modLoader,
         gameVersions,
-        downloadSource
+        downloadSource,
+        resource.type
       )
         .then((response) => {
           if (response.status === "success") {
@@ -341,26 +513,19 @@ const DownloadSpecificResourceModal: React.FC<
           setIsLoadingVersionPacks(false);
         });
     },
-    [toast]
+    [resource.type, toast]
   );
 
   const reFetchVersionPacks = useCallback(() => {
-    if (!resource.id || !resource.source || !selectedVersionLabel) return;
+    if (!resource.id || !resource.source) return;
 
     handleFetchResourceVersionPacks(
       resource.id,
-      selectedModLoader,
-      versionLabelToParam(selectedVersionLabel),
+      "All",
+      ["All"],
       resource.source
     );
-  }, [
-    resource.id,
-    resource.source,
-    selectedModLoader,
-    selectedVersionLabel,
-    handleFetchResourceVersionPacks,
-    versionLabelToParam,
-  ]);
+  }, [resource.id, resource.source, handleFetchResourceVersionPacks]);
 
   const buildModLoaderItem = (modLoader: string) => {
     return modLoader !== "All" ? (
@@ -388,7 +553,7 @@ const DownloadSpecificResourceModal: React.FC<
   ) => {
     return (
       <Section
-        key={index}
+        key={pack.name}
         isAccordion
         title={pack.name}
         initialIsOpen={initialIsOpen}
@@ -397,6 +562,8 @@ const DownloadSpecificResourceModal: React.FC<
       >
         {pack.items.length > 0 ? (
           <OptionItemGroup
+            maxFirstVisibleItems={20}
+            showMoreStep={20}
             items={pack.items.map((item, index) => (
               <OptionItem
                 key={index}
@@ -428,13 +595,21 @@ const DownloadSpecificResourceModal: React.FC<
                   </Grid>
                 }
                 prefixElement={
-                  <Avatar
-                    src={""}
-                    name={item.releaseType}
-                    boxSize="32px"
-                    borderRadius="4px"
-                    backgroundColor={iconBackgroundColor[item.releaseType]}
-                  />
+                  <HStack spacing={2.5}>
+                    <Radio
+                      isChecked={selectedItem === item}
+                      onChange={() => setSelectedItem(item)}
+                      colorScheme={primaryColor}
+                      pointerEvents="none"
+                    />
+                    <Avatar
+                      src={""}
+                      name={item.releaseType}
+                      boxSize="32px"
+                      borderRadius="4px"
+                      backgroundColor={iconBackgroundColor[item.releaseType]}
+                    />
+                  </HStack>
                 }
                 titleExtra={
                   item.loader && (
@@ -448,22 +623,7 @@ const DownloadSpecificResourceModal: React.FC<
                   )
                 }
                 isFullClickZone
-                onClick={() => {
-                  if (
-                    item.dependencies.length > 0 &&
-                    resource.type !== OtherResourceType.ModPack
-                  ) {
-                    openSharedModal("alert-resource-dependency", {
-                      dependencies: item.dependencies,
-                      downloadSource: resource.source as OtherResourceSource,
-                      curInstanceMajorVersion,
-                      curInstanceVersion,
-                      curInstanceModLoader,
-                      downloadOriginalResource: () =>
-                        startDownload(item, resource.translatedName),
-                    });
-                  } else startDownload(item, resource.translatedName);
-                }}
+                onClick={() => setSelectedItem(item)}
               />
             ))}
           />
@@ -475,8 +635,8 @@ const DownloadSpecificResourceModal: React.FC<
   };
 
   useEffect(() => {
-    setSelectedModLoader(curInstanceModLoader || "All");
-  }, [curInstanceModLoader]);
+    setSelectedModLoader(curInstanceResourceModLoader || "All");
+  }, [curInstanceResourceModLoader]);
 
   useEffect(() => {
     const initialVersion = curInstanceMajorVersion || "All";
@@ -495,15 +655,22 @@ const DownloadSpecificResourceModal: React.FC<
     reFetchVersionPacks();
   }, [reFetchVersionPacks]);
 
+  useEffect(() => {
+    setSelectedItem(
+      modalProps.isOpen ? (getRecommendedFiles[0] ?? null) : null
+    );
+  }, [modalProps.isOpen, getRecommendedFiles]);
+
   return (
     <Modal
       scrollBehavior="inside"
       size={{ base: "2xl", lg: "3xl", xl: "4xl" }}
       autoFocus={false}
+      returnFocusOnClose={false}
       {...modalProps}
     >
       <ModalOverlay />
-      <ModalContent h="100%" pb={4}>
+      <ModalContent h="100%">
         <ModalHeader>
           {t("DownloadSpecificResourceModal.title", {
             name:
@@ -657,7 +824,7 @@ const DownloadSpecificResourceModal: React.FC<
             </VStack>
           ) : (
             (() => {
-              const normalPacks = versionPacks.filter(versionPackFilter);
+              const normalPacks = filteredVersionPacks;
               const recommendedPacks = shouldShowRecommendedSection()
                 ? [
                     {
@@ -685,6 +852,75 @@ const DownloadSpecificResourceModal: React.FC<
             })()
           )}
         </ModalBody>
+        <ModalFooter gap={2}>
+          <Button variant="ghost" onClick={modalProps.onClose}>
+            {t("DownloadSpecificResourceModal.button.cancel")}
+          </Button>
+          <Button
+            variant="ghost"
+            isDisabled={!selectedItem}
+            onClick={handleDownload}
+          >
+            {t("DownloadSpecificResourceModal.button.download")}
+          </Button>
+          {!isModpack && (
+            <Popover
+              isOpen={isInstanceSelectorPopoverOpen}
+              onClose={onInstanceSelectorPopoverClose}
+              placement="top-start"
+              gutter={8}
+            >
+              <PopoverTrigger>
+                <Button
+                  variant={routeInstanceId ? "ghost" : undefined}
+                  colorScheme={routeInstanceId ? undefined : primaryColor}
+                  isDisabled={!selectedItem}
+                  onClick={() =>
+                    withDependencyCheck(onInstanceSelectorPopoverOpen)
+                  }
+                >
+                  {t("DownloadSpecificResourceModal.button.installToInstance")}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent maxH="xs" overflow="auto">
+                <PopoverBody p={0} display="flex" flexDir="column" minH={0}>
+                  <InstancesView
+                    withSearch
+                    instances={getInstanceList() || []}
+                    selectedInstance={undefined}
+                    viewType="list"
+                    withMenu={false}
+                    onSelectInstance={(instance) => {
+                      onInstanceSelectorPopoverClose();
+                      handleInstallToInstance(instance);
+                    }}
+                  />
+                </PopoverBody>
+              </PopoverContent>
+            </Popover>
+          )}
+          {isModpack ? (
+            <Button
+              colorScheme={primaryColor}
+              isDisabled={!selectedItem}
+              onClick={handleInstallModpack}
+            >
+              {t("DownloadSpecificResourceModal.button.install")}
+            </Button>
+          ) : routeInstanceId ? (
+            <Button
+              colorScheme={primaryColor}
+              isDisabled={!selectedItem}
+              onClick={() =>
+                withDependencyCheck(handleInstallToCurrentInstance)
+              }
+            >
+              {t(
+                "DownloadSpecificResourceModal.button.installToCurrentInstance"
+              )}
+            </Button>
+          ) : null}
+        </ModalFooter>
       </ModalContent>
     </Modal>
   );

@@ -14,30 +14,32 @@ import {
   Text,
   Tooltip,
   VStack,
-  useColorModeValue,
 } from "@chakra-ui/react";
-import { keyframes } from "@emotion/react";
-import { getCurrentWebview } from "@tauri-apps/api/webview";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { save } from "@tauri-apps/plugin-dialog";
-import { openPath, revealItemInDir } from "@tauri-apps/plugin-opener";
-import { useCallback, useEffect, useState } from "react";
+import { openPath, openUrl, revealItemInDir } from "@tauri-apps/plugin-opener";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuCircleAlert, LuFolderOpen } from "react-icons/lu";
 import { useLauncherConfig } from "@/contexts/config";
+import { useExtensionHost } from "@/contexts/extension/host";
+import { ExtensionUISlotKey } from "@/enums/extension";
 import { InstanceSummary } from "@/models/instance/misc";
-import { JavaInfo } from "@/models/system-info";
+import { JavaInfo } from "@/models/misc";
 import { LaunchService } from "@/services/launch";
 import { ISOToDatetime } from "@/utils/datetime";
 import { parseModernWindowsVersion } from "@/utils/env";
 import { analyzeCrashReport } from "@/utils/game-error";
+import { generateInstanceDesc } from "@/utils/instance";
 import { capitalizeFirstLetter } from "@/utils/string";
 import { parseIdFromWindowLabel } from "@/utils/window";
-import { getLogLevel } from "./game-log";
 
 const GameErrorPage: React.FC = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { config } = useLauncherConfig();
   const primaryColor = config.appearance.theme.primaryColor;
+
+  const { getExtensionSlotItems } = useExtensionHost();
 
   const [basicInfoParams, setBasicInfoParams] = useState(
     new Map<string, string>()
@@ -46,8 +48,13 @@ const GameErrorPage: React.FC = () => {
   const [javaInfo, setJavaInfo] = useState<JavaInfo>();
   const [reason, setReason] = useState<string>();
   const [isLoading, setIsLoading] = useState(false);
+  const [autoCloseSeconds, setAutoCloseSeconds] = useState<number | null>(null);
+  const autoCloseCancelledRef = useRef(false);
 
-  const [gameLog, setGameLog] = useState<string>("");
+  const launchingId = useMemo(() => {
+    if (typeof window === "undefined") return 0;
+    return parseIdFromWindowLabel(getCurrentWebviewWindow().label);
+  }, []);
 
   const platformName = useCallback(() => {
     let name = config.basicInfo.platform
@@ -55,6 +62,11 @@ const GameErrorPage: React.FC = () => {
       .replace("bsd", "BSD");
     return name.includes("OS") ? name : capitalizeFirstLetter(name);
   }, [config.basicInfo.platform]);
+
+  const cancelAutoClose = useCallback(() => {
+    autoCloseCancelledRef.current = true;
+    setAutoCloseSeconds(null);
+  }, []);
 
   useEffect(() => {
     // construct info maps
@@ -77,27 +89,35 @@ const GameErrorPage: React.FC = () => {
     setBasicInfoParams(infoList);
   }, [config.basicInfo, platformName]);
 
+  // retrieve launching state and initialize auto-close
   useEffect(() => {
-    let launchingId = parseIdFromWindowLabel(getCurrentWebview().label);
+    if (!launchingId) return;
 
     LaunchService.retrieveGameLaunchingState(launchingId).then((response) => {
       if (response.status === "success") {
         setInstanceInfo(response.data.selectedInstance);
         setJavaInfo(response.data.selectedJava);
+
+        const policy =
+          response.data.gameConfig?.advanced.workaround
+            .autoCloseGameCrashWindow;
+        if (
+          !autoCloseCancelledRef.current &&
+          (policy === "tenSeconds" || policy === "thirtySeconds")
+        ) {
+          setAutoCloseSeconds(policy === "tenSeconds" ? 10 : 30);
+        }
       }
     });
+  }, [launchingId]);
+
+  // retrieve logs for crash analysis
+  useEffect(() => {
+    if (!launchingId) return;
 
     LaunchService.retrieveGameLog(launchingId).then((response) => {
       if (response.status === "success") {
-        const errorLogs = response.data.filter((line) => {
-          let level = getLogLevel(line);
-          return level == "ERROR" || level == "FATAL" || level == "WARN";
-        });
-
-        const errorLog = errorLogs.join("\n");
-        setGameLog(errorLog);
-
-        const { key, params } = analyzeCrashReport(errorLogs); // old analyzer powered by regex
+        let { key, params } = analyzeCrashReport(response.data);
         setReason(
           t(`GameErrorPage.crashDetails.${key}`, {
             param1: params[0],
@@ -107,9 +127,22 @@ const GameErrorPage: React.FC = () => {
         );
       }
     });
-  }, [t]);
+  }, [t, launchingId]);
+
+  useEffect(() => {
+    if (autoCloseSeconds === null || autoCloseCancelledRef.current) return;
+    if (autoCloseSeconds <= 0) {
+      getCurrentWebviewWindow().close();
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setAutoCloseSeconds((prev) => (prev === null ? null : prev - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [autoCloseSeconds]);
 
   const renderStats = ({
+    key,
     title,
     value,
     helper,
@@ -120,7 +153,7 @@ const GameErrorPage: React.FC = () => {
     helper?: string | React.ReactNode;
   } & StatProps) => {
     return (
-      <Stat {...props}>
+      <Stat key={key} {...props}>
         <Text fontSize="xs-sm">{title}</Text>
         <StatNumber fontSize="xl">{value}</StatNumber>
         {typeof helper === "string" ? (
@@ -135,7 +168,6 @@ const GameErrorPage: React.FC = () => {
   };
 
   const handleOpenLogWindow = async () => {
-    let launchingId = parseIdFromWindowLabel(getCurrentWebview()?.label || "");
     if (launchingId) {
       await LaunchService.openGameLogWindow(launchingId);
     }
@@ -150,7 +182,6 @@ const GameErrorPage: React.FC = () => {
     const savePath = await save({
       defaultPath: `minecraft-exported-crash-info-${timestamp}.zip`,
     });
-    let launchingId = parseIdFromWindowLabel(getCurrentWebview().label);
     if (!savePath || !launchingId) return;
     setIsLoading(true);
     const res = await LaunchService.exportGameCrashInfo(launchingId, savePath);
@@ -160,25 +191,8 @@ const GameErrorPage: React.FC = () => {
     setIsLoading(false);
   };
 
-  const fancyBg = useColorModeValue(
-    // light mode: colorful background
-    `
-        radial-gradient(circle at top left,     #4299E1 0%, transparent 70%),   // blue.400
-        radial-gradient(circle at top right,    #ED64A6 0%, transparent 70%),   // pink.400
-        radial-gradient(circle at bottom left,  #ED8936 0%, transparent 70%),   // orange.400
-        radial-gradient(circle at bottom right, #ED64A6 0%, transparent 70%)
-        `,
-    // dark mode: neutral gray background
-    "linear-gradient(135deg, #171923, #2D3748)"
-  );
-
-  const hueAnim = keyframes`
-    0% { filter: hue-rotate(0deg); }
-    100% { filter: hue-rotate(360deg); }
-  `;
-
   return (
-    <Flex direction="column" h="100vh">
+    <Flex direction="column" h="100%" onClickCapture={cancelAutoClose}>
       <Alert status="error">
         <AlertIcon />
         <AlertTitle fontSize="md">{t("GameErrorPage.title")}</AlertTitle>
@@ -198,7 +212,7 @@ const GameErrorPage: React.FC = () => {
           {instanceInfo &&
             renderStats({
               title: t("GameErrorPage.gameInfo.gameVersion"),
-              value: instanceInfo.name,
+              value: generateInstanceDesc(instanceInfo) || instanceInfo.name,
               helper: (
                 <HStack spacing={1}>
                   <Text className="secondary-text" fontSize="sm">
@@ -211,7 +225,9 @@ const GameErrorPage: React.FC = () => {
                       variant="ghost"
                       size="sm"
                       h={21}
-                      onClick={() => openPath(instanceInfo.versionPath)}
+                      onClick={async () => {
+                        await openPath(instanceInfo.versionPath);
+                      }}
                     />
                   </Tooltip>
                 </HStack>
@@ -239,7 +255,6 @@ const GameErrorPage: React.FC = () => {
                 </HStack>
               ),
             })}
-
           <VStack spacing={1} align="stretch">
             <Text fontSize="xs-sm">
               {t("GameErrorPage.crashDetails.title")}
@@ -249,7 +264,15 @@ const GameErrorPage: React.FC = () => {
         </VStack>
       </Box>
 
-      <HStack mt="auto" p={4}>
+      {autoCloseSeconds !== null && (
+        <Text fontSize="xs-sm" color="orange.500" px={4} pt={2}>
+          {t("GameErrorPage.autoCloseCountdown", {
+            seconds: autoCloseSeconds,
+          })}
+        </Text>
+      )}
+
+      <HStack mt="auto" p={4} pt={autoCloseSeconds !== null ? 2 : 4}>
         <Button
           colorScheme={primaryColor}
           variant="solid"
@@ -265,35 +288,27 @@ const GameErrorPage: React.FC = () => {
         >
           {t("GameErrorPage.button.gameLogs")}
         </Button>
-        <Button colorScheme={primaryColor} variant="solid">
+        <Button
+          colorScheme={primaryColor}
+          variant="solid"
+          onClick={() => openUrl(t("GameErrorPage.helpUrl"))}
+        >
           {t("GameErrorPage.button.help")}
         </Button>
-
-        {config.intelligence.enabled && (
+        {getExtensionSlotItems(ExtensionUISlotKey.GameErrorWindowOperations, {
+          instanceId: instanceInfo?.id,
+          summary: instanceInfo,
+          launchingId,
+          javaInfo,
+        }).map((props, index) => (
           <Button
-            bg={fancyBg}
+            key={props.id || `ext-btn-${index}`}
+            colorScheme={primaryColor}
             variant="solid"
-            _hover={{ bg: fancyBg, animation: `${hueAnim} 2s linear infinite` }}
-            onClick={() => {
-              const crashContext = {
-                instanceId: instanceInfo?.id,
-                instanceName: instanceInfo?.name,
-                instanceVersion: instanceInfo?.version,
-                javaName: javaInfo?.name,
-                javaPath: javaInfo?.execPath,
-                crashLog: gameLog.substring(0, 2000),
-                os: basicInfoParams.get("os"),
-              };
-              localStorage.setItem(
-                "pending-crash-context",
-                JSON.stringify(crashContext)
-              );
-            }}
-          >
-            {t("GameErrorPage.button.sendToMiuChat", "发送到 MiuChat")}
-          </Button>
-        )}
-
+            {...props}
+            size="sm" // keep default size
+          />
+        ))}
         <Icon ml={2} as={LuCircleAlert} color="red.500" />
         <Text fontSize="xs-sm" color="red.500">
           {t("GameErrorPage.bottomAlert")}

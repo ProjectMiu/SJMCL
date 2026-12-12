@@ -15,8 +15,8 @@ import {
   LuCircleHelp,
   LuCloudDownload,
   LuCoffee,
-  LuFlaskConical,
   LuGamepad2,
+  LuGrid2X2Plus,
   LuInfo,
   LuPalette,
   LuSettings,
@@ -24,7 +24,6 @@ import {
 } from "react-icons/lu";
 import NavMenu from "@/components/common/nav-menu";
 import { useLauncherConfig } from "@/contexts/config";
-import { isDev } from "@/utils/env";
 
 interface SettingsLayoutProps {
   children: React.ReactNode;
@@ -46,11 +45,17 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({ children }) => {
       { key: "appearance", icon: LuPalette },
       { key: "download", icon: LuCloudDownload },
       { key: "intelligence", icon: LuSparkles },
+      { key: "extension", icon: LuGrid2X2Plus },
       { key: "help", icon: LuCircleHelp },
       { key: "about", icon: LuInfo },
     ],
-    ...(isDev ? [[{ key: "dev-test", icon: LuFlaskConical }]] : []),
   ];
+
+  const settingsPaths = settingsDomainList
+    .flat()
+    .map((item) => `/settings/${item.key}`);
+  const selectedKey =
+    settingsPaths.find((path) => router.pathname.startsWith(path)) || "";
 
   return (
     <Grid templateColumns="1fr 3fr" gap={4} h="100%">
@@ -59,7 +64,7 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({ children }) => {
           {settingsDomainList.map((group, index) => (
             <NavMenu
               key={index}
-              selectedKeys={[router.asPath]}
+              selectedKeys={[selectedKey]}
               onClick={(value) => {
                 router.push(value);
               }}
@@ -78,6 +83,7 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({ children }) => {
                   </HStack>
                 ),
                 value: `/settings/${item.key}`,
+                tooltip: t(`SettingsLayout.settingsDomainList.${item.key}`),
               }))}
             />
           ))}

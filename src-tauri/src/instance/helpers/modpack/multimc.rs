@@ -1,17 +1,21 @@
-use crate::error::SJMCLResult;
-use crate::instance::helpers::modpack::misc::{ModpackManifest, ModpackMetaInfo};
-use crate::instance::models::misc::{InstanceError, ModLoader, ModLoaderType};
-use crate::resource::models::OtherResourceSource;
-use crate::tasks::PTaskParam;
 use async_trait::async_trait;
 use config::Config;
 use serde::{Deserialize, Serialize};
+use sjmcl_types::error::SJMCLResult;
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::Read;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use tauri::AppHandle;
 use zip::ZipArchive;
+
+use crate::download::DownloadTask;
+use crate::instance::helpers::modpack::export::{
+  ExportModpackOptions, ModpackExportBundle, normalize_mod_loader_version,
+};
+use crate::instance::helpers::modpack::import::{ModpackManifest, ModpackMetaInfo};
+use crate::instance::models::misc::{Instance, InstanceError, ModLoader, ModLoaderType};
+use crate::resource::models::OtherResourceSource;
 
 #[derive(Deserialize, Serialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -42,7 +46,7 @@ structstruck::strike! {
     #[serde(skip)]
     pub cfg: HashMap<String, String>,
     #[serde(skip)]
-    pub base_path: String,
+    pub overrides_path: String,
   }
 }
 
@@ -57,21 +61,33 @@ impl ModpackManifest for MultiMcManifest {
       let mut found_path = None;
       for i in 0..archive.len() {
         let file = archive.by_index(i)?;
-        let name = file.name();
+        let name = file.name()?;
 
-        if name.ends_with("mmc-pack.json") {
-          if let Some(last_slash) = name.rfind('/') {
-            let dir_path = &name[..=last_slash];
-            let depth = name[..last_slash].matches('/').count();
-            if depth <= 1 {
-              found_path = Some(dir_path.to_string());
-              break;
-            }
+        if name.ends_with("mmc-pack.json")
+          && let Some(last_slash) = name.rfind('/')
+        {
+          let dir_path = &name[..=last_slash];
+          let depth = name[..last_slash].matches('/').count();
+          if depth <= 1 {
+            found_path = Some(dir_path.to_string());
+            break;
           }
         }
       }
       found_path.ok_or(InstanceError::ModpackManifestParseError)?
     };
+
+    // Prefer `.minecraft` (MultiMC/SJMCL's export default), then `minecraft` (Prism Launcher's).
+    let overrides_paths = [".minecraft", "minecraft"].map(|dir| format!("{base_path}{dir}/"));
+    let overrides_path = overrides_paths
+      .iter()
+      .find(|prefix| {
+        archive
+          .file_names()
+          .any(|name| name.is_ok_and(|name| name.starts_with(prefix.as_str())))
+      })
+      .unwrap_or(&overrides_paths[0])
+      .clone();
 
     let mut manifest: MultiMcManifest;
     {
@@ -91,7 +107,7 @@ impl ModpackManifest for MultiMcManifest {
       .add_source(config::File::from_str(&cfg_str, config::FileFormat::Ini))
       .build()?;
 
-    manifest.base_path = base_path;
+    manifest.overrides_path = overrides_path;
     manifest.cfg = config.try_deserialize::<HashMap<String, String>>()?;
 
     Ok(manifest)
@@ -139,9 +155,10 @@ impl ModpackManifest for MultiMcManifest {
         "net.minecraft" => continue,
         "net.minecraftforge" => return Ok((ModLoaderType::Forge, get_version(component)?)),
         "net.fabricmc.fabric-loader" => {
-          return Ok((ModLoaderType::Fabric, get_version(component)?))
+          return Ok((ModLoaderType::Fabric, get_version(component)?));
         }
         "net.neoforged" => return Ok((ModLoaderType::NeoForge, get_version(component)?)),
+        "org.quiltmc.quilt-loader" => return Ok((ModLoaderType::Quilt, get_version(component)?)),
         _ => continue,
       }
     }
@@ -152,13 +169,13 @@ impl ModpackManifest for MultiMcManifest {
     &self,
     _app: &AppHandle,
     _instance_path: &Path,
-  ) -> SJMCLResult<Vec<PTaskParam>> {
+  ) -> SJMCLResult<Vec<DownloadTask>> {
     // MultiMC Manifests do not include download parameters
     Ok(Vec::new())
   }
 
   fn get_overrides_path(&self) -> String {
-    format!("{}.minecraft/", self.base_path)
+    self.overrides_path.clone()
   }
 }
 
@@ -169,4 +186,84 @@ fn get_version(component: &MultiMcComponent) -> SJMCLResult<String> {
     .or(component.cached_version.as_ref())
     .cloned()
     .ok_or(InstanceError::ModpackManifestParseError.into())
+}
+
+pub fn build_multimc_export_bundle(
+  instance: &Instance,
+  options: &ExportModpackOptions,
+  selected_files: &[(String, PathBuf)],
+) -> SJMCLResult<ModpackExportBundle> {
+  let manifest = generate_multimc_manifest(instance);
+  let json = serde_json::to_string_pretty(&manifest)
+    .map_err(|_| InstanceError::ModpackManifestParseError)?;
+
+  Ok(ModpackExportBundle {
+    overrides_prefix: ".minecraft".to_string(),
+    overrides_files: selected_files.to_vec(),
+    extra_files: vec![
+      ("mmc-pack.json".to_string(), json),
+      (
+        "instance.cfg".to_string(),
+        generate_multimc_instance_cfg(options),
+      ),
+      (".packignore".to_string(), String::new()),
+    ],
+  })
+}
+
+fn generate_multimc_manifest(instance: &Instance) -> MultiMcManifest {
+  let mut components = Vec::new();
+  components.push(MultiMcComponent {
+    uid: "net.minecraft".to_string(),
+    version: Some(instance.version.clone()),
+    important: Some(true),
+    dependency_only: Some(false),
+    cached_name: None,
+    cached_requires: None,
+    cached_version: None,
+    cached_volatile: None,
+  });
+
+  if instance.mod_loader.loader_type != ModLoaderType::Unknown {
+    let version = normalize_mod_loader_version(&instance.mod_loader.version);
+    let uid = match instance.mod_loader.loader_type {
+      ModLoaderType::Forge | ModLoaderType::LegacyForge => "net.minecraftforge",
+      ModLoaderType::NeoForge => "net.neoforged",
+      ModLoaderType::Fabric => "net.fabricmc.fabric-loader",
+      ModLoaderType::Quilt => "org.quiltmc.quilt-loader",
+      _ => "",
+    };
+
+    if !uid.is_empty() {
+      components.push(MultiMcComponent {
+        uid: uid.to_string(),
+        version: Some(version),
+        important: Some(false),
+        dependency_only: Some(false),
+        cached_name: None,
+        cached_requires: None,
+        cached_version: None,
+        cached_volatile: None,
+      });
+    }
+  }
+
+  MultiMcManifest {
+    format_version: 1,
+    components,
+    cfg: HashMap::new(),
+    overrides_path: ".minecraft/".to_string(),
+  }
+}
+
+fn generate_multimc_instance_cfg(options: &ExportModpackOptions) -> String {
+  let mut content = format!(
+    "# Auto generated by SJMC Launcher\nInstanceType=OneSix\nname={}\n",
+    options.name
+  );
+  if let Some(min_memory) = options.min_memory {
+    content.push_str("OverrideMemory=true\n");
+    content.push_str(&format!("MinMemAlloc={}\n", min_memory));
+  }
+  content
 }

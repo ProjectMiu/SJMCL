@@ -43,8 +43,7 @@ const DownloadResourceModal: React.FC<DownloadResourceModalProps> = ({
   ...modalProps
 }) => {
   const { t } = useTranslation();
-  const { config } = useLauncherConfig();
-  const language = config.general.general.language;
+  const { isZh } = useLauncherConfig();
   const router = useRouter();
   const { getInstanceList } = useGlobalData();
 
@@ -74,6 +73,7 @@ const DownloadResourceModal: React.FC<DownloadResourceModalProps> = ({
     <Modal
       scrollBehavior="inside"
       size={{ base: "2xl", lg: "3xl", xl: "4xl" }}
+      returnFocusOnClose={false}
       {...modalProps}
     >
       <ModalOverlay />
@@ -100,12 +100,11 @@ const DownloadResourceModal: React.FC<DownloadResourceModalProps> = ({
                     label={t(
                       `DownloadResourceModal.resourceTypeList.${item.key}`
                     )}
-                    isDisabled={language.startsWith("zh")}
+                    isDisabled={isZh}
                   >
                     <HStack spacing={1.5} fontSize="sm">
                       <Icon as={item.icon} />
-                      {(language.startsWith("zh") ||
-                        selectedResourceType === item.key) && (
+                      {(isZh || selectedResourceType === item.key) && (
                         <Text>
                           {t(
                             `DownloadResourceModal.resourceTypeList.${item.key}`

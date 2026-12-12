@@ -8,13 +8,12 @@ import { Fade } from "@/components/common/transition";
 import GlobalEventHandler from "@/components/special/global-event-handler";
 import { GuidedTourProvider } from "@/components/special/guided-tour-provider";
 import SharedModalsProvider from "@/components/special/shared-modals-provider";
-import { AgentChatContextProvider } from "@/contexts/agent-chat";
 import { LauncherConfigContextProvider } from "@/contexts/config";
+import { ExtensionHostContextProvider } from "@/contexts/extension/host";
 import { GlobalDataContextProvider } from "@/contexts/global-data";
 import { RoutingHistoryContextProvider } from "@/contexts/routing-history";
 import { TaskContextProvider } from "@/contexts/task";
 import { ToastContextProvider } from "@/contexts/toast";
-import { ToolCallProvider } from "@/contexts/tool-call";
 import DiscoverLayout from "@/layouts/discover-layout";
 import InstanceDetailsLayout from "@/layouts/instance-details-layout";
 import InstancesLayout from "@/layouts/instances-layout";
@@ -126,19 +125,17 @@ export default function App({ Component, pageProps }: AppProps) {
               <GuidedTourProvider>
                 <SharedModalsProvider>
                   <TaskContextProvider>
-                    <AgentChatContextProvider>
+                    <ExtensionHostContextProvider>
                       <GlobalEventHandler>
-                        <ToolCallProvider>
-                          <MainLayout>
-                            <Fade key={router.pathname.split("/")[1] || ""} in>
-                              <SpecLayout>
-                                <Component {...pageProps} />
-                              </SpecLayout>
-                            </Fade>
-                          </MainLayout>
-                        </ToolCallProvider>
+                        <MainLayout>
+                          <Fade key={router.pathname.split("/")[1] || ""} in>
+                            <SpecLayout>
+                              <Component {...pageProps} />
+                            </SpecLayout>
+                          </Fade>
+                        </MainLayout>
                       </GlobalEventHandler>
-                    </AgentChatContextProvider>
+                    </ExtensionHostContextProvider>
                   </TaskContextProvider>
                 </SharedModalsProvider>
               </GuidedTourProvider>

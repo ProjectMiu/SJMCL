@@ -39,6 +39,10 @@
           "title": "LittleSkin",
           "description": "Thanks to LittleSkin and @tnqzh123 for their help with the login process design"
         },
+        "mcim": {
+          "title": "mcmod-info-mirror",
+          "description": "Provides Simplified Chinese translations for mod information"
+        },
         "scl": {
           "title": "Swift Craft Launcher",
           "description": "Thanks to the SCL developers for the ongoing communication and mutual inspiration with us"
@@ -219,80 +223,6 @@
       "usePasswordLogin": "Account & Password Login"
     }
   },
-  "AgentButton": {
-    "enabled": "Glad to serve you, {{name}}!",
-    "disabled": "Please enable Intelligence functions.",
-    "turnToSettings": "Go to Settings",
-    "startChatting": "Start Chatting",
-    "joinGame": "Want to play Minecraft with me?",
-    "joinGameConfirm": "Join Miuxi"
-  },
-  "AgentChatPage": {
-    "description": "Start your first conversation with Miuxi!",
-    "placeholder": "Ask Miuxi anything, press Enter to send~",
-    "suggestions": {
-      "items": [
-        "Help me check which versions are available",
-        "Recommend popular modpacks"
-      ]
-    },
-    "thinking": "Thinking",
-    "thinkingFinished": "Thinking Finished",
-    "skipThinking": "Skip thinking",
-    "skipThinkingPrompt": "Stop showing the thinking process and provide the final answer directly. Do not output any <think> tag content.",
-    "toolCall": {
-      "title": "Call Magic",
-      "confirm": "Confirm",
-      "cancel": "Cancel",
-      "execute": "Execute",
-      "result": "Result",
-      "error": "Error",
-      "launchInstance": {
-        "success": "Successfully opened game launching panel",
-        "fail": "Failed to find the game instance"
-      }
-    },
-    "bottomWarning": "By AI assistant, for reference only.",
-    "noHistory": "No chat history yet.",
-    "untitledSession": "Untitled Session"
-  },
-  "AgentJoinGameModal": {
-    "header": {
-      "title": "Invite Miuxi to Join the Game"
-    },
-    "steps": {
-      "player": {
-        "title": "Select Offline Account",
-        "noOfflineAccounts": "No offline accounts available",
-        "addOfflineAccount": "Add Offline Account"
-      },
-      "instance": {
-        "title": "Select Instance",
-        "noSupportedInstances": "No supported instances available (only supports Minecraft {{version}})",
-        "goCreateInstance": "Go to Download",
-        "launchAndNext": "Launch and Next"
-      },
-      "server": {
-        "title": "Connect to Local Network Server",
-        "description1": "Please press",
-        "description2": "in the game to open the settings panel, and select \"Open to LAN\".",
-        "port": "Port Number",
-        "portDescription": "Local game server port (auto-detected)",
-        "botName": "Bot Name",
-        "botNameDescription": "Only English letters, underscores, and numbers allowed, and cannot conflict with existing players in the game",
-        "botNameInvalid": "Invalid name",
-        "botInGame": "Running",
-        "joinServer": "Join Server",
-        "error": {
-          "not_in_game": "Not in game",
-          "connection_failed": "Bot connection to server failed",
-          "disconnected": "Bot disconnected from server",
-          "death": "Bot has died in the game",
-          "unknown": "Unknown reason"
-        }
-      }
-    }
-  },
   "AlertResourceDependencyModal": {
     "header": {
       "title": "Dependency Resources Exist"
@@ -357,7 +287,8 @@
           "title": "Navigation Bar Style",
           "type": {
             "standard": "Standard",
-            "simplified": "Simplified"
+            "simplified": "Simplified",
+            "adaptive": "Adaptive"
           }
         }
       }
@@ -368,6 +299,9 @@
         "fontFamily": {
           "title": "Font Family",
           "default": "Default"
+        },
+        "logFontFamily": {
+          "title": "Log Font"
         },
         "fontSize": {
           "title": "Font Size",
@@ -394,14 +328,11 @@
         }
       },
       "presetBgList": {
-        "Jokull": {
-          "name": "Jǫkull Village"
+        "Florwyn": {
+          "name": "Florwyn"
         },
         "SJTU-eastgate": {
           "name": "SJTU Eastgate"
-        },
-        "GNLXC": {
-          "name": "GNWork City"
         }
       }
     },
@@ -413,22 +344,35 @@
         },
         "enhanceContrast": {
           "title": "Enhance Contrast"
+        },
+        "reduceMotion": {
+          "title": "Reduce Motion"
         }
       }
     }
   },
-  "ChangeModLoaderModal": {
+  "ChangeLoaderModal": {
     "header": {
-      "title": {
-        "change": "Change Mod Loader",
-        "install": "Install Mod Loader"
+      "modloader": {
+        "title": {
+          "change": "Change Mod Loader",
+          "install": "Install Mod Loader"
+        }
+      },
+      "optifine": {
+        "title": {
+          "change": "Change OptiFine",
+          "install": "Install OptiFine"
+        }
       }
     },
     "notSelectedLoader": "No new loader selected",
+    "notSelectedOptifine": "No new Optifine selected",
     "footer": {
       "installFabricApi": "Install Fabric API Mod",
       "installQFAPI": "Install QFAPI / QSL Mod (if available)",
-      "reinstall": "Reinstall"
+      "reinstall": "Reinstall",
+      "removeCurrentInstallation": "Remove Installation"
     }
   },
   "CheckModUpdateModal": {
@@ -509,6 +453,12 @@
       "content": "Confirm delete the authentication server \"{{name}}\" ? This will remove it from your server list."
     }
   },
+  "DeleteGameFriendDialog": {
+    "dialog": {
+      "title": "Remove Friend",
+      "content": "Confirm remove friend \"{{name}}\"?"
+    }
+  },
   "DeleteGameServerAlertDialog": {
     "title": "Delete Game Server",
     "content": "Confirm delete the game server \"{{name}}\" ({{addr}}) ? It will be lost forever! (A long time!)"
@@ -518,8 +468,8 @@
       "title": "Delete Game Instance",
       "content": "Confirm delete the game instance \"{{instanceName}}\" ? It will be lost forever! (A long time!)",
       "warning": {
-        "withVerIso": "Please note that since version isolation is enabled for this instance, deleting it will also remove saves and other associated files. If you wish to retain this data, please migrate it first.",
-        "woVerIso": "Please note that if version isolation was previously enabled for this instance, any un-migrated saves and other files will also be deleted."
+        "withVerIso": "Please note that since instance isolation is enabled for this instance, deleting it will also remove saves and other associated files. If you wish to retain this data, please migrate it first.",
+        "woVerIso": "Please note that if instance isolation was previously enabled for this instance, any un-migrated saves and other files will also be deleted."
       }
     }
   },
@@ -583,7 +533,8 @@
     },
     "warning": {
       "mojang": "Java runtime from Mojang will be installed by SJMCL into a specific directory.",
-      "oracle": "Downloading from Oracle may require login."
+      "oracle": "Downloading from Oracle may require login.",
+      "mojangUnavailable": "Mojang does not provide a Java runtime for the current platform. Choose another vendor."
     }
   },
   "DownloadModpackModal": {
@@ -648,18 +599,11 @@
     },
     "proxy": {
       "title": "Proxy",
+      "headExtra": "Restart Required",
       "settings": {
         "enabled": {
-          "title": "Enable Proxy"
-        },
-        "type": {
-          "title": "Proxy Type"
-        },
-        "host": {
-          "title": "Host"
-        },
-        "port": {
-          "title": "Port"
+          "title": "Enable Proxy for Downloads",
+          "description": "When disabled, the launcher will use the system proxy to download resources automatically"
         }
       }
     }
@@ -675,6 +619,13 @@
       "alpha": "Alpha",
       "beta": "Beta",
       "release": "Release"
+    },
+    "button": {
+      "cancel": "Cancel",
+      "download": "Download",
+      "installToInstance": "Install to Instance",
+      "installToCurrentInstance": "Install to Current Instance",
+      "install": "Install"
     }
   },
   "DownloadTasksPage": {
@@ -688,26 +639,33 @@
     },
     "label": {
       "paused": "Paused",
+      "finalizing": "Finishing installation",
       "completed": "Completed",
       "error": "Failed",
       "cancelled": "Cancelled"
     },
     "task": {
       "game-client": "Game Client {{param}}",
+      "game-client-w-java": "Game Client {{param1}} (with Java {{param2}})",
       "game-server": "Game Server {{param}}",
       "change-mod-loader": "Change Mod Loader {{param}}",
+      "change-optifine": "Change Shaderpack Loader {{param}}",
       "mod": "Mod",
       "world": "World",
       "resourcepack": "Resourcepack",
       "shader": "Shaderpack",
       "modpack": "Modpack",
+      "modpack-wo-install": "Modpack",
       "datapack": "Datapack",
       "patch-files": "Patch Game Files {{param}}",
       "mod-update": "Update Mod",
       "retry": "Retry",
       "neoforge-libraries": "NeoForge Libraries",
+      "cleanroom-libraries": "Cleanroom Libraries",
       "forge-libraries": "Forge Libraries",
+      "optifine-libraries": "OptiFine Libraries",
       "launcher-update": "Update Launcher",
+      "extension-update": "Update Extension {{param1}} {{param2}}",
       "mojang-java": "Java {{param}} Runtime"
     }
   },
@@ -763,6 +721,14 @@
   "Empty": {
     "noData": "No Data"
   },
+  "EnableExtensionConfirmDialog": {
+    "title": "Enable Extension",
+    "body": "Are you sure you want to enable the extension <hl>{{name}}</hl> (<hl>{{identifier}}</hl>) from <hl>{{author}}</hl>? ",
+    "button": {
+      "enable": "Enable"
+    },
+    "unknownDeveloper": "Unknown developer"
+  },
   "Enums": {
     "chakraColors": {
       "gray": "Gray",
@@ -808,6 +774,109 @@
       "windows": "File Explorer"
     }
   },
+  "ExportModpackModal": {
+    "header": {
+      "title": "Export {{param}} as Modpack"
+    },
+    "label": {
+      "exportFormat": "Export Format",
+      "basicInfo": "Basic Information",
+      "modpackName": "Modpack Name",
+      "modpackVersion": "Modpack Version",
+      "author": "Author",
+      "description": "Description",
+      "includedFiles": "Included Files",
+      "exportOptions": "Export Options",
+      "packWithLauncher": "Pack With Launcher",
+      "minMemory": "Minimum Memory (MiB)",
+      "noCreateRemoteFiles": "Disable Remote Files",
+      "skipCurseForgeRemoteFiles": "Skip CurseForge Remote Files"
+    },
+    "button": {
+      "export": "Export"
+    },
+    "error": {
+      "invalidName": "Please enter a valid modpack name",
+      "invalidVersion": "Please enter a valid version number",
+      "noFileSelected": "Please select at least one file or folder to include"
+    },
+    "errorMessage": {
+      "error-1": "Name cannot be empty",
+      "error-2": "Name contains invalid characters",
+      "error-3": "Name is too long (max 255 characters)"
+    },
+    "fileTreeTranslation": {
+      "mods": "Mods",
+      "config": "Mod Config Files",
+      "shaderpacks": "Shaders",
+      "resourcepacks": "Resource Packs",
+      "optionsTxt": "Game Settings",
+      "saves": "Saves"
+    },
+    "tooltip": {
+      "exportFormat": {
+        "Modrinth": "Smaller package size; required mods are downloaded from a manifest during import.",
+        "MultiMC": "Widely supported by major launchers; packaged as a complete instance."
+      }
+    }
+  },
+  "ExtensionContributionWrapper": {
+    "failedToRender": "Failed to render this extension content."
+  },
+  "ExtensionHostContextProvider": {
+    "extensionProvidedDialog": "This dialog is provided by extension {{name}}",
+    "toast": {
+      "activateError": "Failed to activate extension {{name}}"
+    }
+  },
+  "ExtensionInfoModal": {
+    "label": {
+      "author": "Author",
+      "description": "Description"
+    }
+  },
+  "ExtensionOpenExternalLinkConfirmDialog": {
+    "title": "Open External Link",
+    "body": "Extension {{extension}} wants to open {{link}} in your external browser.",
+    "button": {
+      "open": "Open"
+    }
+  },
+  "ExtensionSettingsDetailPage": {
+    "title": "Settings of {{name}}"
+  },
+  "ExtensionSettingsPage": {
+    "alert": "SJMCL cannot control the behavior of third-party extensions, including how they handle your personal data. Only install and enable extensions from trusted sources.",
+    "fileDnD": {
+      "title": "Install SJMCL Extension",
+      "desc": "Install extension file {{fileName}} to SJMCL"
+    },
+    "installed": "Installed Extensions",
+    "menu": {
+      "info": "Extension Info"
+    },
+    "top": {
+      "settings": {
+        "extensionDocs": {
+          "title": "Extension Development Documentation",
+          "description": "Read the introduction to the extension system and API docs, and get started quickly with the scaffold.",
+          "url": "https://mc.sjtu.cn/sjmcl/en/dev/extension/"
+        },
+        "awesomeExtensions": {
+          "title": "Discover Community Extensions",
+          "description": "Visit GitHub to browse a list of extensions developed by the community.",
+          "url": "https://github.com/SJMC-Dev/awesome-SJMCL-extensions"
+        }
+      }
+    }
+  },
+  "ExtensionUpdateConfirmDialog": {
+    "title": "Update Extension",
+    "body": "Extension {{identifier}} downloaded the new version {{version}} from {{src}}. Do you want to confirm installation?"
+  },
+  "FileDnDProvider": {
+    "fileName": "{{fileName}} and others ({{count}} total)"
+  },
   "GameAdvancedSettingsPage": {
     "title": "Advanced Settings",
     "topWarning": "Advanced settings are for expert users. Changing them may break the game. Do not modify unless you know what you're doing.",
@@ -835,15 +904,79 @@
     "jvm": {
       "title": "Java VM Options",
       "settings": {
-        "args": {
-          "title": "JVM VM Argument"
+        "garbageCollector": {
+          "title": "Garbage Collector",
+          "desc": "Older Java versions may not include specific garbage collectors.",
+          "options": {
+            "auto": "Auto (Default)",
+            "g1gc": "G1GC",
+            "zgc": "ZGC",
+            "shenandoah": "ShenandoahGC",
+            "parallel": "ParallelGC",
+            "serial": "SerialGC"
+          }
         },
         "javaPermanentGenerationSpace": {
           "title": "PermGen Space",
-          "placeholder": "in MB"
+          "placeholder": "in MiB"
         },
         "environmentVariable": {
           "title": "Environment Variables"
+        },
+        "args": {
+          "title": "Other JVM Arguments"
+        }
+      }
+    },
+    "graphics": {
+      "title": "Graphics",
+      "settings": {
+        "api": {
+          "title": "Graphics API",
+          "default": {
+            "label": "Default",
+            "desc": "Use Minecraft and the driver default."
+          },
+          "opengl": {
+            "label": "OpenGL",
+            "desc": "Use OpenGL rendering."
+          },
+          "vulkan": {
+            "label": "Vulkan",
+            "desc": "Use Vulkan rendering."
+          }
+        },
+        "renderer": {
+          "title": "Renderer / Driver",
+          "default": "Default",
+          "llvmpipe": "LLVMpipe",
+          "zink": "Zink",
+          "d3d12": "D3D12",
+          "lavapipe": "Lavapipe",
+          "dozen": "Dozen",
+          "nvidia_vulkan": "NVIDIA Vulkan",
+          "nvidia_nvk": "NVK",
+          "amdvlk": "AMDVLK",
+          "amd_radv": "RADV",
+          "intel_vulkan": "Intel Vulkan",
+          "intel_anv": "ANV",
+          "intel_hasvk": "HASVK",
+          "qualcomm": "Qualcomm Vulkan",
+          "turnip": "Turnip",
+          "moltenvk": "MoltenVK",
+          "kosmickrisp": "KosmicKrisp",
+          "powervr": "PowerVR",
+          "panvk": "PanVK",
+          "v3dv": "V3DV"
+        }
+      }
+    },
+    "proxy": {
+      "title": "Proxy",
+      "settings": {
+        "enabled": {
+          "title": "Enable Proxy for Game Process",
+          "description": "When disabled, the game will use the system proxy automatically"
         }
       }
     },
@@ -855,7 +988,10 @@
           "title": "Game File Validation Policy",
           "disable": "Disable Check",
           "normal": "Normal Check",
-          "full": "Full Check"
+          "full": "Full Check",
+          "disableDesc": "",
+          "normalDesc": "Check if files exist, auto-download missing ones",
+          "fullDesc": "Check file SHA1 integrity, auto-download missing ones (takes longer)"
         },
         "dontCheckJvmValidity": {
           "title": "Do not check Java VM compatibility"
@@ -863,11 +999,28 @@
         "dontPatchNatives": {
           "title": "Do not attempt to automatically replace native libraries"
         },
+        "useLwjglUnsafeAgent": {
+          "title": "Use LWJGL Unsafe Agent",
+          "description": "Automatically use HMCL's <hmcl>LWJGL Unsafe Agent</hmcl> on affected Minecraft versions to fix performance issues."
+        },
+        "useCustomAuthlibInjector": {
+          "title": "Use Custom Authlib Injector",
+          "description": {
+            "notSet": "No custom path set, will use the built-in version"
+          },
+          "select": "Modify"
+        },
         "useNativeGlfw": {
           "title": "Use System GLFW(Linux Only)"
         },
         "useNativeOpenal": {
           "title": "Use System OpenAL(Linux Only)"
+        },
+        "autoCloseGameCrashWindow": {
+          "title": "Automatically close the crash notification window",
+          "disabled": "Do not auto-close",
+          "tenSeconds": "Close after 10 seconds",
+          "thirtySeconds": "Close after 30 seconds"
         }
       }
     }
@@ -885,6 +1038,14 @@
     "javaInfo": {
       "javaVersion": "Java Version"
     },
+    "button": {
+      "exportGameInfo": "Export Crash Report",
+      "gameLogs": "Game Logs",
+      "help": "Help"
+    },
+    "autoCloseCountdown": "This window will close automatically in {{seconds}} seconds (click anywhere in the window to cancel)",
+    "bottomAlert": "Export and send the crash report instead of a screenshot of this page for help.",
+    "helpUrl": "https://mc.sjtu.cn/sjmcl/en/docs/user-group.html",
     "crashDetails": {
       "title": "Crash Details",
       "OPENJ9": "OpenJ9 JVM is not supported. Please use HotSpot JVM.",
@@ -951,16 +1112,8 @@
       "MOD_INTERNET_ERROR": "The instance cannot continue due to mod download failure. Please check your network connection or use a proxy.",
       "VICS_MODERN_WARFARE_ERROR": "The instance cannot continue due to Vic's Modern Warfare mod error. Please try updating or removing the mod.",
       "FORGE_LITELOADER_CONFLICT": "The instance cannot continue due to Forge and LiteLoader conflict. Please try removing LiteLoader or changing Forge version.",
-      "UNKNOWN": "Cannot determine the cause of the crash. You can use AI analysis, or check the logs for more details and export the crash report."
-    },
-    "button": {
-      "aiAnalysis": "AI Analysis",
-      "exportGameInfo": "Export Crash Report",
-      "gameLogs": "Game Logs",
-      "help": "Help"
-    },
-    "bottomAlert": "Export and send the crash report instead of a screenshot of this page for help.",
-    "aiAnalysis": "AI Analysis"
+      "UNKNOWN": "Cannot determine the cause of the crash. Please check the logs for more details or export the crash report."
+    }
   },
   "GameLogPage": {
     "placeholder": "Filter by Text",
@@ -1021,10 +1174,12 @@
     "notice": "Notice",
     "open": "Open",
     "openFolder": "Open Folder",
+    "optional": "Optional",
     "previous": "Previous",
     "refresh": "Refresh",
     "revealFile": "Reveal in {{opener}}",
     "search": "Search",
+    "settings": "Settings",
     "share": {
       "text": "Share",
       "toast": {
@@ -1032,11 +1187,11 @@
       }
     },
     "skip": "Skip",
-    "unknown": "Unknown",
     "version": {
       "dev": "development version",
       "nightly": "nightly build",
-      "beta": "beta version"
+      "beta": "beta version",
+      "test-build": "test build"
     },
     "viewOnWiki": "View on Minecraft Wiki"
   },
@@ -1057,8 +1212,8 @@
           "description": "%only available in zh-Hans"
         },
         "skipFirstScreenOptions": {
-          "title": "Skip First Launch Screen Options",
-          "description": "%only available in zh-Hans"
+          "title": "Automatically Set Instance Language",
+          "description": "When enabled, new instances will follow the launcher language and skip the in-game accessibility setup screen."
         }
       }
     },
@@ -1067,10 +1222,10 @@
       "settings": {
         "discoverPage": {
           "title": "Discover Page",
-          "openNotice": {
-            "part-1": "The 'Search' in the top navigation bar has been replaced with 'Discover'. You can continue using the 'Global Search' through the keyboard shortcut ",
-            "part-2": "."
-          }
+          "description": "Conveniently browse Minecraft and community news, search and download game resource from the Discover page.",
+          "on": "On",
+          "search-only": "Search Only",
+          "off": "Hidden"
         },
         "instancesNavType": {
           "title": "Instance Page Navigation Mode",
@@ -1083,6 +1238,10 @@
         "launchPageQuickSwitch": {
           "title": "Quick Switch for Accounts & Instances",
           "description": "When enabled, clicking the switch button on the launch page allows direct selection of accounts and instances instead of navigating to another page."
+        },
+        "autoDownloadJava": {
+          "title": "Auto-download Suitable Java Runtime",
+          "description": "When enabled, if no suitable Java runtime is available when creating a new instance, it will be installed automatically to a dedicated directory"
         }
       }
     },
@@ -1110,10 +1269,10 @@
           "title": "Auto Purge Launcher Logs",
           "description": "Automatically purge launcher log files older than 30 days"
         },
-        "restoreAll": {
-          "title": "Restore All Settings",
-          "description": "Restore all launcher settings to their default values",
-          "restore": "Restore"
+        "resetAll": {
+          "title": "Reset All Settings",
+          "description": "Reset all launcher settings to their default values",
+          "reset": "Reset"
         }
       }
     }
@@ -1152,14 +1311,16 @@
       "settings": {
         "resolution": {
           "title": "Game Resolution",
-          "switch": "Fullscreen"
+          "preset": "Preset",
+          "switch": "Fullscreen",
+          "warning": "Resolution may exceed monitor limit"
         },
         "customTitle": {
           "title": "Custom Window Title"
         },
         "customInfo": {
           "title": "Custom Information",
-          "description": "It is displayed in the bottom left corner of the game's main screen and the top left corner of the F3 debugging page."
+          "description": "It is displayed in the bottom left corner of the game's main screen and the top left corner of the F3 debugging page (only effective for Minecraft versions before 26.1)."
         }
       }
     },
@@ -1174,7 +1335,7 @@
         },
         "memoryUsage": {
           "title": "Memory Usage",
-          "description": "Used memory {{usedMemory}}GB; Game allocated {{allocatedMemory}}GB; Total memory {{totalMemory}}GB"
+          "description": "Used memory {{usedMemory}}GiB; Game allocated {{allocatedMemory}}GiB; Total memory {{totalMemory}}GiB"
         },
         "processPriority": {
           "title": "Process Priority",
@@ -1188,7 +1349,7 @@
     },
     "versionIsolation": {
       "settings": {
-        "title": "Enable Version Isolation"
+        "title": "Enable Instance Isolation"
       }
     },
     "moreOptions": {
@@ -1214,6 +1375,10 @@
           "button": "Edit Advanced Options"
         }
       }
+    },
+    "topWarning": {
+      "specGameConfigWarning": "The current instance \"{{instance}}\" has specific game Settings enabled, so the options on this page will not affect this instance. ",
+      "editInstanceSettings": "Edit instance specific game settings"
     }
   },
   "GuidedTourProvider": {
@@ -1227,7 +1392,7 @@
     },
     "step3": {
       "title": "Discover Page",
-      "content": "Here you can browse Minecraft and community news, discover and download various related resources such as mods, maps, and modpacks.<br/>You can also quickly open \"Global Search\" with the keyboard shortcut <key>{{keyname}}</key> + <key>S</key>."
+      "content": "Here you can browse Minecraft and community news, discover and download various related resources such as mods, maps, and modpacks.<br/>You can also quickly open \"Global Search\" with the keyboard shortcut <key>{{keyname}}</key> + <key>F</key>."
     },
     "step4": {
       "title": "Launch Minecraft!",
@@ -1274,6 +1439,10 @@
         "curseforge": {
           "title": "CurseForge",
           "description": "Discover the world's largest Minecraft mod repository"
+        },
+        "modrinth": {
+          "title": "Modrinth",
+          "description": "An open-source, modern Minecraft resource platform"
         }
       }
     },
@@ -1285,18 +1454,32 @@
         },
         "UserGroup": {
           "title": "User Community",
-          "description": "Join the QQ group or Discord server to report issues, request features, or get help",
+          "description": "Join the QQ group or GitHub Discussions to report issues, request features, or get help",
           "url": "https://mc.sjtu.cn/sjmcl/en/docs/user-group"
         }
       }
+    }
+  },
+  "HomeWidget": {
+    "extraOpMenu": {
+      "moveUp": "Move This Widget Up",
+      "moveDown": "Move This Widget Down",
+      "extensionInfo": "View Extension Info",
+      "settings": "Open Extension Settings"
     }
   },
   "ImportAccountInfoModal": {
     "header": {
       "title": "Import Players and Auth Servers"
     },
+    "launcherName": {
+      "HMCL": "HMCL (3.16+)",
+      "LegacyHMCL": "HMCL (< 3.16)",
+      "MultiMC": "MultiMC"
+    },
     "launcherDesc": {
       "HMCL": "Hello Minecraft! Launcher",
+      "LegacyHMCL": "Hello Minecraft! Launcher",
       "MultiMC": "MultiMC"
     },
     "body": {
@@ -1360,6 +1543,10 @@
     }
   },
   "InstanceModsPage": {
+    "fileDnD": {
+      "title": "Install Mods",
+      "desc": "Install mod file {{fileName}} to this instance"
+    },
     "modLoaderList": {
       "title": "Mod Loader",
       "notInstalled": "Not Installed",
@@ -1378,6 +1565,10 @@
     }
   },
   "InstanceResourcePacksPage": {
+    "fileDnD": {
+      "title": "Add Resource Packs",
+      "desc": "Add resource pack file {{fileName}} to this instance"
+    },
     "resourcePackList": {
       "title": "Global Resource Packs"
     },
@@ -1385,9 +1576,13 @@
       "title": "Server Resource Packs"
     }
   },
-  "InstanceScreenshotsPage": {
-    "button": {
-      "details": "Details"
+  "InstanceSchematicsPage": {
+    "fileDnD": {
+      "title": "Add Schematics",
+      "desc": "Add schematic file {{fileName}} to this instance"
+    },
+    "schematicList": {
+      "title": "Schematics"
     }
   },
   "InstanceSettingsPage": {
@@ -1396,31 +1591,29 @@
     "colorTag": "Color Tag",
     "icon": "Instance Icon",
     "applySettings": "Apply the following specific settings",
-    "restoreSettings": "Restore specific settings",
-    "restoreSettingsDesc": "Restore the following specific settings to the global game settings.",
-    "restore": "Restore",
+    "resetSettings": "Reset specific settings",
+    "resetSettingsDesc": "Reset the following specific settings to the global game settings.",
+    "reset": "Reset",
     "errorMessage": {
       "error-1": "Instance name cannot be empty",
       "error-2": "Instance name is invalid",
       "error-3": "Instance name is too long"
     },
     "tipsToGlobal": {
-      "content": "This instance is not using specific settings. <terms>Go to Global Game Settings</terms>"
+      "content": "This instance is not using specific settings. <toGlobal>Go to Global Game Settings</toGlobal>"
     }
   },
   "InstanceShaderPacksPage": {
+    "fileDnD": {
+      "title": "Add Shader Packs",
+      "desc": "Add shader pack file {{fileName}} to this instance"
+    },
     "shaderLoaderList": {
       "title": "Loaders",
       "notInstalled": "Not Installed"
     },
     "shaderPackList": {
       "title": "Shader Packs"
-    }
-  },
-  "InstanceSchematicsPage": {
-    "schematicList": {
-      "title": "Schematics",
-      "preview": "Preview"
     }
   },
   "InstanceWidgets": {
@@ -1446,6 +1639,10 @@
     }
   },
   "InstanceWorldsPage": {
+    "fileDnD": {
+      "title": "Add Worlds",
+      "desc": "Add save file {{fileName}} to this instance"
+    },
     "worldList": {
       "title": "Worlds",
       "lastPlayedAt": "Last played",
@@ -1477,22 +1674,31 @@
       "launch": "Play this Server"
     }
   },
+  "InstancesView": {
+    "clearSearch": "Clear search",
+    "searchPlaceholder": "Search instances..."
+  },
   "IntelligenceSettingsPage": {
-    "masterSwitch": {
-      "title": "Intelligent Services",
-      "description": "Enhance SJMCL with intelligent features powered by user-provided generative language models"
-    },
-    "setActive": "Set as Active",
-    "add": "Add Provider",
-    "edit": "Edit",
-    "delete": "Delete",
-    "deleteConfirm": "Are you sure you want to delete this provider?",
-    "failoverHint": "When the active provider fails, enabled providers will be tried in priority order.",
-    "providerType": {
-      "ollama": "Ollama",
-      "openAiCompatible": "OpenAI Compatible",
-      "anthropic": "Anthropic (Claude)",
-      "gemini": "Google Gemini"
+    "title": "SJMCL Intelligence",
+    "description": "Integrate AI models into your launcher and Minecraft gameplay experience.",
+    "mcpServer": {
+      "title": "MCP Service",
+      "headExtra": "Restart Required",
+      "settings": {
+        "enabled": {
+          "title": "Launcher MCP Service",
+          "description": "Enable the local MCP service to connect external agent applications for automated launcher control."
+        },
+        "docs": {
+          "title": "User Guide",
+          "description": "Learn how to connect the launcher to external agent applications (such as Claude, Cherry Studio, and more).",
+          "url": "https://mc.sjtu.cn/sjmcl/en/docs/intelligence/launcher-mcp"
+        },
+        "port": {
+          "title": "Port",
+          "description": "The fixed local port used by the launcher MCP service."
+        }
+      }
     }
   },
   "JavaSettingsPage": {
@@ -1518,6 +1724,26 @@
       "description": "Confirm the removal of this Java? (SJMCL will no longer scan this directory, but your files remain on the disk.)"
     }
   },
+  "LanguageMenu": {
+    "localeName": {
+      "en": "",
+      "es": "Spanish",
+      "fr": "French",
+      "ja": "Japanese",
+      "ko": "Korean",
+      "ru": "Russian",
+      "lzh": "Literary Chinese",
+      "zh-Hans": "Simplified Chinese",
+      "zh-Hant": "Traditional Chinese"
+    }
+  },
+  "LastExitedAbnormallyDialog": {
+    "dialog": {
+      "title": "Previous Run Exited Abnormally",
+      "content": "SJMCL exited abnormally during the last run. You can send the logs to the <community>community</community>, or open an issue on <github>GitHub</github> for help.",
+      "viewLog": "View Logs"
+    }
+  },
   "LaunchPage": {
     "button": {
       "launch": "Launch Game",
@@ -1534,13 +1760,6 @@
     "Text": {
       "noSelectedPlayer": "No player selected",
       "noSelectedGame": "No game instance selected"
-    }
-  },
-  "LastExitedAbnormallyDialog": {
-    "dialog": {
-      "title": "Previous Run Exited Abnormally",
-      "content": "SJMCL exited abnormally during the last run. You can send the logs to the <community>community</community>, or open an issue on <github>GitHub</github> for help.",
-      "viewLog": "View Logs"
     }
   },
   "LaunchProcessModal": {
@@ -1565,73 +1784,10 @@
     "notCompatibleWith": "Not compatible with {{item}}",
     "noVersionSelected": "No version selected"
   },
-  "LLMProviderSettingsModal": {
-    "header": {
-      "title": {
-        "add": "Add LLM Provider",
-        "edit": "Edit LLM Provider"
-      }
-    },
-    "content": {
-      "model": {
-        "title": "Model",
-        "settings": {
-          "name": {
-            "title": "Model Name",
-            "placeholder": "e.g., ChatGPT-4"
-          },
-          "provider": {
-            "title": "Service Provider",
-            "options": {
-              "ollama": "Ollama",
-              "openAiCompatible": "OpenAI Compatible",
-              "anthropic": "Anthropic (Claude)",
-              "gemini": "Google Gemini"
-            }
-          },
-          "baseUrl": {
-            "title": "Base URL",
-            "fullUrl": "Full URL: {{url}}"
-          },
-          "endpoint": {
-            "title": "API Endpoint"
-          },
-          "apiKey": {
-            "title": "API Key"
-          },
-          "model": {
-            "title": "Model Name"
-          },
-          "checkAvailability": {
-            "title": "Availability",
-            "available": "Available",
-            "unavailable": "Unavailable"
-          }
-        }
-      },
-      "parameters": {
-        "title": "Advanced Parameters",
-        "temperature": {
-          "title": "Temperature",
-          "description": "Controls randomness. Higher values make output more creative, lower values more deterministic."
-        },
-        "maxTokens": {
-          "title": "Max Tokens",
-          "description": "The maximum number of tokens to generate in the response."
-        },
-        "topP": {
-          "title": "Top P",
-          "description": "Nucleus sampling. Consider tokens with cumulative probability reaching top_p."
-        },
-        "frequencyPenalty": {
-          "title": "Frequency Penalty",
-          "description": "Penalizes tokens based on their frequency in the text so far. OpenAI-compatible only."
-        },
-        "presencePenalty": {
-          "title": "Presence Penalty",
-          "description": "Penalizes tokens based on their presence in the text so far. OpenAI-compatible only."
-        }
-      }
+  "MainLayout": {
+    "fileDnD": {
+      "title": "Import Modpack",
+      "desc": "Import modpack file {{fileName}} to SJMCL"
     }
   },
   "ManageSkinModal": {
@@ -1639,7 +1795,7 @@
     "default": "Default",
     "steve": "Steve",
     "alex": "Alex",
-    "upload": "Upload",
+    "upload": "Choose Local Skin",
     "skin": "Skin",
     "cape": "Cape",
     "model": {
@@ -1666,7 +1822,7 @@
   },
   "MemoryStatusProgress": {
     "title": "Memory Status",
-    "info": "{{used}} / {{total}} GB used",
+    "info": "{{used}} / {{total}} GiB used",
     "label": {
       "now": "In use",
       "maxAllocation": "Maximum allocated for Minecraft"
@@ -1674,6 +1830,41 @@
   },
   "MenuSelector": {
     "selectedCount": "{{count}} selected"
+  },
+  "MicrosoftFriendsModal": {
+    "title": "Minecraft Friends of Microsoft Account {{name}}",
+    "placeholder": {
+      "playerName": "Enter a player name to add as a friend"
+    },
+    "group": {
+      "requests": "Requests",
+      "friends": "Friends"
+    },
+    "request": {
+      "incoming": "Incoming friend request",
+      "outgoing": "Outgoing friend request"
+    },
+    "button": {
+      "add": "Add",
+      "accept": "Accept",
+      "decline": "Decline",
+      "revoke": "Revoke",
+      "remove": "Remove Friend",
+      "xboxSettings": "XBOX Settings"
+    },
+    "empty": {
+      "requests": "No requests",
+      "friends": "No friends"
+    },
+    "status": {
+      "INVITED": "Invited you to join their world",
+      "ONLINE": "Online",
+      "PLAYING_OFFLINE": "Playing Offline",
+      "PLAYING_REALMS": "Playing Realms",
+      "PLAYING_SERVER": "Playing on a Server",
+      "PLAYING_HOSTED_SERVER": "Hosted LAN World",
+      "OFFLINE": "Offline"
+    }
   },
   "NoSuitableJavaDialog": {
     "title": "No suitable Java runtime found for this instance",
@@ -1687,19 +1878,8 @@
   },
   "OptionItemGroup": {
     "button": {
+      "loadMore": "Load More (+{{left}})",
       "showAll": "Show All (+{{left}})"
-    }
-  },
-  "PlayerMenu": {
-    "label": {
-      "manageSkin": "Manage Skin",
-      "viewSkin": "View Skin",
-      "delete": "Delete",
-      "copyUUID": "Copy UUID"
-    },
-    "toast": {
-      "refreshing": "Refreshing player info",
-      "deleting": "Deleting player"
     }
   },
   "PingTestPage": {
@@ -1718,6 +1898,30 @@
       "sjmclapi": "SJMC Launcher API"
     }
   },
+  "PlayerMenu": {
+    "label": {
+      "friends": "Friends",
+      "manageSkin": "Manage Skin",
+      "viewSkin": "View Skin",
+      "delete": "Delete",
+      "copyUUID": "Copy UUID"
+    },
+    "toast": {
+      "refreshing": "Refreshing player info",
+      "deleting": "Deleting player"
+    }
+  },
+  "ProxySettingsGroup": {
+    "type": {
+      "title": "Proxy Type"
+    },
+    "host": {
+      "title": "Host"
+    },
+    "port": {
+      "title": "Port"
+    }
+  },
   "ReLoginPlayerModal": {
     "modal": {
       "title": "Re-login"
@@ -1733,15 +1937,25 @@
       "login": "Login"
     }
   },
-  "RestartForUpdateConfirmDialog": {
-    "title": "Launcher Update",
-    "body": "The new version has been downloaded. Restart SJMCL to complete the update.",
-    "bodyMSI": "The new version has been downloaded. Clicking Install will close SJMCL and run the installer.",
-    "button": {
-      "restart": "Restart",
-      "install": "Install",
-      "later": "Later"
+  "RemoveModLoaderDialog": {
+    "dialog": {
+      "title": "Remove Mod Loader",
+      "content": "Are you sure you want to remove {{type}} {{version}} installed for {{instanceName}}? Your mods may stop working."
     }
+  },
+  "RemoveOptifineDialog": {
+    "dialog": {
+      "title": "Remove OptiFine",
+      "content": "Are you sure you want to remove OptiFine {{version}} installed for {{instanceName}}? Your shader packs may stop working."
+    }
+  },
+  "ResetConfigConfirmDialog": {
+    "title": "Reset Launcher Settings",
+    "body": "This action will reset all launcher settings to their default values. Are you sure you want to proceed?"
+  },
+  "ResetInstanceConfigConfirmDialog": {
+    "title": "Reset Instance Settings",
+    "body": "This action will reset this instance's specific game settings to the current global settings. Are you sure you want to proceed?"
   },
   "ResourceDownloader": {
     "label": {
@@ -1758,10 +1972,10 @@
       "CurseForge": {
         "All": "All",
         "Addons": "Addons",
-        "Adventure and RPG": "Adventure RPG",
-        "API and Library": "API Library",
+        "Adventure and RPG": "Adventure and RPG",
+        "API and Library": "API and Library",
         "Applied Energistics 2": "Applied Energistics 2",
-        "Armor, Tools, and Weapons": "Armor Tools Weapons",
+        "Armor, Tools, and Weapons": "Armor, Tools, and Weapons",
         "Automation": "Automation",
         "Biomes": "Biomes",
         "Blood Magic": "Blood Magic",
@@ -1773,7 +1987,7 @@
         "Dimensions": "Dimensions",
         "Education": "Education",
         "Energy": "Energy",
-        "Energy, Fluid, and Item Transport": "Energy Fluid Item Transport",
+        "Energy, Fluid, and Item Transport": "Energy, Fluid, and Item Transport",
         "Farming": "Farming",
         "Food": "Food",
         "Forestry": "Forestry",
@@ -1785,7 +1999,7 @@
         "Magic": "Magic",
         "Map and Information": "Map Information",
         "MCreator": "MCreator",
-        "Miscellaneous": "Misc.",
+        "Miscellaneous": "Miscellaneous",
         "Mobs": "Mobs",
         "Ores and Resources": "Ores Resources",
         "Performance": "Performance",
@@ -1801,8 +2015,8 @@
         "Thermal Expansion": "Thermal Expansion",
         "Tinker's Construct": "Tinker's Construct",
         "Twilight Forest": "Twilight Forest",
-        "Twitch Integration": "Twitch",
-        "Utility & QoL": "Utility QoL",
+        "Twitch Integration": "Twitch Integration",
+        "Utility & QoL": "Utility & QoL",
         "World Gen": "World Gen",
         "Auxiliary": "Auxiliary",
         "World": "World"
@@ -1859,7 +2073,7 @@
         "Data Packs": "Data Packs",
         "Font Packs": "Font Packs",
         "Medieval": "Medieval",
-        "Miscellaneous": "Misc.",
+        "Miscellaneous": "Miscellaneous",
         "Mod Support": "Mod Support",
         "Modern": "Modern",
         "Photo Realistic": "Photo Realistic",
@@ -1869,13 +2083,13 @@
       "Modrinth": {
         "All": "All",
         "Resolution": "Resolution",
-        "8x-": "8x or Lower",
+        "8x-": "8x or lower",
         "16x": "16x",
         "32x": "32x",
         "64x": "64x",
         "128x": "128x",
         "256x": "256x",
-        "512x+": "512x or Higher",
+        "512x+": "512x or higher",
         "Styles": "Styles",
         "audio": "Audio",
         "blocks": "Blocks",
@@ -1897,7 +2111,7 @@
         "themed": "Themed",
         "tweaks": "Tweaks",
         "utility": "Utility",
-        "vanilla-like": "Vanilla-like"
+        "vanilla-like": "Vanilla Like"
       }
     },
     "shaderTagList": {
@@ -1915,8 +2129,8 @@
         "cursed": "Cursed",
         "fantasy": "Fantasy",
         "realistic": "Realistic",
-        "semi-realistic": "Semi-Realistic",
-        "vanilla-like": "Vanilla-like",
+        "semi-realistic": "Semi Realistic",
+        "vanilla-like": "Vanilla Like",
         "atmosphere": "Atmosphere",
         "bloom": "Bloom",
         "colored-lighting": "Colored Lighting",
@@ -1926,7 +2140,7 @@
         "reflections": "Reflections",
         "shadows": "Shadows",
         "potato": "Potato",
-        "performance": "Performance",
+        "performance": "Performance impact",
         "low": "Low",
         "medium": "Medium",
         "high": "High",
@@ -1937,11 +2151,11 @@
       "CurseForge": {
         "All": "All",
         "Styles": "Styles",
-        "Adventure and RPG": "Adventure RPG",
-        "Combat / PvP": "Combat PvP",
+        "Adventure and RPG": "Adventure and RPG",
+        "Combat / PvP": "Combat / PvP",
         "Exploration": "Exploration",
         "Extra Large": "Extra Large",
-        "FTB Official Pack": "FTB",
+        "FTB Official Pack": "FTB Official Pack",
         "Hardcore": "Hardcore",
         "Horror": "Horror",
         "Magic": "Magic",
@@ -1951,7 +2165,7 @@
         "Quests": "Quests",
         "Sci-Fi": "Sci-Fi",
         "Skyblock": "Skyblock",
-        "Small / Light": "Small Light",
+        "Small / Light": "Small / Light",
         "Tech": "Tech",
         "Vanilla+": "Vanilla+"
       },
@@ -1975,7 +2189,7 @@
         "All": "All",
         "Styles": "Styles",
         "Magic": "Magic",
-        "Miscellaneous": "Misc.",
+        "Miscellaneous": "Miscellaneous",
         "Fantasy": "Fantasy",
         "Mod Support": "Mod Support",
         "Tech": "Tech",
@@ -2027,20 +2241,23 @@
       "All": "All"
     }
   },
-  "RestoreConfigConfirmDialog": {
-    "title": "Restore Launcher Settings",
-    "body": "This action will restore all launcher settings to their default values. Are you sure you want to proceed?"
-  },
-  "RestoreInstanceConfigConfirmDialog": {
-    "title": "Restore Instance Settings",
-    "body": "This action will restore this instance's specific game settings to the current global settings. Are you sure you want to proceed?"
+  "RestartForUpdateConfirmDialog": {
+    "title": "Launcher Update",
+    "body": "The new version has been downloaded. Restart SJMCL to complete the update.",
+    "bodyWinInstaller": "The new version has been downloaded. Clicking Install will close SJMCL and run the installer.",
+    "button": {
+      "restart": "Restart",
+      "install": "Install",
+      "later": "Later"
+    }
   },
   "RevealConfigJsonConfirmDialog": {
     "body": "Please be cautious when editing the raw launcher settings file. Incorrect formatting may lead to the loss of original settings or prevent the launcher from working properly."
   },
   "ScreenshotPreviewModal": {
     "menu": {
-      "setAsBg": "Set as Launcher Background"
+      "setAsBg": "Set as Launcher Background",
+      "share": "Share"
     }
   },
   "SelectInstanceModal": {
@@ -2068,10 +2285,10 @@
           "title": "Failed to update launcher settings"
         }
       },
-      "restoreLauncherConfig": {
-        "success": "Successfully restored launcher settings",
+      "resetLauncherConfig": {
+        "success": "Successfully reset launcher settings",
         "error": {
-          "title": "Failed to restore launcher settings"
+          "title": "Failed to reset launcher settings"
         }
       },
       "exportLauncherConfig": {
@@ -2126,9 +2343,22 @@
           }
         }
       },
+      "fetchMojangJavaVersions": {
+        "error": {
+          "title": "Failed to retrieve available Mojang Java versions",
+          "description": {
+            "FETCH_ERROR": "Unable to retrieve the Mojang Java runtime list. Check your network connection."
+          }
+        }
+      },
       "downloadMojangJava": {
         "error": {
-          "title": "Failed to download Mojang Java runtime"
+          "title": "Failed to download Mojang Java runtime",
+          "description": {
+            "DOWNLOAD_ENGINE_ERROR": "The download engine could not complete the operation",
+            "FETCH_ERROR": "Unable to retrieve the Mojang Java runtime list. Check your network connection.",
+            "MOJANG_JAVA_UNAVAILABLE": "Mojang does not provide this Java version for the current platform. Choose another vendor or add Java manually."
+          }
         }
       },
       "checkGameDirectory": {
@@ -2146,7 +2376,16 @@
           "title": "Failed to clear download cache",
           "description": {
             "HAS_ACTIVE_DOWNLOAD_TASKS": "There are active download tasks in progress.",
-            "FILE_DELETION_FAILED": "Failed to delete files, they may be in use."
+            "FILE_DELETION_FAILED": "Failed to delete files, they may be in use.",
+            "DOWNLOAD_ENGINE_ERROR": "The download engine could not complete the operation"
+          }
+        }
+      },
+      "downloadLauncherUpdate": {
+        "error": {
+          "title": "Failed to download launcher update",
+          "description": {
+            "DOWNLOAD_ENGINE_ERROR": "The download engine could not complete the operation"
           }
         }
       }
@@ -2163,6 +2402,7 @@
           "title": "Failed to add offline player",
           "description": {
             "DUPLICATE": "Player already exists",
+            "FULL_LOGIN_UNAVAILABLE": "Please log in with your Microsoft account before accessing this feature.",
             "INVALID": "UUID is invalid",
             "TEXTURE_ERROR": "Unable to get player texture"
           }
@@ -2185,12 +2425,20 @@
           "title": "Failed to add player",
           "description": {
             "DUPLICATE": "Player already exists",
+            "FULL_LOGIN_UNAVAILABLE": "Please log in with your Microsoft account before accessing this feature.",
             "NETWORK_ERROR": "Unable to connect to the server",
             "PARSE_ERROR": "The server returned data in an incorrect format",
             "NOT_FOUND": "The authentication server does not exist",
             "CANCELLED": "OAuth login cancelled",
             "INVALID": "The server type is invalid",
-            "NO_MINECRAFT_PROFILE": "No Minecraft profile found"
+            "NO_MINECRAFT_PROFILE": "No Minecraft profile found",
+            "XSTS_BANNED": "Your account has been banned from XBOX services",
+            "XSTS_PARENTAL_RESTRICTION": "Your account is blocked by parental controls",
+            "XSTS_NO_XBOX_ACCOUNT": "Your Microsoft account is not linked to an XBOX account, please visit minecraft.net to set one up",
+            "XSTS_TERMS_NOT_ACCEPTED": "You need to accept the XBOX Terms of Service before continuing",
+            "XSTS_REGION_BANNED": "Your account is from a country or region where XBOX Live is not available",
+            "XSTS_CHILD_ACCOUNT": "Your account is a minor account and requires parental consent, please visit family.microsoft.com to authorize",
+            "XSTS_UNKNOWN_ERROR": "An unknown XSTS authentication error occurred"
           }
         }
       },
@@ -2205,7 +2453,14 @@
             "NETWORK_ERROR": "Failed to connect to the server",
             "INVALID": "The player type is invalid",
             "CANCELLED": "OAuth re-login cancelled",
-            "NO_MINECRAFT_PROFILE": "No Minecraft profile found"
+            "NO_MINECRAFT_PROFILE": "No Minecraft profile found",
+            "XSTS_BANNED": "Your account has been banned from XBOX services",
+            "XSTS_PARENTAL_RESTRICTION": "Your account is blocked by parental controls",
+            "XSTS_NO_XBOX_ACCOUNT": "Your Microsoft account is not linked to an XBOX account, please visit minecraft.net to set one up",
+            "XSTS_TERMS_NOT_ACCEPTED": "You need to accept the XBOX Terms of Service before continuing",
+            "XSTS_REGION_BANNED": "Your account is from a country or region where XBOX Live is not available",
+            "XSTS_CHILD_ACCOUNT": "Your account is a minor account and requires parental consent, please visit family.microsoft.com to authorize",
+            "XSTS_UNKNOWN_ERROR": "An unknown XSTS authentication error occurred"
           }
         }
       },
@@ -2215,6 +2470,7 @@
           "title": "Failed to add player",
           "description": {
             "DUPLICATE": "Player already exists",
+            "FULL_LOGIN_UNAVAILABLE": "Please log in with your Microsoft account before accessing this feature.",
             "NETWORK_ERROR": "Unable to connect to the server",
             "PARSE_ERROR": "The server returned data in an incorrect format",
             "INVALID": "Wrong account or password",
@@ -2242,6 +2498,7 @@
           "title": "Failed to add player",
           "description": {
             "DUPLICATE": "Player already exists",
+            "FULL_LOGIN_UNAVAILABLE": "Please log in with your Microsoft account before accessing this feature.",
             "NETWORK_ERROR": "Failed to connect to the server",
             "PARSE_ERROR": "The server returned data in an incorrect format",
             "EXPIRED": "The access token has expired, please re-login"
@@ -2289,6 +2546,41 @@
             "PARSE_ERROR": "The server returned data in an incorrect format",
             "NETWORK_ERROR": "Failed to connect to the server",
             "INVALID": "The player type is invalid"
+          }
+        }
+      },
+      "retrieveMicrosoftFriendList": {
+        "success": "Successfully retrieved friend list",
+        "error": {
+          "title": "Failed to retrieve Microsoft friend list",
+          "description": {
+            "NOT_FOUND": "The player does not exist",
+            "INVALID": "The current player is not a Microsoft account",
+            "EXPIRED": "The access token has expired, please re-login",
+            "PARSE_ERROR": "The server returned data in an incorrect format",
+            "NETWORK_ERROR": "Failed to connect to Minecraft services",
+            "FORBIDDEN": "This account is not allowed to access friends",
+            "TOO_MANY_REQUESTS": "Too many requests, please try again later",
+            "SERVICE_UNAVAILABLE": "Minecraft services are temporarily unavailable"
+          }
+        }
+      },
+      "updateMicrosoftFriend": {
+        "success": "Successfully updated friend relationship",
+        "error": {
+          "title": "Failed to update Microsoft friend relationship",
+          "description": {
+            "NOT_FOUND": "The player does not exist",
+            "INVALID": "The friend action parameters are invalid",
+            "EXPIRED": "The access token has expired, please re-login",
+            "PARSE_ERROR": "The server returned data in an incorrect format",
+            "NETWORK_ERROR": "Failed to connect to Minecraft services",
+            "FORBIDDEN": "Unable to add friend right now. Please check the relevant account settings for both you and the other player",
+            "TOO_MANY_REQUESTS": "Too many requests, please try again later",
+            "SERVICE_UNAVAILABLE": "Minecraft services are temporarily unavailable",
+            "UNKNOWN_PROFILE": "The target player does not exist",
+            "CANNOT_ADD_SELF": "You cannot add yourself as a friend",
+            "DUPLICATED_PROFILES": "Duplicated friend operation request"
           }
         }
       },
@@ -2358,9 +2650,11 @@
           "title": "Failed to validate game files",
           "description": {
             "MOD_LOADER_NOT_INSTALLED": "Mod loader installation not completed",
+            "OPTIFINE_NOT_INSTALLED": "OptiFine installation not completed",
             "INSTANCE_NOT_FOUND_BY_ID": "Instance ID does not exist",
             "GAME_FILES_INCOMPLETE": "Game files are incomplete",
-            "LAUNCHING_STATE_NOT_FOUND": "Launching state not found"
+            "LAUNCHING_STATE_NOT_FOUND": "Launching state not found",
+            "DOWNLOAD_ENGINE_ERROR": "The download engine could not complete the operation"
           }
         }
       },
@@ -2418,6 +2712,14 @@
           }
         }
       },
+      "fetchOptiFineVersionList": {
+        "error": {
+          "title": "Failed to fetch OptiFine version list",
+          "description": {
+            "NETWORK_ERROR": "Failed to connect to the server"
+          }
+        }
+      },
       "fetchResourceListByName": {
         "error": {
           "title": "Failed to fetch resource list",
@@ -2443,7 +2745,8 @@
           "title": "Failed to download game server",
           "description": {
             "PARSE_ERROR": "The server returned data in an incorrect format",
-            "NETWORK_ERROR": "Failed to connect to the server"
+            "NETWORK_ERROR": "Failed to connect to the server",
+            "DOWNLOAD_ENGINE_ERROR": "The download engine could not complete the operation"
           }
         }
       },
@@ -2457,13 +2760,14 @@
           }
         }
       },
-      "updateMod": {
+      "updateMods": {
         "error": {
           "title": "Failed to download latest mod",
           "description": {
             "PARSE_ERROR": "The server returned data in an incorrect format",
             "NETWORK_ERROR": "Failed to connect to the server",
-            "FILE_OPERATION_ERROR": "Failed to rename old mod file"
+            "FILE_OPERATION_ERROR": "Failed to rename old mod file",
+            "DOWNLOAD_ENGINE_ERROR": "The download engine could not complete the operation"
           }
         }
       }
@@ -2489,7 +2793,10 @@
             "FILE_CREATION_FAILED": "Failed to create target file",
             "NETWORK_ERROR": "Failed to connect to the server",
             "CLIENT_JSON_PARSE_ERROR": "Failed to parse instance version info",
-            "ASSET_INDEX_PARSE_ERROR": "Failed to parse asset index"
+            "ASSET_INDEX_PARSE_ERROR": "Failed to parse asset index",
+            "DOWNLOAD_ENGINE_ERROR": "The download engine could not complete the operation",
+            "FETCH_ERROR": "Unable to retrieve the Mojang Java runtime list. Check your network connection.",
+            "MOJANG_JAVA_UNAVAILABLE": "Mojang does not provide this Java version for the current platform. Choose another vendor or add Java manually."
           }
         }
       },
@@ -2510,10 +2817,10 @@
           }
         }
       },
-      "restoreInstanceGameConfig": {
-        "success": "Successfully restored instance game settings",
+      "resetInstanceGameConfig": {
+        "success": "Successfully reset instance game settings",
         "error": {
-          "title": "Failed to restore instance game settings",
+          "title": "Failed to reset instance game settings",
           "description": {
             "INSTANCE_NOT_FOUND_BY_ID": "Instance ID does not exist",
             "SAVE_ERROR": "Failed to save instance settings"
@@ -2549,7 +2856,7 @@
           }
         }
       },
-      "copyResourceToInstances": {
+      "copyResourcesToInstances": {
         "success": "Resource copied successfully",
         "error": {
           "title": "Failed to copy resource",
@@ -2670,20 +2977,6 @@
           }
         }
       },
-      "finishModLoaderInstall": {
-        "loading": "Installing mod loader for {{instanceName}}",
-        "success": "Mod loader installed successfully",
-        "error": {
-          "title": "Failed to install mod loader",
-          "description": {
-            "INSTANCE_NOT_FOUND_BY_ID": "Instance ID does not exist",
-            "INSTALLATION_DUPLICATED": "Another installation process is already in progress",
-            "MAIN_CLASS_NOT_FOUND": "Main class not found in the mod loader version",
-            "PROCESSOR_EXECUTION_FAILED": "Failed to execute the install process",
-            "LOADER_INSTALLER_NOT_FOUND": "Mod loader installer file not found"
-          }
-        }
-      },
       "checkChangeModLoaderAvailablity": {
         "error": {
           "title": "Unable to Change Mod Loader",
@@ -2696,7 +2989,36 @@
         "error": {
           "title": "Failed to Change Mod Loader",
           "description": {
-            "NOT_SUPPORT_CHANGE_MOD_LOADER": "Installed by external process, which cannot be configured"
+            "NOT_SUPPORT_CHANGE_MOD_LOADER": "Installed by external process, which cannot be configured",
+            "DOWNLOAD_ENGINE_ERROR": "The download engine could not complete the operation"
+          }
+        }
+      },
+      "changeOptiFine": {
+        "error": {
+          "title": "Failed to Change OptiFine",
+          "description": {
+            "DOWNLOAD_ENGINE_ERROR": "The download engine could not complete the operation"
+          }
+        }
+      },
+      "removeModLoader": {
+        "success": "Mod loader removed successfully",
+        "error": {
+          "title": "Failed to remove mod loader",
+          "description": {
+            "INSTANCE_NOT_FOUND_BY_ID": "Instance ID does not exist",
+            "FILE_CREATION_FAILED": "Failed to save instance configuration"
+          }
+        }
+      },
+      "removeOptifine": {
+        "success": "OptiFine removed successfully",
+        "error": {
+          "title": "Failed to remove OptiFine",
+          "description": {
+            "INSTANCE_NOT_FOUND_BY_ID": "Instance ID does not exist",
+            "FILE_CREATION_FAILED": "Failed to save instance configuration"
           }
         }
       },
@@ -2705,8 +3027,21 @@
           "title": "Failed to retrieve modpack resource info",
           "description": {
             "FILE_NOT_FOUND_ERROR": "Modpack file not found, it may have been renamed, moved or deleted",
-            "MODPACK_MANIFEST_PARSE_ERROR": "Modpack manifest file parse error"
+            "MODPACK_MANIFEST_PARSE_ERROR": "Modpack manifest file parse error",
+            "NETWORK_ERROR": "Failed to fetch the mod loader info required by the modpack",
+            "MOD_LOADER_VERSION_PARSE_ERROR": "Unable to recognize the mod loader version required by this modpack"
           }
+        }
+      },
+      "retrieveExportableFileList": {
+        "error": {
+          "title": "Failed to retrieve exportable file list"
+        }
+      },
+      "exportModpack": {
+        "success": "Modpack exported successfully",
+        "error": {
+          "title": "Failed to export modpack"
         }
       },
       "addCustomInstanceIcon": {
@@ -2716,37 +3051,64 @@
         }
       }
     },
-    "intelligence": {
-      "checkLLMServiceAvailability": {
-        "success": "GenAI service available",
+    "extension": {
+      "retrieveExtensionList": {
         "error": {
-          "title": "GenAI service unavailable",
+          "title": "Failed to retrieve extension list"
+        }
+      },
+      "addExtension": {
+        "success": "Successfully added extension",
+        "error": {
+          "title": "Failed to add extension",
           "description": {
-            "NETWORK_ERROR": "Network error",
-            "API_PARSE_ERROR": "Failed to parse service API",
-            "NO_SUCH_MODEL": "The specified model does not exist, please check if the name is correct",
-            "INVALID_API_KEY": "Invalid API key"
+            "INVALID_PACKAGE_FORMAT": "The extension package content format is invalid",
+            "INVALID_IDENTIFIER": "Extension identifier is invalid",
+            "IDENTIFIER_MISMATCH": "The extension identifier does not match the expectation",
+            "INVALID_NAME": "Extension name is invalid",
+            "LAUNCHER_VERSION_TOO_LOW": "Launcher version is too low",
+            "EXTENSION_NOT_FOUND": "Target package file not found"
           }
         }
       },
-      "fetchLLMChatResponse": {
+      "deleteExtension": {
+        "success": "Successfully deleted extension",
         "error": {
-          "title": "Failed to retrieve AI chat response",
+          "title": "Failed to delete extension",
           "description": {
-            "NETWORK_ERROR": "Network error",
-            "NOT_ENABLED": "GenAI feature not enabled",
-            "API_PARSE_ERROR": "Failed to parse service API",
-            "INVALID_API_KEY": "Invalid API key",
-            "NO_RESPONSE": "No response received"
+            "INVALID_IDENTIFIER": "Extension identifier is invalid",
+            "EXTENSION_NOT_FOUND": "Extension not found"
           }
         }
       }
     },
     "task": {
-      "scheduleProgressiveTaskGroup": {
-        "error": "Failed to create task"
+      "common": {
+        "title": "Download operation failed",
+        "description": {
+          "NETWORK_ERROR": "Network error: {{details}}",
+          "HTTP_ERROR": "HTTP error: {{status}}",
+          "IO_ERROR": "File operation failed: {{details}}",
+          "CHECKSUM_MISMATCH": "File checksum mismatch: expected {{expected}}, got {{actual}}",
+          "CORRUPT_FILES": "Corrupt files: {{paths, list}}",
+          "MISSING_FIELD": "Missing task field: {{field}}",
+          "UNKNOWN_EXECUTOR": "Unknown task executor: {{executor}}",
+          "INVALID_CONTENT_RANGE": "The server returned an invalid Content-Range",
+          "RESUME_OFFSET_MISMATCH": "Resume offset mismatch: expected {{expected}}, got {{actual}}",
+          "OTHER_ERROR": "Task failed: {{details}}",
+          "EMPTY_GROUP": "A task group must contain at least one task",
+          "CHANNEL_CLOSED": "The download engine connection was closed",
+          "UNKNOWN_GROUP": "Task group {{groupId}} was not found",
+          "INVALID_STATE": "Task group {{groupId}} cannot perform this operation in its current state",
+          "STORAGE_ERROR": "Failed to save download state: {{details}}",
+          "ENGINE_NOT_INITIALIZED": "The download engine is not initialized",
+          "INSTALLATION_INSTANCE_MISMATCH": "The installation instance does not match the task",
+          "MOD_LOADER_CHANGED": "The mod loader changed during installation",
+          "OPTIFINE_MISSING": "OptiFine is missing",
+          "OPTIFINE_CHANGED": "OptiFine changed during installation"
+        }
       },
-      "onTaskGroupUpdate": {
+      "onDownloadGroupUpdate": {
         "status": {
           "Started": "{{param}} download has started",
           "Failed": "{{param}} download partially failed, please retry",
@@ -2773,9 +3135,9 @@
       "appearance": "Appearance",
       "download": "Download",
       "intelligence": "Intelligence",
+      "extension": "Extension",
       "help": "Docs & Help",
-      "about": "About",
-      "dev-test": "Dev - Test Page"
+      "about": "About"
     }
   },
   "SkinPreview": {
@@ -2787,6 +3149,7 @@
       "wave": "Wave"
     },
     "button": {
+      "saveToLocal": "Save Locally",
       "enableRotation": "Enable Rotation",
       "disableRotation": "Disable Rotation",
       "play": "Play",
@@ -2794,6 +3157,10 @@
     },
     "error": {
       "loadSkin": "Failed to load skin"
+    },
+    "toast": {
+      "error": "Failed to save skin locally",
+      "success": "Skin saved locally"
     }
   },
   "SpotlightSearchModal": {
@@ -2864,6 +3231,12 @@
     }
   },
   "Utils": {
+    "byteSize": {
+      "b": "B",
+      "kib": "KiB",
+      "mib": "MiB",
+      "gib": "GiB"
+    },
     "datetime": {
       "formatRelativeTime": {
         "now": "now",
@@ -2905,6 +3278,9 @@
     "button": {
       "agree": "Agree"
     }
+  },
+  "WindowTitlebar": {
+    "extensionProvidedPage": "This page is provided by extension {{name}}"
   },
   "WorldLevelDataModal": {
     "header": {

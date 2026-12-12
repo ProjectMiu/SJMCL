@@ -1,6 +1,9 @@
 {
   "identifier": "SJMCL",
   "bundle": {
+    "resources": {
+      "infoplist": ""
+    },
     "macOS": {
       "dmg": {
         "background": "assets/misc/dmg_bg.png",
@@ -16,7 +19,7 @@
     "windows": [
       {
         "label": "main",
-        "title": " ",
+        "title": "SJMC Launcher",
         "url": "/",
         "width": 800,
         "height": 550,
@@ -26,10 +29,10 @@
         "decorations": true,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "dragDropEnabled": false,
+        "dragDropEnabled": true,
         "trafficLightPosition": {
-          "x": 14,
-          "y": 22
+          "x": 10,
+          "y": 12
         }
       },
       {
@@ -42,7 +45,14 @@
         "minWidth": 640,
         "minHeight": 440,
         "center": true,
-        "dragDropEnabled": false
+        "decorations": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "dragDropEnabled": false,
+        "trafficLightPosition": {
+          "x": 10,
+          "y": 12
+        }
       },
       {
         "label": "game_log",
@@ -54,7 +64,14 @@
         "minWidth": 640,
         "minHeight": 440,
         "center": true,
-        "dragDropEnabled": false
+        "decorations": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "dragDropEnabled": false,
+        "trafficLightPosition": {
+          "x": 10,
+          "y": 12
+        }
       }
     ]
   }

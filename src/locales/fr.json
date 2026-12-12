@@ -39,6 +39,10 @@
           "title": "LittleSkin",
           "description": "Merci à LittleSkin et @tnqzh123 pour l'aide sur la conception du processus de connexion"
         },
+        "mcim": {
+          "title": "mcmod-info-mirror",
+          "description": "Fournit des traductions en chinois simplifié des informations des mods"
+        },
         "scl": {
           "title": "Swift Craft Launcher",
           "description": "Merci aux développeurs de SCL pour la communication continue et l'inspiration mutuelle avec nous"
@@ -95,7 +99,7 @@
       },
       "modpack": {
         "title": "Importer un modpack",
-        "description": "Importer un modpack depuis un fichier local ou Internet (formats CurseForge, Modrinth ou HMCL)"
+        "description": "Importer un modpack depuis un fichier local ou Internet (formats CurseForge, Modrinth ou MultiMC)"
       },
       "manageDirs": {
         "title": "Gérer les répertoires du jeu",
@@ -283,7 +287,8 @@
           "title": "Style de la barre de navigation supérieure",
           "type": {
             "standard": "Standard",
-            "simplified": "Simplifié"
+            "simplified": "Simplifié",
+            "adaptive": "Adaptatif"
           }
         }
       }
@@ -294,6 +299,9 @@
         "fontFamily": {
           "title": "Polices d'interface",
           "default": "Par défaut"
+        },
+        "logFontFamily": {
+          "title": "Police du journal"
         },
         "fontSize": {
           "title": "Taille de la police",
@@ -320,14 +328,11 @@
         }
       },
       "presetBgList": {
-        "Jokull": {
-          "name": "La ville de neige"
+        "Florwyn": {
+          "name": "Florwyn"
         },
         "SJTU-eastgate": {
           "name": "Porte Est SJTU"
-        },
-        "GNLXC": {
-          "name": "La ville idéale de GNWork"
         }
       }
     },
@@ -339,21 +344,35 @@
         },
         "enhanceContrast": {
           "title": "Augmenter le contraste"
+        },
+        "reduceMotion": {
+          "title": "Réduire les animations"
         }
       }
     }
   },
-  "ChangeModLoaderModal": {
+  "ChangeLoaderModal": {
     "header": {
-      "title": {
-        "change": "Modifier le chargeur de mods",
-        "install": "Installer le chargeur de mods"
+      "modloader": {
+        "title": {
+          "change": "Modifier le chargeur de mods",
+          "install": "Installer le chargeur de mods"
+        }
+      },
+      "optifine": {
+        "title": {
+          "change": "Modifier OptiFine",
+          "install": "Installer OptiFine"
+        }
       }
     },
     "notSelectedLoader": "Aucun nouveau chargeur sélectionné",
+    "notSelectedOptifine": "Aucun nouvel OptiFine sélectionné",
     "footer": {
       "installFabricApi": "Installer également le mod Fabric API",
-      "reinstall": "Réinstaller"
+      "installQFAPI": "Installer aussi le mod QFAPI / QSL (si disponible)",
+      "reinstall": "Réinstaller",
+      "removeCurrentInstallation": "Supprimer l'installation"
     }
   },
   "CheckModUpdateModal": {
@@ -421,7 +440,8 @@
       "info": "Paramètres de base"
     },
     "footer": {
-      "installFabricApi": "Installez également le mod Fabric API."
+      "installFabricApi": "Installez également le mod Fabric API.",
+      "installQFAPI": "Installer aussi le mod QFAPI / QSL (si disponible)"
     }
   },
   "CreateRenamedInstShortcutAlertDialog": {
@@ -431,6 +451,12 @@
     "dialog": {
       "title": "Supprimer le serveur d'authentification",
       "content": "Êtes-vous sûr de vouloir supprimer le serveur d'authentification « {{name}} » ? Il ne figurera plus dans votre liste de serveurs."
+    }
+  },
+  "DeleteGameFriendDialog": {
+    "dialog": {
+      "title": "Supprimer l'ami",
+      "content": "Confirmer la suppression de l'ami \"{{name}}\" ?"
     }
   },
   "DeleteGameServerAlertDialog": {
@@ -507,7 +533,8 @@
     },
     "warning": {
       "mojang": "Le runtime Java distribué par Mojang sera installé par SJMCL dans un répertoire spécifique.",
-      "oracle": "Le téléchargement à partir de la source Oracle peut nécessiter une connexion."
+      "oracle": "Le téléchargement à partir de la source Oracle peut nécessiter une connexion.",
+      "mojangUnavailable": "Mojang ne propose pas de runtime Java pour la plateforme actuelle. Choisissez un autre fournisseur."
     }
   },
   "DownloadModpackModal": {
@@ -572,24 +599,17 @@
     },
     "proxy": {
       "title": "Proxy",
+      "headExtra": "Redémarrage requis",
       "settings": {
         "enabled": {
-          "title": "Activer le proxy"
-        },
-        "type": {
-          "title": "Type de proxy"
-        },
-        "host": {
-          "title": "Serveur"
-        },
-        "port": {
-          "title": "Port"
+          "title": "Activer le proxy pour les téléchargements",
+          "description": "Lorsqu'il est désactivé, le lanceur utilise automatiquement le proxy système pour télécharger les ressources"
         }
       }
     }
   },
   "DownloadSpecificResourceModal": {
-    "title": "Téléchargement de ressource - {{name}}",
+    "title": "Téléchargement de ressource - {{name}} - {{source}}",
     "label": {
       "all": "Tout",
       "recommendedVersion": "Version recommandée",
@@ -599,6 +619,13 @@
       "alpha": "Alpha",
       "beta": "Bêta",
       "release": "Version stable"
+    },
+    "button": {
+      "cancel": "Annuler",
+      "download": "Télécharger",
+      "installToInstance": "Installer dans une instance",
+      "installToCurrentInstance": "Installer dans l'instance actuelle",
+      "install": "Installer"
     }
   },
   "DownloadTasksPage": {
@@ -612,26 +639,33 @@
     },
     "label": {
       "paused": "En pause",
+      "finalizing": "Finalisation de l'installation",
       "completed": "Terminé.",
       "error": "Erreur",
       "cancelled": "Annulé."
     },
     "task": {
       "game-client": "Client {{param}}",
+      "game-client-w-java": "Client du jeu {{param1}} (avec Java {{param2}})",
       "game-server": "Serveur {{param}}",
       "change-mod-loader": "Modifier le chargeur de mods {{param}}",
+      "change-optifine": "Modifier OptiFine {{param}}",
       "mod": "Mod",
       "world": "Sauvegarde",
       "resourcepack": "Pack de ressources",
       "shader": "Shaders",
       "modpack": "Pack modifié",
+      "modpack-wo-install": "Pack modifié",
       "datapack": "Paquet de données",
       "patch-files": "Réparer les fichiers du jeu {{param}}",
       "mod-update": "Mettre à jour les mods.",
       "retry": "Réessayer",
-      "neoforge-libraries": "Bibliothèques d'exécution de NeoForge ",
+      "neoforge-libraries": "Bibliothèques d'exécution de NeoForge",
+      "cleanroom-libraries": "Bibliothèques d'exécution de Cleanroom",
       "forge-libraries": "Bibliothèques d'exécution de Forge",
+      "optifine-libraries": "Bibliothèques d'exécution d'OptiFine",
       "launcher-update": "Mettre à jour le lanceur",
+      "extension-update": "Mettre à jour l'extension {{param1}} {{param2}}",
       "mojang-java": "Java {{param}} fonctionne"
     }
   },
@@ -687,6 +721,14 @@
   "Empty": {
     "noData": " donnée"
   },
+  "EnableExtensionConfirmDialog": {
+    "title": "Activer l'extension",
+    "body": "Voulez-vous vraiment activer l'extension <hl>{{name}}</hl> (<hl>{{identifier}}</hl>) de <hl>{{author}}</hl> ? ",
+    "button": {
+      "enable": "Activer"
+    },
+    "unknownDeveloper": "Développeur inconnu"
+  },
   "Enums": {
     "chakraColors": {
       "gray": "Gris",
@@ -732,6 +774,109 @@
       "windows": "Explorateur de fichiers"
     }
   },
+  "ExportModpackModal": {
+    "header": {
+      "title": "Exporter {{param}} en pack de mods"
+    },
+    "label": {
+      "exportFormat": "Format d'exportation",
+      "basicInfo": "Informations de base",
+      "modpackName": "Nom du pack de mods",
+      "modpackVersion": "Version du pack de mods",
+      "author": "Auteur",
+      "description": "Description",
+      "includedFiles": "Fichiers inclus",
+      "exportOptions": "Options d'exportation",
+      "packWithLauncher": "Inclure le lanceur",
+      "minMemory": "Mémoire minimale (Mio)",
+      "noCreateRemoteFiles": "Désactiver les fichiers distants",
+      "skipCurseForgeRemoteFiles": "Ignorer les fichiers distants CurseForge"
+    },
+    "button": {
+      "export": "Exporter"
+    },
+    "error": {
+      "invalidName": "Veuillez saisir un nom de pack de mods valide",
+      "invalidVersion": "Veuillez saisir un numéro de version valide",
+      "noFileSelected": "Veuillez sélectionner au moins un fichier ou dossier à inclure"
+    },
+    "errorMessage": {
+      "error-1": "Le nom ne peut pas être vide",
+      "error-2": "Le nom contient des caractères invalides",
+      "error-3": "Le nom est trop long (255 caractères max)"
+    },
+    "fileTreeTranslation": {
+      "mods": "Mods",
+      "config": "Fichiers de configuration des mods",
+      "shaderpacks": "Shaders",
+      "resourcepacks": "Packs de ressources",
+      "optionsTxt": "Paramètres du jeu",
+      "saves": "Sauvegardes"
+    },
+    "tooltip": {
+      "exportFormat": {
+        "Modrinth": "Taille de package plus petite ; les mods requis sont téléchargés depuis un manifeste lors de l'importation.",
+        "MultiMC": "Largement pris en charge par les principaux lanceurs ; empaqueté comme une instance complète."
+      }
+    }
+  },
+  "ExtensionContributionWrapper": {
+    "failedToRender": "Impossible d'afficher le contenu de cette extension."
+  },
+  "ExtensionHostContextProvider": {
+    "extensionProvidedDialog": "Cette boîte de dialogue est fournie par l'extension {{name}}",
+    "toast": {
+      "activateError": "Échec de l'activation de l'extension {{name}}"
+    }
+  },
+  "ExtensionInfoModal": {
+    "label": {
+      "author": "Auteur",
+      "description": "Description"
+    }
+  },
+  "ExtensionOpenExternalLinkConfirmDialog": {
+    "title": "Ouvrir un lien externe",
+    "body": "L'extension {{extension}} souhaite ouvrir {{link}} dans votre navigateur externe.",
+    "button": {
+      "open": "Ouvrir"
+    }
+  },
+  "ExtensionSettingsDetailPage": {
+    "title": "Paramètres de {{name}}"
+  },
+  "ExtensionSettingsPage": {
+    "alert": "SJMCL ne peut pas contrôler le comportement des extensions tierces, y compris la manière dont elles traitent vos données personnelles. N'installez et n'activez que des extensions provenant de sources fiables.",
+    "fileDnD": {
+      "title": "Installer une extension SJMCL",
+      "desc": "Installer le fichier d'extension {{fileName}} dans SJMCL"
+    },
+    "installed": "Extensions installées",
+    "menu": {
+      "info": "Informations de l'extension"
+    },
+    "top": {
+      "settings": {
+        "extensionDocs": {
+          "title": "Documentation de développement des extensions",
+          "description": "Découvrez le système d'extensions et la documentation de l'API, puis démarrez rapidement avec le scaffold.",
+          "url": "https://mc.sjtu.cn/sjmcl/en/dev/extension/"
+        },
+        "awesomeExtensions": {
+          "title": "Découvrir les extensions de la communauté",
+          "description": "Parcourez sur GitHub la liste des extensions développées par la communauté.",
+          "url": "https://github.com/SJMC-Dev/awesome-SJMCL-extensions"
+        }
+      }
+    }
+  },
+  "ExtensionUpdateConfirmDialog": {
+    "title": "Mettre à jour l'extension",
+    "body": "L'extension {{identifier}} a téléchargé la nouvelle version {{version}} depuis {{src}}. Confirmer l'installation ?"
+  },
+  "FileDnDProvider": {
+    "fileName": "{{fileName}} et autres ({{count}} au total)"
+  },
   "GameAdvancedSettingsPage": {
     "title": "Paramètres avancés du jeu",
     "topWarning": "Les paramètres avancés sont réservés aux utilisateurs expérimentés. Modifier ces options peut empêcher le jeu de démarrer. Ne modifiez pas ces options à moins de bien comprendre leur signification !",
@@ -759,15 +904,79 @@
     "jvm": {
       "title": "Paramètres de la machine virtuelle Java",
       "settings": {
-        "args": {
-          "title": "Arguments JVM"
+        "garbageCollector": {
+          "title": "Ramasse-miettes",
+          "desc": "Les anciennes versions de Java peuvent ne pas inclure certains ramasse-miettes",
+          "options": {
+            "auto": "Automatique (par défaut)",
+            "g1gc": "G1GC",
+            "zgc": "ZGC",
+            "shenandoah": "ShenandoahGC",
+            "parallel": "ParallelGC",
+            "serial": "SerialGC"
+          }
         },
         "javaPermanentGenerationSpace": {
           "title": "Espace de génération permanente",
-          "placeholder": "Unités en MB"
+          "placeholder": "Unités en Mio"
         },
         "environmentVariable": {
           "title": "Variable d'environnement"
+        },
+        "args": {
+          "title": "Arguments JVM"
+        }
+      }
+    },
+    "graphics": {
+      "title": "Graphismes",
+      "settings": {
+        "api": {
+          "title": "API graphique",
+          "default": {
+            "label": "Par défaut",
+            "desc": "Utiliser les paramètres par défaut de Minecraft et du pilote."
+          },
+          "opengl": {
+            "label": "OpenGL",
+            "desc": "Utiliser le rendu OpenGL."
+          },
+          "vulkan": {
+            "label": "Vulkan",
+            "desc": "Utiliser le rendu Vulkan."
+          }
+        },
+        "renderer": {
+          "title": "Moteur de rendu / pilote",
+          "default": "Par défaut",
+          "llvmpipe": "LLVMpipe",
+          "zink": "Zink",
+          "d3d12": "D3D12",
+          "lavapipe": "Lavapipe",
+          "dozen": "Dozen",
+          "nvidia_vulkan": "NVIDIA Vulkan",
+          "nvidia_nvk": "NVK",
+          "amdvlk": "AMDVLK",
+          "amd_radv": "RADV",
+          "intel_vulkan": "Intel Vulkan",
+          "intel_anv": "ANV",
+          "intel_hasvk": "HASVK",
+          "qualcomm": "Qualcomm Vulkan",
+          "turnip": "Turnip",
+          "moltenvk": "MoltenVK",
+          "kosmickrisp": "KosmicKrisp",
+          "powervr": "PowerVR",
+          "panvk": "PanVK",
+          "v3dv": "V3DV"
+        }
+      }
+    },
+    "proxy": {
+      "title": "Proxy",
+      "settings": {
+        "enabled": {
+          "title": "Activer le proxy pour le processus de jeu",
+          "description": "Lorsqu'il est désactivé, le jeu utilisera automatiquement le proxy système"
         }
       }
     },
@@ -779,7 +988,10 @@
           "title": "Stratégie de vérification de l'intégrité des fichiers du jeu",
           "disable": "Ne pas vérifier",
           "normal": "Vérification normale",
-          "full": "Vérification renforcée"
+          "full": "Vérification renforcée",
+          "disableDesc": "",
+          "normalDesc": "Vérifier l'existence des fichiers, télécharger les manquants",
+          "fullDesc": "Vérifier l'intégrité SHA1 des fichiers, télécharger les manquants (plus long)"
         },
         "dontCheckJvmValidity": {
           "title": "Ne pas vérifier la compatibilité de la JVM avec le jeu"
@@ -787,11 +999,28 @@
         "dontPatchNatives": {
           "title": "Ne pas tenter de remplacer automatiquement les bibliothèques natives"
         },
+        "useLwjglUnsafeAgent": {
+          "title": "Utiliser LWJGL Unsafe Agent",
+          "description": "Utiliser automatiquement le <hmcl>LWJGL Unsafe Agent</hmcl> de HMCL sur les versions de Minecraft concernées pour corriger les problèmes de performances."
+        },
+        "useCustomAuthlibInjector": {
+          "title": "Utiliser un Authlib Injector personnalisé",
+          "description": {
+            "notSet": "Aucun chemin personnalisé défini, la version intégrée sera utilisée"
+          },
+          "select": "Modifier"
+        },
         "useNativeGlfw": {
           "title": "Utiliser GLFW du système (Linux uniquement)"
         },
         "useNativeOpenal": {
           "title": "Utiliser OpenAL du système (Linux uniquement)"
+        },
+        "autoCloseGameCrashWindow": {
+          "title": "Fermer automatiquement la fenêtre signalant un plantage",
+          "disabled": "Ne pas fermer automatiquement",
+          "tenSeconds": "Fermer après 10 secondes",
+          "thirtySeconds": "Fermer après 30 secondes"
         }
       }
     }
@@ -809,6 +1038,14 @@
     "javaInfo": {
       "javaVersion": "Version Java"
     },
+    "button": {
+      "exportGameInfo": "Exporter le rapport de crash du jeu",
+      "gameLogs": "Journaux du jeu",
+      "help": "Aide"
+    },
+    "autoCloseCountdown": "Cette fenêtre se fermera automatiquement dans {{seconds}} secondes (cliquez n'importe où dans la fenêtre pour annuler)",
+    "bottomAlert": "Pour obtenir de l'aide, veuillez exporter et envoyer le rapport de crash, et non une capture d'écran de cette fenêtre.",
+    "helpUrl": "https://mc.sjtu.cn/sjmcl/en/docs/user-group.html",
     "crashDetails": {
       "title": "Détails du crash",
       "OPENJ9": "Cette instance ne peut pas s'exécuter sur une JVM OpenJ9. Veuillez utiliser une JVM HotSpot.",
@@ -836,7 +1073,7 @@
       "MOD_RESOLUTION_MISSING": "Cette instance ne peut pas continuer à s'exécuter car le mod {{param1}} nécessite le mod prérequis {{param2}}.",
       "MOD_RESOLUTION_MISSING_MINECRAFT": "Le mod {{param1}} dans cette instance nécessite Minecraft {{param2}} pour s'exécuter.",
       "MOD_RESOLUTION_COLLECTION": "Cette instance ne peut pas continuer à s'exécuter car le mod {{param1}} nécessite le(s) mod(s) prérequis {{param2}}.",
-      "FILE_ALREADY_EXISTS": "Cette instance ne peut pas continuer à s'exécuter car {{param}} existe déjà. Si vous pensez que ce fichier peut être supprimé, vous pouvez essayer de le supprimer après l'avoir sauvegardé, puis redémarrer le jeu.",
+      "FILE_ALREADY_EXISTS": "Cette instance ne peut pas continuer à s'exécuter car {{param1}} existe déjà. Si vous pensez que ce fichier peut être supprimé, vous pouvez essayer de le supprimer après l'avoir sauvegardé, puis redémarrer le jeu.",
       "LOADING_CRASHED_FORGE": "Cette instance ne peut pas continuer à s'exécuter en raison d'une erreur avec le mod {{param1}} ({{param2}}). Vous pouvez essayer de supprimer ou de mettre à jour ce mod pour résoudre le problème.",
       "BOOTSTRAP_FAILED": "Cette instance ne peut pas continuer à s'exécuter en raison d'un problème avec le mod {{param1}}. Vous pouvez essayer de supprimer ou de mettre à jour ce mod pour résoudre le problème.",
       "LOADING_CRASHED_FABRIC": "Cette instance ne peut pas continuer à s'exécuter en raison d'une erreur avec le mod {{param1}}. Vous pouvez essayer de supprimer ou de mettre à jour ce mod pour résoudre le problème.",
@@ -873,16 +1110,10 @@
       "DUPLICATE_MOD_INSTALLED": "Cette instance ne peut pas continuer à s'exécuter en raison de l'installation en double de mods. Vérifiez la liste des mods et supprimez les mods en double.",
       "MOD_ZIP_CORRUPTED": "Cette instance ne peut pas continuer à s'exécuter car l'archive du mod est corrompue. Essayez de retélécharger le mod.",
       "MOD_INTERNET_ERROR": "Cette instance ne peut pas continuer à s'exécuter en raison d'un échec de téléchargement du mod. Vérifiez votre connexion Internet ou utilisez un proxy.",
-      "VICS_MODERN_WARFARE_ERROR": "当前实例由于 Vics Modern Warfare Cette instance ne peut pas continuer à s'exécuter en raison d'une erreur avec le mod Vics Modern Warfare. Essayez de mettre à jour ou de supprimer ce mod.",
+      "VICS_MODERN_WARFARE_ERROR": "Cette instance ne peut pas continuer à s'exécuter en raison d'une erreur avec le mod Vics Modern Warfare. Essayez de mettre à jour ou de supprimer ce mod.",
       "FORGE_LITELOADER_CONFLICT": "Cette instance ne peut pas continuer à s'exécuter en raison d'un conflit entre Forge et LiteLoader. Essayez de supprimer LiteLoader ou de changer la version de Forge.",
       "UNKNOWN": "Impossible d'analyser cette erreur pour le moment. Veuillez consulter les journaux du jeu ou exporter un rapport de plantage."
-    },
-    "button": {
-      "exportGameInfo": "Exporter le rapport de crash du jeu",
-      "gameLogs": "Journaux du jeu",
-      "help": "Aide"
-    },
-    "bottomAlert": "Pour obtenir de l'aide, veuillez exporter et envoyer le rapport de crash, et non une capture d'écran de cette fenêtre."
+    }
   },
   "GameLogPage": {
     "placeholder": "Filtrer par mot-clé",
@@ -902,7 +1133,7 @@
     "alert": {
       "noFullLogin": {
         "title": "Fonction actuelle n'est pas disponible",
-        "description": "Veuillez utiliser cette fonction avant de vous connecter à votre compte microsoft."
+        "description": "Veuillez vous connecter à votre compte Microsoft avant d'utiliser cette fonction."
       }
     },
     "browse": "Parcourir",
@@ -943,10 +1174,12 @@
     "notice": "Remarque",
     "open": "Ouvrir",
     "openFolder": "Ouvrir le dossier",
+    "optional": "Optionnel",
     "previous": "Précédent",
     "refresh": "Rafraîchir",
     "revealFile": "Afficher dans {{opener}}",
     "search": "Rechercher",
+    "settings": "Paramètres",
     "share": {
       "text": "Partager",
       "toast": {
@@ -957,7 +1190,8 @@
     "version": {
       "dev": "Version de développement",
       "nightly": "Version de construction nocturne",
-      "beta": "Version de test"
+      "beta": "Version de test",
+      "test-build": "Version de construction de test"
     },
     "viewOnWiki": "Voir sur Minecraft Wiki"
   },
@@ -979,23 +1213,35 @@
         },
         "skipFirstScreenOptions": {
           "title": "Définir automatiquement la langue de l'instance",
-          "description": "%only available in zh-Hans"
+          "description": "Lorsque cette option est activée, les nouvelles instances utiliseront la langue du launcher et ignoreront l'écran de configuration d'accessibilité du jeu."
         }
       }
     },
     "functions": {
       "title": "Fonctionnalités",
       "settings": {
+        "discoverPage": {
+          "title": "Page Découvrir",
+          "description": "Consultez facilement les actualités Minecraft et de la communauté, puis recherchez et téléchargez des ressources de jeu depuis la page Découvrir.",
+          "on": "Activée",
+          "search-only": "Recherche seulement",
+          "off": "Masquée"
+        },
         "instancesNavType": {
           "title": "Mode de la barre latérale des instances",
           "description": "Modifier l'affichage et le mode de regroupement de la barre latérale des instances",
           "instance": "Par instance",
           "directory": "Par répertoire",
+          "tag": "Par étiquette",
           "hidden": "Masqué"
         },
         "launchPageQuickSwitch": {
           "title": "Basculement rapide entre instances et comptes",
           "description": "Si activé, cliquer sur le bouton de changement de la page de lancement permet de choisir directement un compte ou une instance sans changer de page"
+        },
+        "autoDownloadJava": {
+          "title": "Télécharger automatiquement un runtime Java adapté",
+          "description": "Une fois activé, si aucun runtime Java adapté n'est disponible lors de la création d'une nouvelle instance, il sera installé automatiquement dans un répertoire dédié"
         }
       }
     },
@@ -1023,10 +1269,10 @@
           "title": "Nettoyage automatique des journaux du lanceur",
           "description": "Nettoyage automatique des fichiers journaux du lanceur datant de 30 jours ou plus"
         },
-        "restoreAll": {
-          "title": "Restaurer tous les paramètres",
-          "description": "Restaurer tous les paramètres du lanceur à leur valeur par défaut",
-          "restore": "Restaurer"
+        "resetAll": {
+          "title": "Réinitialiser tous les paramètres",
+          "description": "Réinitialiser tous les paramètres du lanceur à leur valeur par défaut",
+          "reset": "Réinitialiser"
         }
       }
     }
@@ -1065,14 +1311,16 @@
       "settings": {
         "resolution": {
           "title": "Résolution du jeu",
-          "switch": "Plein écran"
+          "preset": "Préréglage",
+          "switch": "Plein écran",
+          "warning": "La résolution peut dépasser la limite du moniteur"
         },
         "customTitle": {
           "title": "Titre de la fenêtre personnalisée"
         },
         "customInfo": {
           "title": "Informations personnalisées",
-          "description": "S'affichera en bas à gauche de l'écran principal du jeu et en haut à gauche de la page de débogage F3"
+          "description": "S'affichera en bas à gauche de l'écran principal du jeu et en haut à gauche de la page de débogage F3 (uniquement pour les versions de Minecraft antérieures à 26.1)."
         }
       }
     },
@@ -1087,7 +1335,7 @@
         },
         "memoryUsage": {
           "title": "Utilisation de la mémoire",
-          "description": "Mémoire utilisée {{usedMemory}}GB ; allouée au jeu {{allocatedMemory}}GB ; totale {{totalMemory}}GB"
+          "description": "Mémoire utilisée {{usedMemory}}Gio ; allouée au jeu {{allocatedMemory}}Gio ; totale {{totalMemory}}Gio"
         },
         "processPriority": {
           "title": "Priorité du processus",
@@ -1127,6 +1375,10 @@
           "button": "Modifier les paramètres avancés"
         }
       }
+    },
+    "topWarning": {
+      "specGameConfigWarning": "L'instance actuelle « {{instance}} » a activé l'option « Utiliser des paramètres de jeu spécifiques », les options de cette page ne s'appliquent donc pas à cette instance. ",
+      "editInstanceSettings": "Modifier les paramètres de jeu spécifiques de l'instance"
     }
   },
   "GuidedTourProvider": {
@@ -1139,8 +1391,8 @@
       "content": "Ajoutez un compte ici et sélectionnez le personnage avec lequel vous souhaitez jouer."
     },
     "step3": {
-      "title": "Minecraft, démarre !",
-      "content": "Après avoir sélectionné l'instance et le personnage, et ajusté les paramètres, cliquez sur le bouton de démarrage pour profiter du jeu ! 🥳"
+      "title": "Page de découverte",
+      "content": "Ici, vous pouvez parcourir les actualités Minecraft et de la communauté, découvrir et télécharger diverses ressources telles que des mods, des cartes et des modpacks.<br/>Vous pouvez également ouvrir rapidement la « Recherche globale » avec le raccourci clavier <key>{{keyname}}</key> + <key>F</key>."
     },
     "step4": {
       "title": "Lancer Minecraft !",
@@ -1187,6 +1439,10 @@
         "curseforge": {
           "title": "CurseForge",
           "description": "Explorez le plus grand dépôt de mods Minecraft au monde"
+        },
+        "modrinth": {
+          "title": "Modrinth",
+          "description": "Une plateforme de ressources Minecraft moderne et open source"
         }
       }
     },
@@ -1198,18 +1454,32 @@
         },
         "UserGroup": {
           "title": "Communauté des utilisateurs",
-          "description": "Rejoignez le groupe QQ ou le serveur Discord pour signaler des problèmes, demander des fonctionnalités ou obtenir de l'aide",
+          "description": "Rejoignez le groupe QQ ou GitHub Discussions pour signaler des problèmes, demander des fonctionnalités ou obtenir de l'aide",
           "url": "https://mc.sjtu.cn/sjmcl/en/docs/user-group"
         }
       }
+    }
+  },
+  "HomeWidget": {
+    "extraOpMenu": {
+      "moveUp": "Déplacer ce widget vers le haut",
+      "moveDown": "Déplacer cette carte vers le bas",
+      "extensionInfo": "Infos sur l'extension",
+      "settings": "Ouvrir les paramètres de l'extension"
     }
   },
   "ImportAccountInfoModal": {
     "header": {
       "title": "Importer des comptes depuis d'autres launchers"
     },
+    "launcherName": {
+      "HMCL": "HMCL (3.16+)",
+      "LegacyHMCL": "HMCL (< 3.16)",
+      "MultiMC": "MultiMC"
+    },
     "launcherDesc": {
       "HMCL": "Hello Minecraft! Launcher",
+      "LegacyHMCL": "Hello Minecraft! Launcher",
       "MultiMC": "MultiMC"
     },
     "body": {
@@ -1273,9 +1543,14 @@
     }
   },
   "InstanceModsPage": {
+    "fileDnD": {
+      "title": "Installer des mods",
+      "desc": "Installer le fichier de mod {{fileName}} dans cette instance"
+    },
     "modLoaderList": {
       "title": "Chargeur",
-      "notInstalled": "Non installé"
+      "notInstalled": "Non installé",
+      "installed": "Installé"
     },
     "modList": {
       "title": "Mods",
@@ -1290,6 +1565,10 @@
     }
   },
   "InstanceResourcePacksPage": {
+    "fileDnD": {
+      "title": "Ajouter des packs de ressources",
+      "desc": "Ajouter le fichier de pack de ressources {{fileName}} à cette instance"
+    },
     "resourcePackList": {
       "title": "Packs de ressources globaux"
     },
@@ -1297,41 +1576,44 @@
       "title": "Packs de ressources du serveur"
     }
   },
-  "InstanceScreenshotsPage": {
-    "button": {
-      "details": "Détails"
+  "InstanceSchematicsPage": {
+    "fileDnD": {
+      "title": "Ajouter des schémas",
+      "desc": "Ajouter le fichier de schéma {{fileName}} à cette instance"
+    },
+    "schematicList": {
+      "title": "Schémas"
     }
   },
   "InstanceSettingsPage": {
     "name": "Nom de l'instance",
     "description": "Description de l'instance",
+    "colorTag": "Étiquette de couleur",
     "icon": "Icône de l'instance",
     "applySettings": "Utiliser des paramètres de jeu spécifiques",
-    "restoreSettings": "Réinitialiser les paramètres spécifiques ci-dessous",
-    "restoreSettingsDesc": "Réinitialiser les paramètres spécifiques ci-dessous aux paramètres globaux du jeu",
-    "restore": "Réinitialiser",
+    "resetSettings": "Réinitialiser les paramètres spécifiques ci-dessous",
+    "resetSettingsDesc": "Réinitialiser les paramètres spécifiques ci-dessous aux paramètres globaux du jeu",
+    "reset": "Réinitialiser",
     "errorMessage": {
       "error-1": "Le nom de l'instance ne peut pas être vide",
       "error-2": "Le nom de l'instance contient des caractères illégaux",
       "error-3": "Le nom de l'instance est trop long"
     },
     "tipsToGlobal": {
-      "content": "Cette instance n'utilise pas de paramètres spécifiques. <terms>Aller aux paramètres globaux du jeu</terms>"
+      "content": "Cette instance n'utilise pas de paramètres spécifiques. <toGlobal>Aller aux paramètres globaux du jeu</toGlobal>"
     }
   },
   "InstanceShaderPacksPage": {
+    "fileDnD": {
+      "title": "Ajouter des packs de shaders",
+      "desc": "Ajouter le fichier de shader {{fileName}} à cette instance"
+    },
     "shaderLoaderList": {
       "title": "Loaders",
       "notInstalled": "Non installé"
     },
     "shaderPackList": {
       "title": "Packs de shaders"
-    }
-  },
-  "InstanceSchematicsPage": {
-    "schematicList": {
-      "title": "Schémas",
-      "preview": "Aperçu"
     }
   },
   "InstanceWidgets": {
@@ -1357,6 +1639,10 @@
     }
   },
   "InstanceWorldsPage": {
+    "fileDnD": {
+      "title": "Ajouter des mondes",
+      "desc": "Ajouter le fichier de sauvegarde {{fileName}} à cette instance"
+    },
     "worldList": {
       "title": "Mondes locaux",
       "lastPlayedAt": "Dernière partie le",
@@ -1387,6 +1673,10 @@
       },
       "launch": "Jouer sur ce serveur"
     }
+  },
+  "InstancesView": {
+    "clearSearch": "Effacer la recherche",
+    "searchPlaceholder": "Rechercher une instance..."
   },
   "IntelligenceSettingsPage": {
     "title": "Intelligence SJMCL",
@@ -1434,6 +1724,26 @@
       "description": "Êtes-vous sûr de vouloir supprimer cette version de Java ? (SJMCL ne pourra plus l'utiliser pour lancer le jeu, mais les fichiers ne seront pas supprimés du disque)"
     }
   },
+  "LanguageMenu": {
+    "localeName": {
+      "en": "Anglais",
+      "es": "Espagnol",
+      "fr": "",
+      "ja": "Japonais",
+      "ko": "Coréen",
+      "ru": "Russe",
+      "lzh": "Chinois littéraire",
+      "zh-Hans": "Chinois simplifié",
+      "zh-Hant": "Chinois traditionnel"
+    }
+  },
+  "LastExitedAbnormallyDialog": {
+    "dialog": {
+      "title": "La dernière exécution s'est terminée anormalement",
+      "content": "SJMCL s'est terminé anormalement lors de la dernière exécution. Vous pouvez envoyer les journaux à la <community>communauté</community> ou ouvrir une issue sur <github>GitHub</github> pour obtenir de l'aide.",
+      "viewLog": "Voir les journaux"
+    }
+  },
   "LaunchPage": {
     "button": {
       "launch": "Lancer le jeu",
@@ -1450,13 +1760,6 @@
     "Text": {
       "noSelectedPlayer": "Aucun joueur sélectionné",
       "noSelectedGame": "Aucune instance de jeu sélectionnée"
-    }
-  },
-  "LastExitedAbnormallyDialog": {
-    "dialog": {
-      "title": "La dernière exécution s'est terminée anormalement",
-      "content": "SJMCL s'est terminé anormalement lors de la dernière exécution. Vous pouvez envoyer les journaux à la <community>communauté</community> ou ouvrir une issue sur <github>GitHub</github> pour obtenir de l'aide.",
-      "viewLog": "Voir les journaux"
     }
   },
   "LaunchProcessModal": {
@@ -1481,12 +1784,18 @@
     "notCompatibleWith": "Incompatible avec {{item}}",
     "noVersionSelected": "Version non sélectionnée"
   },
+  "MainLayout": {
+    "fileDnD": {
+      "title": "Importer un modpack",
+      "desc": "Importer le fichier de modpack {{fileName}} dans SJMCL"
+    }
+  },
   "ManageSkinModal": {
     "skinManage": "Gérer les skins",
     "default": "Par défaut",
     "steve": "Steve",
     "alex": "Alex",
-    "upload": "Téléchargement local",
+    "upload": "Choisir un skin local",
     "skin": "Skin",
     "cape": "Cape",
     "model": {
@@ -1513,7 +1822,7 @@
   },
   "MemoryStatusProgress": {
     "title": "État de la mémoire",
-    "info": "{{used}} / {{total}} Go utilisés",
+    "info": "{{used}} / {{total}} Gio utilisés",
     "label": {
       "now": "En cours d'utilisation",
       "maxAllocation": "Maximum alloué à Minecraft"
@@ -1521,6 +1830,41 @@
   },
   "MenuSelector": {
     "selectedCount": "{{count}} élément sélectionné"
+  },
+  "MicrosoftFriendsModal": {
+    "title": "Amis Minecraft du compte Microsoft {{name}}",
+    "placeholder": {
+      "playerName": "Entrez un nom de joueur à ajouter en ami"
+    },
+    "group": {
+      "requests": "Demandes",
+      "friends": "Amis"
+    },
+    "request": {
+      "incoming": "Invitation reçue",
+      "outgoing": "Invitation envoyée"
+    },
+    "button": {
+      "add": "Ajouter",
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "revoke": "Annuler",
+      "remove": "Supprimer l'ami",
+      "xboxSettings": "Paramètres XBOX"
+    },
+    "empty": {
+      "requests": "Aucune demande",
+      "friends": "Aucun ami"
+    },
+    "status": {
+      "INVITED": "Vous a invité à rejoindre son monde",
+      "ONLINE": "En ligne",
+      "PLAYING_OFFLINE": "En solo",
+      "PLAYING_REALMS": "Sur Realms",
+      "PLAYING_SERVER": "Sur un serveur",
+      "PLAYING_HOSTED_SERVER": "Monde LAN ouvert",
+      "OFFLINE": "Hors ligne"
+    }
   },
   "NoSuitableJavaDialog": {
     "title": "Aucun environnement Java compatible trouvé pour cette instance",
@@ -1534,19 +1878,8 @@
   },
   "OptionItemGroup": {
     "button": {
+      "loadMore": "Charger plus (+{{left}})",
       "showAll": "Tout afficher (+{{left}})"
-    }
-  },
-  "PlayerMenu": {
-    "label": {
-      "manageSkin": "Gérer les skins",
-      "viewSkin": "Voir le skin",
-      "delete": "Supprimer ce joueur",
-      "copyUUID": "Copier l'UUID"
-    },
-    "toast": {
-      "refreshing": "Actualisation des informations du personnage en cours",
-      "deleting": "Suppression du personnage en cours"
     }
   },
   "PingTestPage": {
@@ -1565,6 +1898,30 @@
       "sjmclapi": "API du lanceur SJMC"
     }
   },
+  "PlayerMenu": {
+    "label": {
+      "friends": "Amis",
+      "manageSkin": "Gérer les skins",
+      "viewSkin": "Voir le skin",
+      "delete": "Supprimer ce joueur",
+      "copyUUID": "Copier l'UUID"
+    },
+    "toast": {
+      "refreshing": "Actualisation des informations du personnage en cours",
+      "deleting": "Suppression du personnage en cours"
+    }
+  },
+  "ProxySettingsGroup": {
+    "type": {
+      "title": "Type de proxy"
+    },
+    "host": {
+      "title": "Hôte"
+    },
+    "port": {
+      "title": "Port"
+    }
+  },
   "ReLoginPlayerModal": {
     "modal": {
       "title": "Se reconnecter"
@@ -1580,15 +1937,25 @@
       "login": "Connexion"
     }
   },
-  "RestartForUpdateConfirmDialog": {
-    "title": "Mise à jour du lanceur",
-    "body": "La nouvelle version a été téléchargée. Redémarrez SJMCL pour finaliser la mise à jour.",
-    "bodyMSI": "La nouvelle version a été téléchargée. Cliquer sur « Installer » fermera SJMCL et exécutera le programme d'installation.",
-    "button": {
-      "restart": "Redémarrer",
-      "install": "Installer",
-      "later": "Plus tard"
+  "RemoveModLoaderDialog": {
+    "dialog": {
+      "title": "Supprimer le chargeur de mods",
+      "content": "Êtes-vous sûr de vouloir supprimer {{type}} {{version}} installé pour {{instanceName}} ? Vos mods pourraient ne plus fonctionner."
     }
+  },
+  "RemoveOptifineDialog": {
+    "dialog": {
+      "title": "Supprimer OptiFine",
+      "content": "Êtes-vous sûr de vouloir supprimer OptiFine {{version}} installé pour {{instanceName}} ? Vos shader packs pourraient ne plus fonctionner."
+    }
+  },
+  "ResetConfigConfirmDialog": {
+    "title": "Réinitialiser les paramètres du lanceur",
+    "body": "Cette opération réinitialisera tous les paramètres du lanceur à leur valeur par défaut. Voulez-vous continuer ?"
+  },
+  "ResetInstanceConfigConfirmDialog": {
+    "title": "Réinitialiser les paramètres de l'instance",
+    "body": "Cette action réinitialisera les paramètres spécifiques de cette instance vers les paramètres globaux actuels. Voulez-vous continuer ?"
   },
   "ResourceDownloader": {
     "label": {
@@ -1874,20 +2241,23 @@
       "All": "Tous"
     }
   },
-  "RestoreConfigConfirmDialog": {
-    "title": "Restaurer les paramètres du lanceur",
-    "body": "Cette opération restaurera tous les paramètres du lanceur à leur valeur par défaut. Voulez-vous continuer ?"
-  },
-  "RestoreInstanceConfigConfirmDialog": {
-    "title": "Restaurer les paramètres de l'instance",
-    "body": "Cette action restaurera les paramètres spécifiques de cette instance vers les paramètres globaux actuels. Voulez-vous continuer ?"
+  "RestartForUpdateConfirmDialog": {
+    "title": "Mise à jour du lanceur",
+    "body": "La nouvelle version a été téléchargée. Redémarrez SJMCL pour finaliser la mise à jour.",
+    "bodyWinInstaller": "La nouvelle version a été téléchargée. Cliquer sur « Installer » fermera SJMCL et exécutera le programme d'installation.",
+    "button": {
+      "restart": "Redémarrer",
+      "install": "Installer",
+      "later": "Plus tard"
+    }
   },
   "RevealConfigJsonConfirmDialog": {
     "body": "Veuillez éditer le fichier de configuration original du lanceur avec précaution. Un format incorrect peut entraîner la perte des paramètres existants ou un dysfonctionnement du lanceur"
   },
   "ScreenshotPreviewModal": {
     "menu": {
-      "setAsBg": "Définir comme fond du lanceur"
+      "setAsBg": "Définir comme fond du lanceur",
+      "share": "Partager"
     }
   },
   "SelectInstanceModal": {
@@ -1915,10 +2285,10 @@
           "title": "Échec de la mise à jour des paramètres du lanceur"
         }
       },
-      "restoreLauncherConfig": {
-        "success": "Paramètres restaurés avec succès",
+      "resetLauncherConfig": {
+        "success": "Paramètres du lanceur réinitialisés",
         "error": {
-          "title": "Échec de la restauration des paramètres, veuillez réessayer"
+          "title": "Échec de la réinitialisation des paramètres, veuillez réessayer"
         }
       },
       "exportLauncherConfig": {
@@ -1973,9 +2343,22 @@
           }
         }
       },
+      "fetchMojangJavaVersions": {
+        "error": {
+          "title": "Échec de la récupération des versions Java Mojang disponibles",
+          "description": {
+            "FETCH_ERROR": "Impossible de récupérer la liste des runtimes Java Mojang. Vérifiez votre connexion réseau."
+          }
+        }
+      },
       "downloadMojangJava": {
         "error": {
-          "title": "Échec du téléchargement du runtime Java Mojang."
+          "title": "Échec du téléchargement du runtime Java Mojang.",
+          "description": {
+            "DOWNLOAD_ENGINE_ERROR": "Le moteur de téléchargement n’a pas pu terminer l’opération",
+            "FETCH_ERROR": "Impossible de récupérer la liste des runtimes Java Mojang. Vérifiez votre connexion réseau.",
+            "MOJANG_JAVA_UNAVAILABLE": "Mojang ne propose pas cette version de Java pour la plateforme actuelle. Choisissez un autre fournisseur ou ajoutez Java manuellement."
+          }
         }
       },
       "checkGameDirectory": {
@@ -1993,7 +2376,16 @@
           "title": "Échec du nettoyage du cache de téléchargement",
           "description": {
             "HAS_ACTIVE_DOWNLOAD_TASKS": "Une tâche de téléchargement est en cours d'exécution. Veuillez réessayer ultérieurement.",
-            "FILE_DELETION_FAILED": "Impossible de supprimer le fichier de cache. Le fichier est peut-être en cours d'utilisation."
+            "FILE_DELETION_FAILED": "Impossible de supprimer le fichier de cache. Le fichier est peut-être en cours d'utilisation.",
+            "DOWNLOAD_ENGINE_ERROR": "Le moteur de téléchargement n’a pas pu terminer l’opération"
+          }
+        }
+      },
+      "downloadLauncherUpdate": {
+        "error": {
+          "title": "Échec du téléchargement de la mise à jour du lanceur",
+          "description": {
+            "DOWNLOAD_ENGINE_ERROR": "Le moteur de téléchargement n’a pas pu terminer l’opération"
           }
         }
       }
@@ -2010,6 +2402,7 @@
           "title": "Échec de l'ajout du joueur hors ligne",
           "description": {
             "DUPLICATE": "Le joueur existe déjà",
+            "FULL_LOGIN_UNAVAILABLE": "Veuillez vous connecter avec votre compte Microsoft avant d'accéder à cette fonctionnalité.",
             "INVALID": "UUID invalide",
             "TEXTURE_ERROR": "Impossible d'obtenir la texture du joueur"
           }
@@ -2032,12 +2425,20 @@
           "title": "Échec de l'ajout du joueur",
           "description": {
             "DUPLICATE": "Le joueur existe déjà",
+            "FULL_LOGIN_UNAVAILABLE": "Veuillez vous connecter avec votre compte Microsoft avant d'accéder à cette fonctionnalité.",
             "NETWORK_ERROR": "Impossible de se connecter au serveur d'authentification",
             "PARSE_ERROR": "Format de données du serveur incorrect",
             "NOT_FOUND": "Serveur d'authentification introuvable",
             "CANCELLED": "Annulé",
             "INVALID": "Adresse du serveur d'authentification invalide",
-            "NO_MINECRAFT_PROFILE": "Personnage non trouvé. Veuillez vérifier si vous avez acheté Minecraft et créé un personnage."
+            "NO_MINECRAFT_PROFILE": "Personnage non trouvé. Veuillez vérifier si vous avez acheté Minecraft et créé un personnage.",
+            "XSTS_BANNED": "Votre compte a été banni des services XBOX",
+            "XSTS_PARENTAL_RESTRICTION": "Votre compte est bloqué par le contrôle parental",
+            "XSTS_NO_XBOX_ACCOUNT": "Votre compte Microsoft n'est pas associé à un compte XBOX, veuillez en créer un sur minecraft.net",
+            "XSTS_TERMS_NOT_ACCEPTED": "Vous devez accepter les conditions d'utilisation XBOX pour continuer",
+            "XSTS_REGION_BANNED": "Votre compte provient d'un pays ou d'une région où XBOX Live n'est pas disponible",
+            "XSTS_CHILD_ACCOUNT": "Votre compte est un compte mineur et nécessite le consentement parental sur family.microsoft.com",
+            "XSTS_UNKNOWN_ERROR": "Une erreur XSTS inconnue s'est produite lors de l'authentification"
           }
         }
       },
@@ -2052,7 +2453,14 @@
             "NETWORK_ERROR": "Impossible de se connecter au serveur d'authentification",
             "INVALID": "Impossible d'actualiser un joueur hors ligne",
             "CANCELLED": "Annulé",
-            "NO_MINECRAFT_PROFILE": "Personnage non trouvé. Veuillez vérifier si vous avez acheté Minecraft et créé un personnage."
+            "NO_MINECRAFT_PROFILE": "Personnage non trouvé. Veuillez vérifier si vous avez acheté Minecraft et créé un personnage.",
+            "XSTS_BANNED": "Votre compte a été banni des services XBOX",
+            "XSTS_PARENTAL_RESTRICTION": "Votre compte est bloqué par le contrôle parental",
+            "XSTS_NO_XBOX_ACCOUNT": "Votre compte Microsoft n'est pas associé à un compte XBOX, veuillez en créer un sur minecraft.net",
+            "XSTS_TERMS_NOT_ACCEPTED": "Vous devez accepter les conditions d'utilisation XBOX pour continuer",
+            "XSTS_REGION_BANNED": "Votre compte provient d'un pays ou d'une région où XBOX Live n'est pas disponible",
+            "XSTS_CHILD_ACCOUNT": "Votre compte est un compte mineur et nécessite le consentement parental sur family.microsoft.com",
+            "XSTS_UNKNOWN_ERROR": "Une erreur XSTS inconnue s'est produite lors de l'authentification"
           }
         }
       },
@@ -2062,6 +2470,7 @@
           "title": "Échec de l'ajout du joueur",
           "description": {
             "DUPLICATE": "Le joueur existe déjà",
+            "FULL_LOGIN_UNAVAILABLE": "Veuillez vous connecter avec votre compte Microsoft avant d'accéder à cette fonctionnalité.",
             "NETWORK_ERROR": "Impossible de se connecter au serveur d'authentification",
             "PARSE_ERROR": "Format de données du serveur incorrect",
             "INVALID": "Nom d'utilisateur ou mot de passe incorrect",
@@ -2089,6 +2498,7 @@
           "title": "Échec de l'ajout du joueur",
           "description": {
             "DUPLICATE": "Le joueur existe déjà",
+            "FULL_LOGIN_UNAVAILABLE": "Veuillez vous connecter avec votre compte Microsoft avant d'accéder à cette fonctionnalité.",
             "NETWORK_ERROR": "Impossible de se connecter au serveur d'authentification.",
             "PARSE_ERROR": "Le serveur a renvoyé des données dans un format incorrect.",
             "EXPIRED": "Le jeton a expiré. Veuillez vous reconnecter."
@@ -2136,6 +2546,41 @@
             "PARSE_ERROR": "Format de données du serveur incorrect",
             "NETWORK_ERROR": "Impossible de se connecter au serveur d'authentification",
             "INVALID": "Impossible d'actualiser un joueur hors ligne"
+          }
+        }
+      },
+      "retrieveMicrosoftFriendList": {
+        "success": "Liste d'amis récupérée avec succès",
+        "error": {
+          "title": "Échec de la récupération de la liste d'amis Microsoft",
+          "description": {
+            "NOT_FOUND": "Le joueur n'existe pas",
+            "INVALID": "Le joueur actuel n'est pas un compte Microsoft",
+            "EXPIRED": "Le jeton d'accès a expiré, veuillez vous reconnecter",
+            "PARSE_ERROR": "Le serveur a renvoyé des données dans un format incorrect",
+            "NETWORK_ERROR": "Impossible de se connecter aux services Minecraft",
+            "FORBIDDEN": "Ce compte n'est pas autorisé à utiliser les amis",
+            "TOO_MANY_REQUESTS": "Trop de requêtes, veuillez réessayer plus tard",
+            "SERVICE_UNAVAILABLE": "Les services Minecraft sont temporairement indisponibles"
+          }
+        }
+      },
+      "updateMicrosoftFriend": {
+        "success": "Opération d'ami effectuée avec succès",
+        "error": {
+          "title": "Échec de l'opération d'ami Microsoft",
+          "description": {
+            "NOT_FOUND": "Le joueur n'existe pas",
+            "INVALID": "Les paramètres de l'opération d'ami sont invalides",
+            "EXPIRED": "Le jeton d'accès a expiré, veuillez vous reconnecter",
+            "PARSE_ERROR": "Le serveur a renvoyé des données dans un format incorrect",
+            "NETWORK_ERROR": "Impossible de se connecter aux services Minecraft",
+            "FORBIDDEN": "Impossible d'ajouter cet ami pour le moment. Veuillez vérifier les paramètres de votre compte et de celui de l'autre joueur",
+            "TOO_MANY_REQUESTS": "Trop de requêtes, veuillez réessayer plus tard",
+            "SERVICE_UNAVAILABLE": "Les services Minecraft sont temporairement indisponibles",
+            "UNKNOWN_PROFILE": "Le joueur cible n'existe pas",
+            "CANNOT_ADD_SELF": "Vous ne pouvez pas vous ajouter vous-même",
+            "DUPLICATED_PROFILES": "Demande d'opération d'ami en double"
           }
         }
       },
@@ -2205,9 +2650,11 @@
           "title": "Échec de la vérification des fichiers du jeu",
           "description": {
             "MOD_LOADER_NOT_INSTALLED": "Le chargeur de mods n'est pas encore installé",
+            "OPTIFINE_NOT_INSTALLED": "L'installation d'OptiFine n'est pas terminée",
             "INSTANCE_NOT_FOUND_BY_ID": "ID d'instance introuvable",
             "GAME_FILES_INCOMPLETE": "Les fichiers du jeu sont incomplets ou manquants",
-            "LAUNCHING_STATE_NOT_FOUND": "L'état de démarrage est perdu"
+            "LAUNCHING_STATE_NOT_FOUND": "L'état de démarrage est perdu",
+            "DOWNLOAD_ENGINE_ERROR": "Le moteur de téléchargement n’a pas pu terminer l’opération"
           }
         }
       },
@@ -2250,7 +2697,7 @@
           "title": "Échec de la récupération des métadonnées de la version du jeu",
           "description": {
             "PARSE_ERROR": "Le serveur a renvoyé des données dans un format incorrect",
-            "NETWORK_ERROR": "Échec du démarrage du jeu",
+            "NETWORK_ERROR": "Impossible de se connecter au serveur",
             "CLIENT_VERSION_NOT_FOUND": "La version du jeu spécifiée n'existe pas"
           }
         }
@@ -2260,8 +2707,16 @@
           "title": "Échec de la récupération de la liste des chargeurs de mods",
           "description": {
             "PARSE_ERROR": "Format de données du serveur incorrect",
-            "NETWORK_ERROR": "Échec du démarrage du jeu",
+            "NETWORK_ERROR": "Impossible de se connecter au serveur",
             "NO_DOWNLOAD_API": "Aucune stratégie de téléchargement disponible, veuillez vérifier la connexion réseau"
+          }
+        }
+      },
+      "fetchOptiFineVersionList": {
+        "error": {
+          "title": "Échec de la récupération de la liste des versions d'OptiFine",
+          "description": {
+            "NETWORK_ERROR": "Échec de la connexion au serveur"
           }
         }
       },
@@ -2270,7 +2725,7 @@
           "title": "Échec de la récupération de la liste des ressources",
           "description": {
             "PARSE_ERROR": "Format de données du serveur incorrect",
-            "NETWORK_ERROR": "Échec du démarrage du jeu",
+            "NETWORK_ERROR": "Impossible de se connecter au serveur",
             "NO_DOWNLOAD_API": "Aucune stratégie de téléchargement disponible, veuillez vérifier la connexion réseau"
           }
         }
@@ -2280,7 +2735,7 @@
           "title": "Échec de la récupération de la liste des versions de la ressource",
           "description": {
             "PARSE_ERROR": "Format de données du serveur incorrect",
-            "NETWORK_ERROR": "Échec du démarrage du jeu",
+            "NETWORK_ERROR": "Impossible de se connecter au serveur",
             "NO_DOWNLOAD_API": "Aucune stratégie de téléchargement disponible, veuillez vérifier la connexion réseau"
           }
         }
@@ -2290,7 +2745,8 @@
           "title": "Échec du téléchargement du serveur de jeu",
           "description": {
             "PARSE_ERROR": "Le serveur a renvoyé des données dans un format incorrect",
-            "NETWORK_ERROR": "Échec du démarrage du jeu"
+            "NETWORK_ERROR": "Impossible de se connecter au serveur",
+            "DOWNLOAD_ENGINE_ERROR": "Le moteur de téléchargement n’a pas pu terminer l’opération"
           }
         }
       },
@@ -2299,18 +2755,19 @@
           "title": "Échec de la récupération de la ressource distante",
           "description": {
             "PARSE_ERROR": "Le serveur a renvoyé des données dans un format incorrect",
-            "NETWORK_ERROR": "Échec du démarrage du jeu",
+            "NETWORK_ERROR": "Impossible de se connecter au serveur",
             "NO_DOWNLOAD_API": "Aucune stratégie de téléchargement disponible. Veuillez vérifier votre connexion réseau"
           }
         }
       },
-      "updateMod": {
+      "updateMods": {
         "error": {
           "title": "Échec de la mise à jour du mod",
           "description": {
             "PARSE_ERROR": "Le serveur a renvoyé des données dans un format incorrect",
-            "NETWORK_ERROR": "Échec du démarrage du jeu",
-            "FILE_OPERATION_ERROR": "Impossible de renommer l'ancien fichier de mod"
+            "NETWORK_ERROR": "Impossible de se connecter au serveur",
+            "FILE_OPERATION_ERROR": "Impossible de renommer l'ancien fichier de mod",
+            "DOWNLOAD_ENGINE_ERROR": "Le moteur de téléchargement n’a pas pu terminer l’opération"
           }
         }
       }
@@ -2336,7 +2793,10 @@
             "FILE_CREATION_FAILED": "Échec de la création du fichier cible",
             "NETWORK_ERROR": "Erreur réseau",
             "CLIENT_JSON_PARSE_ERROR": "Erreur d'analyse des informations de version de l'instance",
-            "ASSET_INDEX_PARSE_ERROR": "Erreur d'analyse du fichier d'index des ressources"
+            "ASSET_INDEX_PARSE_ERROR": "Erreur d'analyse du fichier d'index des ressources",
+            "DOWNLOAD_ENGINE_ERROR": "Le moteur de téléchargement n’a pas pu terminer l’opération",
+            "FETCH_ERROR": "Impossible de récupérer la liste des runtimes Java Mojang. Vérifiez votre connexion réseau.",
+            "MOJANG_JAVA_UNAVAILABLE": "Mojang ne propose pas cette version de Java pour la plateforme actuelle. Choisissez un autre fournisseur ou ajoutez Java manuellement."
           }
         }
       },
@@ -2357,7 +2817,7 @@
           }
         }
       },
-      "restoreInstanceGameConfig": {
+      "resetInstanceGameConfig": {
         "success": "Paramètres du jeu de l'instance réinitialisés",
         "error": {
           "title": "Échec de la réinitialisation des paramètres du jeu de l'instance",
@@ -2396,7 +2856,7 @@
           }
         }
       },
-      "copyResourceToInstances": {
+      "copyResourcesToInstances": {
         "success": "Ressource copiée avec succès",
         "error": {
           "title": "Échec de la copie de la ressource",
@@ -2517,20 +2977,6 @@
           }
         }
       },
-      "finishModLoaderInstall": {
-        "loading": "Installation du chargeur de mods pour {{instanceName}} en cours",
-        "success": "Installation du chargeur de mods terminée",
-        "error": {
-          "title": "Échec de l'installation du chargeur de mods",
-          "description": {
-            "INSTANCE_NOT_FOUND_BY_ID": "L'ID de l'instance n'existe pas",
-            "INSTALLATION_DUPLICATED": "Un autre processus est déjà détecté en cours d'installation",
-            "MAIN_CLASS_NOT_FOUND": "Classe principale non trouvée",
-            "PROCESSOR_EXECUTION_FAILED": "Échec de l'exécution de la tâche d'installation",
-            "LOADER_INSTALLER_NOT_FOUND": "Fichier d'installation du loader introuvable"
-          }
-        }
-      },
       "checkChangeModLoaderAvailablity": {
         "error": {
           "title": "Impossible de changer le chargeur de mods",
@@ -2543,7 +2989,36 @@
         "error": {
           "title": "Échec de la modification du chargeur de mods",
           "description": {
-            "NOT_SUPPORT_CHANGE_MOD_LOADER": "Version installée par un processus externe, impossible de la désinstaller ou de la remplacer"
+            "NOT_SUPPORT_CHANGE_MOD_LOADER": "Version installée par un processus externe, impossible de la désinstaller ou de la remplacer",
+            "DOWNLOAD_ENGINE_ERROR": "Le moteur de téléchargement n’a pas pu terminer l’opération"
+          }
+        }
+      },
+      "changeOptiFine": {
+        "error": {
+          "title": "Échec de la modification d'OptiFine",
+          "description": {
+            "DOWNLOAD_ENGINE_ERROR": "Le moteur de téléchargement n’a pas pu terminer l’opération"
+          }
+        }
+      },
+      "removeModLoader": {
+        "success": "Chargeur de mods supprimé avec succès",
+        "error": {
+          "title": "Échec de la suppression du chargeur de mods",
+          "description": {
+            "INSTANCE_NOT_FOUND_BY_ID": "L'ID de l'instance n'existe pas",
+            "FILE_CREATION_FAILED": "Échec de la sauvegarde de la configuration de l'instance"
+          }
+        }
+      },
+      "removeOptifine": {
+        "success": "OptiFine supprimé avec succès",
+        "error": {
+          "title": "Échec de la suppression d'OptiFine",
+          "description": {
+            "INSTANCE_NOT_FOUND_BY_ID": "L'ID de l'instance n'existe pas",
+            "FILE_CREATION_FAILED": "Échec de la sauvegarde de la configuration de l'instance"
           }
         }
       },
@@ -2552,8 +3027,21 @@
           "title": "Échec de la récupération des informations de ressources du pack de mods",
           "description": {
             "FILE_NOT_FOUND_ERROR": "Le fichier du pack de mods n'existe pas. Il a peut-être été renommé, déplacé ou supprimé",
-            "MODPACK_MANIFEST_PARSE_ERROR": "Erreur d'analyse du fichier de manifeste du pack de mods"
+            "MODPACK_MANIFEST_PARSE_ERROR": "Erreur d'analyse du fichier de manifeste du pack de mods",
+            "NETWORK_ERROR": "Impossible de récupérer les informations du mod loader requises par le pack de mods. Vérifiez votre connexion réseau",
+            "MOD_LOADER_VERSION_PARSE_ERROR": "Impossible d'identifier la version du mod loader requise par ce pack de mods"
           }
+        }
+      },
+      "retrieveExportableFileList": {
+        "error": {
+          "title": "Échec de la récupération de la liste des fichiers exportables"
+        }
+      },
+      "exportModpack": {
+        "success": "Pack de mods exporté avec succès",
+        "error": {
+          "title": "Échec de l'exportation du pack de mods"
         }
       },
       "addCustomInstanceIcon": {
@@ -2563,11 +3051,64 @@
         }
       }
     },
-    "task": {
-      "scheduleProgressiveTaskGroup": {
-        "error": "Échec de la création de la tâche"
+    "extension": {
+      "retrieveExtensionList": {
+        "error": {
+          "title": "Échec de la récupération de la liste des extensions"
+        }
       },
-      "onTaskGroupUpdate": {
+      "addExtension": {
+        "success": "Extension ajoutée avec succès",
+        "error": {
+          "title": "Échec de l'ajout de l'extension",
+          "description": {
+            "INVALID_PACKAGE_FORMAT": "Le format du contenu du paquet d'extension est invalide",
+            "INVALID_IDENTIFIER": "L'identifiant de l'extension est invalide",
+            "IDENTIFIER_MISMATCH": "L'identifiant de l'extension ne correspond pas à celui attendu",
+            "INVALID_NAME": "Le nom de l'extension est invalide",
+            "LAUNCHER_VERSION_TOO_LOW": "La version du lanceur est trop ancienne",
+            "EXTENSION_NOT_FOUND": "Fichier du paquet cible introuvable"
+          }
+        }
+      },
+      "deleteExtension": {
+        "success": "Extension supprimée avec succès",
+        "error": {
+          "title": "Échec de la suppression de l'extension",
+          "description": {
+            "INVALID_IDENTIFIER": "L'identifiant de l'extension est invalide",
+            "EXTENSION_NOT_FOUND": "Extension introuvable"
+          }
+        }
+      }
+    },
+    "task": {
+      "common": {
+        "title": "Échec de l’opération de téléchargement",
+        "description": {
+          "NETWORK_ERROR": "Erreur réseau : {{details}}",
+          "HTTP_ERROR": "Erreur HTTP : {{status}}",
+          "IO_ERROR": "Échec de l’opération sur le fichier : {{details}}",
+          "CHECKSUM_MISMATCH": "La somme de contrôle ne correspond pas : {{expected}} attendu, {{actual}} obtenu",
+          "CORRUPT_FILES": "Fichiers corrompus : {{paths, list}}",
+          "MISSING_FIELD": "Champ de tâche manquant : {{field}}",
+          "UNKNOWN_EXECUTOR": "Exécuteur de tâches inconnu : {{executor}}",
+          "INVALID_CONTENT_RANGE": "Le serveur a renvoyé un Content-Range invalide",
+          "RESUME_OFFSET_MISMATCH": "La position de reprise ne correspond pas : {{expected}} attendu, {{actual}} obtenu",
+          "OTHER_ERROR": "Échec de la tâche : {{details}}",
+          "EMPTY_GROUP": "Un groupe doit contenir au moins une tâche",
+          "CHANNEL_CLOSED": "La connexion au moteur de téléchargement a été fermée",
+          "UNKNOWN_GROUP": "Le groupe de tâches {{groupId}} est introuvable",
+          "INVALID_STATE": "L’état actuel du groupe {{groupId}} ne permet pas cette opération",
+          "STORAGE_ERROR": "Échec de l’enregistrement de l’état du téléchargement : {{details}}",
+          "ENGINE_NOT_INITIALIZED": "Le moteur de téléchargement n’est pas initialisé",
+          "INSTALLATION_INSTANCE_MISMATCH": "L’instance d’installation ne correspond pas à la tâche",
+          "MOD_LOADER_CHANGED": "Le chargeur de mods a changé pendant l’installation",
+          "OPTIFINE_MISSING": "OptiFine est introuvable",
+          "OPTIFINE_CHANGED": "OptiFine a changé pendant l’installation"
+        }
+      },
+      "onDownloadGroupUpdate": {
         "status": {
           "Started": "{{param}} La tâche de téléchargement a commencé",
           "Failed": "{{param}} Une partie du téléchargement a échoué. Veuillez réessayer",
@@ -2594,9 +3135,9 @@
       "appearance": "Apparence",
       "download": "Téléchargement",
       "intelligence": "IA",
+      "extension": "Extensions",
       "help": "Aide & Doc",
-      "about": "À propos",
-      "dev-test": "Développement - Page de test"
+      "about": "À propos"
     }
   },
   "SkinPreview": {
@@ -2608,13 +3149,18 @@
       "wave": "Saluer"
     },
     "button": {
+      "saveToLocal": "Enregistrer localement",
       "enableRotation": "Activer la rotation",
       "disableRotation": "Désactiver la rotation",
       "play": "Lire",
       "pause": "Pause"
     },
     "error": {
-      "loadSkin": "加载皮肤失败"
+      "loadSkin": "Échec du chargement du skin"
+    },
+    "toast": {
+      "error": "Échec de l’enregistrement local du skin",
+      "success": "Skin enregistré localement"
     }
   },
   "SpotlightSearchModal": {
@@ -2685,6 +3231,12 @@
     }
   },
   "Utils": {
+    "byteSize": {
+      "b": "o",
+      "kib": "Kio",
+      "mib": "Mio",
+      "gib": "Gio"
+    },
     "datetime": {
       "formatRelativeTime": {
         "now": "Maintenant",
@@ -2726,6 +3278,9 @@
     "button": {
       "agree": "Accepter"
     }
+  },
+  "WindowTitlebar": {
+    "extensionProvidedPage": "Cette page est fournie par l'extension {{name}}"
   },
   "WorldLevelDataModal": {
     "header": {

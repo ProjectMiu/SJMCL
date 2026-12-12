@@ -1,9 +1,5 @@
-use crate::error::{SJMCLError, SJMCLResult};
-use crate::launcher_config::models::{LauncherConfig, LauncherConfigError};
-use crate::tasks::commands::schedule_progressive_task_group;
-use crate::tasks::download::DownloadParam;
-use crate::tasks::PTaskParam;
 use serde_json::Value;
+use sjmcl_types::error::{SJMCLError, SJMCLResult};
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -11,6 +7,10 @@ use std::sync::Mutex;
 use tauri::path::BaseDirectory;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_http::reqwest;
+
+use crate::download::DownloadTask;
+use crate::download::submit_download_group;
+use crate::launcher_config::models::{LauncherConfig, LauncherConfigError};
 
 type SourceTuple = (&'static str, &'static str, fn(&str, &str) -> String);
 const SOURCES: [SourceTuple; 2] = [
@@ -42,7 +42,7 @@ fn build_resource_filename(ver: &str, os: &str, arch: &str, is_portable: bool) -
         "_setup.exe"
       }
     }
-    "linux" => ".AppImage",
+    "linux" => "_portable",
     "macos" => ".app.tar.gz",
     _ => "",
   };
@@ -86,28 +86,27 @@ pub async fn fetch_latest_version(
   }
 
   for (endpoint, field, _) in sources {
-    if let Ok(resp) = client.get(endpoint).send().await {
-      if let Ok(j) = resp.json::<Value>().await {
-        if let Some(mut ver) = j.get(field).and_then(|v| v.as_str()).map(|s| s.to_string()) {
-          if ver.starts_with('v') {
-            ver.remove(0);
-          }
-          let fname = build_resource_filename(&ver, os.as_str(), arch.as_str(), is_portable);
-
-          let release_notes = j
-            .get("body")
-            .and_then(|v| v.as_str())
-            .unwrap_or_default()
-            .to_string();
-          let published_at = j
-            .get("published_at")
-            .and_then(|v| v.as_str())
-            .unwrap_or_default()
-            .to_string();
-
-          return Ok(Some((ver, fname, release_notes, published_at)));
-        }
+    if let Ok(resp) = client.get(endpoint).send().await
+      && let Ok(j) = resp.json::<Value>().await
+      && let Some(mut ver) = j.get(field).and_then(|v| v.as_str()).map(|s| s.to_string())
+    {
+      if ver.starts_with('v') {
+        ver.remove(0);
       }
+      let fname = build_resource_filename(&ver, os.as_str(), arch.as_str(), is_portable);
+
+      let release_notes = j
+        .get("body")
+        .and_then(|v| v.as_str())
+        .unwrap_or_default()
+        .to_string();
+      let published_at = j
+        .get("published_at")
+        .and_then(|v| v.as_str())
+        .unwrap_or_default()
+        .to_string();
+
+      return Ok(Some((ver, fname, release_notes, published_at)));
     }
   }
 
@@ -128,37 +127,31 @@ pub async fn download_target_version(
     )
   };
 
-  let client = app.state::<reqwest::Client>();
-
   let mut sources = SOURCES;
   if !is_china_mainland_ip {
     sources.reverse();
   }
 
-  for (endpoint, _, mk_url) in sources {
-    if let Ok(resp) = client.get(endpoint).send().await {
-      if resp.status().is_success() {
-        let url = mk_url(&version, &fname);
-
-        schedule_progressive_task_group(
-          app.clone(),
-          format!("launcher-update?{}", fname),
-          vec![PTaskParam::Download(DownloadParam {
-            src: url::Url::parse(&url).map_err(|_| LauncherConfigError::FetchError)?,
-            dest: download_cache_dir.join(&fname),
-            filename: Some(fname),
-            sha1: None,
-          })],
-          true,
-        )
-        .await?;
-
-        return Ok(());
-      }
-    }
-  }
-
-  Err(LauncherConfigError::FetchError.into())
+  let sources = sources
+    .into_iter()
+    .map(|(_, _, mk_url)| {
+      url::Url::parse(&mk_url(&version, &fname)).map_err(|_| LauncherConfigError::FetchError.into())
+    })
+    .collect::<SJMCLResult<Vec<_>>>()?;
+  submit_download_group(
+    app.clone(),
+    format!("launcher-update?{}", fname),
+    vec![DownloadTask {
+      sources,
+      dest: download_cache_dir.join(&fname),
+      filename: Some(fname),
+      size: None,
+      sha1: None,
+    }],
+    true,
+  )
+  .await?;
+  Ok(())
 }
 
 #[cfg(target_os = "windows")]
@@ -246,7 +239,7 @@ try {
       .arg(&pid)
       .arg(&downloaded_path)
       .arg(&target)
-      .arg(&cur_exe.clone())
+      .arg(&cur_exe)
       .arg(restart_flag)
       .creation_flags(0x08000000)
       .spawn()?;
@@ -256,10 +249,10 @@ try {
     }
     Ok(())
   } else {
-    // MSI: run installer in passive mode.
+    // Installed (NSIS): run the downloaded installer directly.
     if restart {
-      let _ = Command::new("msiexec.exe")
-        .args(["/i", &downloaded_path.to_string_lossy(), "/passive"])
+      let _ = Command::new(&downloaded_path)
+        .args(["/UPDATE", "/P"])
         .creation_flags(0x08000000)
         .spawn()?;
       app.exit(0);

@@ -1,26 +1,43 @@
 import {
+  Box,
+  Button,
   Center,
   Flex,
-  Icon,
-  useColorMode,
+  HStack,
+  Link,
+  Text,
   useColorModeValue,
   useDisclosure,
 } from "@chakra-ui/react";
-import { convertFileSrc } from "@tauri-apps/api/core";
-import { appDataDir } from "@tauri-apps/api/path";
+import { exit } from "@tauri-apps/api/app";
+import { appLogDir, join } from "@tauri-apps/api/path";
+import { openPath, openUrl } from "@tauri-apps/plugin-opener";
+import { MotionGlobalConfig } from "framer-motion";
+import { t } from "i18next";
 import { useRouter } from "next/router";
-import { useEffect, useRef, useState } from "react";
-import { LuGripVertical } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
-import AgentChatPage from "@/components/agent-chat";
-import AgentHostess from "@/components/agent-hostess";
+import { useCallback, useEffect, useRef } from "react";
+import { Trans } from "react-i18next";
+import {
+  LuGrid2X2Plus,
+  LuLanguages,
+  LuPackagePlus,
+  LuScrollText,
+} from "react-icons/lu";
 import AdvancedCard from "@/components/common/advanced-card";
+import LogoLoader from "@/components/common/logo-loader";
 import DevToolbar from "@/components/dev/dev-toolbar";
-import MainWindowTitlebar from "@/components/main-window-titlebar";
+import HeadNavBar from "@/components/head-navbar-v2";
+import LanguageMenu from "@/components/language-menu";
 import StarUsModal from "@/components/modals/star-us-modal";
 import WelcomeAndTermsModal from "@/components/modals/welcome-and-terms-modal";
-import { useAgentChat } from "@/contexts/agent-chat";
+import {
+  FileDnDProvider,
+  useFileDnD,
+} from "@/components/special/file-dnd-overlay";
+import WindowTitlebar from "@/components/window-titlebar";
 import { useLauncherConfig } from "@/contexts/config";
+import { useExtensionHost } from "@/contexts/extension/host";
+import { useSharedModals } from "@/contexts/shared-modal";
 import { isDev } from "@/utils/env";
 
 interface MainLayoutProps {
@@ -29,59 +46,12 @@ interface MainLayoutProps {
 
 const MainLayout = ({ children }: MainLayoutProps) => {
   const router = useRouter();
-  const { config, update } = useLauncherConfig();
-  const { colorMode } = useColorMode();
-  const isDarkenBg =
-    colorMode === "dark" && config.appearance.background.autoDarken;
-
-  const [bgImgSrc, setBgImgSrc] = useState<string>("");
-  const {
-    isOpen: isAgentChatOpen,
-    close: closeAgentChat,
-    toggle: toggleAgentChat,
-  } = useAgentChat();
-  const [panelWidth, setPanelWidth] = useState(300);
-  const [isDragging, setIsDragging] = useState(false);
-  const isCheckedRunCount = useRef(false);
   const isStandAlone = router.pathname.startsWith("/standalone");
-  const isLaunchPage = router.pathname === "/launch";
+  const { config, update, bgImageSrc, isBgDarken } = useLauncherConfig();
+  const primaryColor = config.appearance.theme.primaryColor;
+  const { openGenericConfirmDialog } = useSharedModals();
 
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isDragging) return;
-      let newWidth = e.clientX;
-      if (newWidth < 250) newWidth = 250;
-      if (newWidth > window.innerWidth - 450)
-        newWidth = window.innerWidth - 450;
-      setPanelWidth(newWidth);
-    };
-
-    const handleMouseUp = () => {
-      if (isDragging) {
-        setIsDragging(false);
-        document.body.style.cursor = "default";
-      }
-    };
-
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("mouseup", handleMouseUp);
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("mouseup", handleMouseUp);
-    };
-  }, [isDragging]);
-
-  const startResize = (e: React.MouseEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-    document.body.style.cursor = "col-resize";
-  };
-
-  const agentChatPanelWidth = `${panelWidth}px`;
-  const agentChatPanelTransform = isAgentChatOpen
-    ? "translateX(0)"
-    : "translateX(-100%)";
-  const agentChatPanelOffset = isAgentChatOpen ? agentChatPanelWidth : "0px";
+  const isStartupFlowStarted = useRef(false);
 
   const {
     isOpen: isWelcomeAndTermsModalOpen,
@@ -95,9 +65,106 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     onClose: onStarUsModalClose,
   } = useDisclosure();
 
-  // update run count, conditionally show some modals.
+  const openUnavailableExePathDialog = useCallback(
+    (onContinue: () => void) => {
+      openGenericConfirmDialog({
+        title: t("UnavailableExePathAlertDialog.dialog.title"),
+        body: t("UnavailableExePathAlertDialog.dialog.content"),
+        btnCancel: t("UnavailableExePathAlertDialog.dialog.btnContinue"),
+        onCancelCallback: onContinue,
+        btnOK: t("General.exit"),
+        onOKCallback: () => exit(0),
+        footerLeft: (
+          <HStack spacing={2}>
+            <LuLanguages />
+            <LanguageMenu placement="top" />
+          </HStack>
+        ),
+        isAlert: true,
+        closeOnEsc: false,
+        closeOnOverlayClick: false,
+        showCloseBtn: false,
+      });
+    },
+    [openGenericConfirmDialog]
+  );
+
+  const openLastExitedAbnormallyDialog = useCallback(
+    (onContinue: () => void) => {
+      openGenericConfirmDialog({
+        title: t("LastExitedAbnormallyDialog.dialog.title"),
+        btnCancel: "",
+        showSuppressBtn: true,
+        suppressKey: "lastExitedAbnormally",
+        onOKCallback: onContinue,
+        onCancelCallback: onContinue,
+        body: (
+          <Text color="gray.500">
+            <Trans
+              i18nKey="LastExitedAbnormallyDialog.dialog.content"
+              components={{
+                community: (
+                  <Link
+                    color={`${primaryColor}.500`}
+                    onClick={() =>
+                      openUrl(t("HelpSettingsPage.top.settings.UserGroup.url"))
+                    }
+                  />
+                ),
+                github: (
+                  <Link
+                    color={`${primaryColor}.500`}
+                    onClick={() =>
+                      openUrl("https://github.com/UNIkeEN/SJMCL/issues")
+                    }
+                  />
+                ),
+              }}
+            />
+          </Text>
+        ),
+        footerLeft: (
+          <HStack>
+            <LuScrollText />
+            <Button
+              variant="link"
+              colorScheme={primaryColor}
+              onClick={async () => {
+                const _appLogDir = await appLogDir();
+                const launcherLogDir = await join(_appLogDir, "launcher");
+                await openPath(launcherLogDir);
+              }}
+            >
+              {t("LastExitedAbnormallyDialog.dialog.viewLog")}
+            </Button>
+          </HStack>
+        ),
+      });
+    },
+    [openGenericConfirmDialog, primaryColor]
+  );
+
   useEffect(() => {
-    if (!config.mocked && !isCheckedRunCount.current && !isStandAlone) {
+    if (config.mocked || isStandAlone || isStartupFlowStarted.current) return;
+    isStartupFlowStarted.current = true;
+
+    // update `last_run_exited_normally` to false, will be updated when this run ends with normal exit.
+    update("lastRunExitedNormally", false);
+
+    const handleStartup = async () => {
+      if (!config.basicInfo.isExePathAvailable) {
+        await new Promise<void>((resolve) => {
+          openUnavailableExePathDialog(resolve);
+        });
+      }
+
+      if (!config.lastRunExitedNormally) {
+        await new Promise<void>((resolve) => {
+          openLastExitedAbnormallyDialog(resolve);
+        });
+      }
+
+      // update run count, conditionally show some modals.
       if (!config.runCount) {
         setTimeout(() => {
           onWelcomeAndTermsModalOpen();
@@ -111,50 +178,42 @@ const MainLayout = ({ children }: MainLayoutProps) => {
         }
         update("runCount", newCount);
       }
-      isCheckedRunCount.current = true;
-    }
+    };
+
+    handleStartup();
   }, [
     config.mocked,
     config.runCount,
+    config.lastRunExitedNormally,
+    config.basicInfo.isExePathAvailable,
     isStandAlone,
+    openLastExitedAbnormallyDialog,
+    openUnavailableExePathDialog,
     onWelcomeAndTermsModalOpen,
     onStarUsModalOpen,
     update,
   ]);
 
-  // construct background img src url from config.
-  useEffect(() => {
-    const constructBgImgSrc = async () => {
-      const bgKey = config.appearance.background.choice;
-      if (bgKey.startsWith("%built-in:")) {
-        setBgImgSrc(
-          `/images/backgrounds/${bgKey.replace("%built-in:", "")}.jpg`
-        );
-      } else {
-        const _appDataDir = await appDataDir();
-        setBgImgSrc(
-          convertFileSrc(`${_appDataDir}/UserContent/Backgrounds/${bgKey}`) +
-            `?t=${Date.now()}`
-        );
-      }
-    };
-
-    constructBgImgSrc();
-  }, [config.appearance.background.choice]);
-
   // update font family to body CSS by config.
   useEffect(() => {
     const body = document.body;
     const fontFamily = config.appearance.font.fontFamily;
+    const useCustomFont = fontFamily !== "%built-in";
 
-    if (fontFamily !== "%built-in") {
-      body.setAttribute("use-custom-font", "true");
-      body.style.setProperty("--custom-global-font-family", fontFamily);
-    } else {
-      body.removeAttribute("use-custom-font");
-      body.style.removeProperty("--custom-global-font-family");
-    }
+    body.toggleAttribute("use-custom-font", useCustomFont);
+    body.style.setProperty(
+      "--custom-global-font-family",
+      useCustomFont ? fontFamily : ""
+    );
   }, [config.appearance.font.fontFamily]);
+
+  // disable framer-motion (used by chakra) and CSS animations by config.
+  useEffect(() => {
+    const reduceMotion = config.appearance.accessibility.reduceMotion;
+
+    MotionGlobalConfig.skipAnimations = reduceMotion;
+    document.body.toggleAttribute("reduce-motion", reduceMotion);
+  }, [config.appearance.accessibility.reduceMotion]);
 
   // update font size to body CSS by config.
   useEffect(() => {
@@ -197,30 +256,40 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     "white",
     "var(--chakra-colors-gray-900)"
   );
-  const resizeHoverBg = useColorModeValue("blackAlpha.600", "whiteAlpha.600");
-  const resizeHoverIconColor = useColorModeValue(
-    "whiteAlpha.800",
-    "blackAlpha.800"
-  );
+
+  const linuxBorderStyle = {
+    border: "0.5px solid",
+    borderColor: "gray.500",
+    // borderRadius: "lg",
+    // After Linux windows were made opaque to address lag (da498b9b), we removed
+    // the rounded corners to avoid exposing the WebView background (#2196).
+  };
 
   if (isStandAlone) {
     return (
-      <div
+      <Flex
+        direction="column"
+        h="100vh"
+        overflow="hidden"
+        {...(config.basicInfo.osType === "linux" && linuxBorderStyle)}
         style={{
           ...getGlobalExtraStyle(config),
           backgroundColor: standaloneBgColor,
         }}
       >
-        {children}
+        <WindowTitlebar />
+        <Box flex="1" minH={0} overflow="auto">
+          {children}
+        </Box>
         {isDev && <DevToolbar />}
-      </div>
+      </Flex>
     );
   }
 
   if (config.mocked)
     return (
       <Center h="100vh" style={getGlobalExtraStyle(config)}>
-        <BeatLoader size={16} color="gray" />
+        <LogoLoader size={64} />
       </Center>
     );
 
@@ -228,86 +297,86 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     <Flex
       direction="column"
       h="100vh"
-      w="100vw"
-      overflow="hidden"
-      bgImg={`url('${bgImgSrc}')`}
+      bgImg={`url('${bgImageSrc}')`}
       bgSize="cover"
       bgPosition="center"
       bgRepeat="no-repeat"
-      bgColor={isDarkenBg ? "rgba(0,0,0,0.45)" : "transparent"}
-      bgBlendMode={isDarkenBg ? "darken" : "normal"}
+      bgColor={isBgDarken ? "rgba(0,0,0,0.45)" : "transparent"}
+      bgBlendMode={isBgDarken ? "darken" : "normal"}
+      {...(config.basicInfo.osType === "linux" && linuxBorderStyle)}
+      overflow="hidden"
       style={getGlobalExtraStyle(config)}
     >
-      <MainWindowTitlebar />
-      <Flex w="full" flex={1} minH={0} flexDir="row" justify="space-between">
-        <Flex
-          w={agentChatPanelOffset}
-          overflow="hidden"
-          transform={agentChatPanelTransform}
-          transition="transform 0.35s ease"
-          p={isAgentChatOpen ? 2 : 0}
-          position="relative"
-        >
-          {isAgentChatOpen && (
-            <>
-              <AgentChatPage onAgentChatPanelClose={closeAgentChat} />
-              <Flex
-                role="group"
-                position="absolute"
-                top={0}
-                right={0}
-                w={2}
-                h="100%"
-                borderRadius="full"
-                cursor="col-resize"
-                onMouseDown={startResize}
-                zIndex={10}
-                transition="background 0.2s"
-                bgColor={isDragging ? resizeHoverBg : "transparent"}
-                _hover={{ bgColor: resizeHoverBg }}
-                alignItems="center"
-                justifyContent="center"
-              >
-                <Icon
-                  as={LuGripVertical}
-                  opacity={isDragging ? 1 : 0}
-                  color={resizeHoverIconColor}
-                  _groupHover={{ opacity: 1 }}
-                  transition="opacity 0.2s"
-                />
-              </Flex>
-            </>
-          )}
-        </Flex>
-
-        <Flex flex={1} p={2} pl={isAgentChatOpen ? 0 : 2} h="full" minH={0}>
-          {isLaunchPage ? (
-            children
+      <WindowTitlebar />
+      <Box
+        position="relative"
+        display="flex"
+        flex="1"
+        flexDir="column"
+        minH={0}
+      >
+        <FileDnDProvider>
+          <MainLayoutFileDnD />
+          <HeadNavBar />
+          {router.pathname === "/launch" ? (
+            <>{children}</>
           ) : (
             <AdvancedCard
-              w="full"
-              h="full"
               level="back"
+              flex="1"
               overflow="auto"
-              borderRadius="xl"
+              mt={1}
+              mb={4}
+              mx={4}
             >
               {children}
             </AdvancedCard>
           )}
-        </Flex>
-      </Flex>
-      {isLaunchPage && !isAgentChatOpen && (
-        <AgentHostess onToggleAgentChat={toggleAgentChat} />
-      )}
-      <WelcomeAndTermsModal
-        isOpen={isWelcomeAndTermsModalOpen}
-        onClose={onWelcomeAndTermsModalClose}
-      />
-      <StarUsModal isOpen={isStarUsModalOpen} onClose={onStarUsModalClose} />
 
-      {isDev && <DevToolbar />}
+          <WelcomeAndTermsModal
+            isOpen={isWelcomeAndTermsModalOpen}
+            onClose={onWelcomeAndTermsModalClose}
+          />
+          <StarUsModal
+            isOpen={isStarUsModalOpen}
+            onClose={onStarUsModalClose}
+          />
+
+          {isDev && <DevToolbar />}
+        </FileDnDProvider>
+      </Box>
     </Flex>
   );
+};
+
+// support modpack and extension import by DnD on the whole main-layout level
+const MainLayoutFileDnD = () => {
+  const { openSharedModal } = useSharedModals();
+  const { handleAddExtension } = useExtensionHost();
+
+  useFileDnD({
+    extensions: ["zip", "mrpack"],
+    titleKey: "MainLayout.fileDnD.title",
+    descKey: "MainLayout.fileDnD.desc",
+    icon: LuPackagePlus,
+    onDrop: async ([path]) => {
+      if (!path) return;
+      openSharedModal("import-modpack", { path });
+    },
+  });
+
+  useFileDnD({
+    extensions: ["sjmclx"],
+    titleKey: "ExtensionSettingsPage.fileDnD.title",
+    descKey: "ExtensionSettingsPage.fileDnD.desc",
+    icon: LuGrid2X2Plus,
+    onDrop: async ([path]) => {
+      if (!path) return;
+      await handleAddExtension(path);
+    },
+  });
+
+  return null;
 };
 
 export default MainLayout;

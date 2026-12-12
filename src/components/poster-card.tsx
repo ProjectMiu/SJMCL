@@ -43,7 +43,7 @@ const PosterCard = ({ data }: PosterCardProps) => {
       className={cardStyles["card-front"]}
       cursor="pointer"
       overflow="hidden" // show the border
-      p={0}
+      style={{ padding: 0 }}
       boxShadow={
         isHovered ? `0 0 0 1px var(--chakra-colors-${primaryColor}-500)` : "xs"
       }
@@ -67,7 +67,7 @@ const PosterCard = ({ data }: PosterCardProps) => {
 
       <CardBody p={3}>
         <VStack spacing={1} alignItems="start" overflow="hidden">
-          <Text fontSize="xs-sm">{title}</Text>
+          <Text fontSize="xs-sm">{cleanHtmlText(title)}</Text>
           {keywords && keywords.trim() && (
             <Wrap spacing={1}>
               {keywords.split(",").map((keyword, index) => (

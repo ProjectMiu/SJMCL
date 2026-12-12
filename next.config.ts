@@ -13,11 +13,11 @@ const nextConfig = {
     unoptimized: true,
   },
   // Configure assetPrefix or else the server won't properly resolve your assets.
-  assetPrefix: isProd ? null : `http://${internalHost}:3000`,
+  assetPrefix: isProd ? undefined : `http://${internalHost}:3000`,
   devIndicators: false,
 };
 
-// Now can run `ANALYZE=true npm run build` to analyze frontend bundle size
+// Now can run `ANALYZE=true pnpm build` to analyze frontend bundle size
 const withBundleAnalyzer = require("@next/bundle-analyzer")({
   enabled: process.env.ANALYZE === "true",
 });

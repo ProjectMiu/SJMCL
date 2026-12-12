@@ -24,13 +24,14 @@ import {
   LuCircleMinus,
   LuClockArrowUp,
   LuSearch,
+  LuSquareLibrary,
   LuTriangleAlert,
   LuX,
 } from "react-icons/lu";
-import { BeatLoader } from "react-spinners";
 import { CommonIconButton } from "@/components/common/common-icon-button";
 import CountTag from "@/components/common/count-tag";
 import Empty from "@/components/common/empty";
+import LogoLoader from "@/components/common/logo-loader";
 import { OptionItem, OptionItemGroup } from "@/components/common/option-item";
 import { Section } from "@/components/common/section";
 import { WrapCardGroup } from "@/components/common/wrap-card";
@@ -38,13 +39,16 @@ import {
   modLoaderTypes,
   modLoaderTypesToIcon,
 } from "@/components/loader-selector";
-import { ChangeModLoaderModal } from "@/components/modals/change-mod-loader-modal";
+import { ChangeLoaderModal } from "@/components/modals/change-loader-modal";
 import CheckModUpdateModal from "@/components/modals/check-mod-update-modal";
 import ModInfoModal from "@/components/modals/mod-info-modal";
+import { useFileDnD } from "@/components/special/file-dnd-overlay";
 import { useLauncherConfig } from "@/contexts/config";
+import { useExtensionHost } from "@/contexts/extension/host";
 import { useInstanceSharedData } from "@/contexts/instance";
 import { useSharedModals } from "@/contexts/shared-modal";
 import { useToast } from "@/contexts/toast";
+import { ExtensionUISlotKey } from "@/enums/extension";
 import { InstanceSubdirType, ModLoaderType } from "@/enums/instance";
 import { OtherResourceType } from "@/enums/resource";
 import { InstanceError } from "@/enums/service-error";
@@ -56,16 +60,20 @@ import { UtilsService } from "@/services/utils";
 import { parseModLoaderVersion } from "@/utils/instance";
 import { base64ImgSrc } from "@/utils/string";
 
+const MOD_FILE_EXTENSIONS = ["jar", "zip", "litemod", "disabled"];
+
 const InstanceModsPage = () => {
   const { t } = useTranslation();
   const toast = useToast();
   const {
+    instanceId,
     summary,
     openInstanceSubdir,
-    handleImportResource,
+    handleImportResources,
     getLocalModList,
     isLocalModListLoading: isLoading,
   } = useInstanceSharedData();
+  const { getExtensionSlotItems } = useExtensionHost();
   const { config, update } = useLauncherConfig();
   const { openSharedModal, openGenericConfirmDialog } = useSharedModals();
   const primaryColor = config.appearance.theme.primaryColor;
@@ -76,6 +84,12 @@ const InstanceModsPage = () => {
   const currentModLoaderType =
     summary?.modLoader?.loaderType ?? ModLoaderType.Unknown;
   const currentModLoaderVersion = summary?.modLoader?.version || "";
+  const visibleModLoaderTypes = modLoaderTypes.filter(
+    (type) =>
+      type !== ModLoaderType.Cleanroom ||
+      summary?.version === "1.12.2" ||
+      currentModLoaderType === ModLoaderType.Cleanroom
+  );
 
   const [localMods, setLocalMods] = useState<LocalModInfo[]>([]);
   const [filteredMods, setFilteredMods] = useState<LocalModInfo[]>([]);
@@ -88,11 +102,14 @@ const InstanceModsPage = () => {
 
   const [modInfoSelectedMod, setModInfoSelectedMod] =
     useState<LocalModInfo | null>(null);
+  const [modsToCheckUpdate, setModsToCheckUpdate] = useState<LocalModInfo[]>(
+    []
+  );
 
   const {
-    isOpen: isChangeModLoaderModalOpen,
-    onOpen: onChangeModLoaderModalOpen,
-    onClose: onChangeModLoaderModalClose,
+    isOpen: isChangeLoaderModalOpen,
+    onOpen: onChangeLoaderModalOpen,
+    onClose: onChangeLoaderModalClose,
   } = useDisclosure();
 
   const {
@@ -100,6 +117,11 @@ const InstanceModsPage = () => {
     onOpen: onCheckUpdateModalOpen,
     onClose: onCheckUpdateModalClose,
   } = useDisclosure();
+
+  const handleCheckModUpdate = (mods: LocalModInfo[]) => {
+    setModsToCheckUpdate(mods);
+    onCheckUpdateModalOpen();
+  };
 
   const {
     isOpen: isModInfoModalOpen,
@@ -117,7 +139,7 @@ const InstanceModsPage = () => {
     if (response.status === "success") {
       if (response.data) {
         setTargetLoaderType(type);
-        onChangeModLoaderModalOpen();
+        onChangeLoaderModalOpen();
       } else {
         toast({
           title: t("Services.instance.changeModLoader.error.title"),
@@ -169,11 +191,13 @@ const InstanceModsPage = () => {
       const filtered = localMods.filter((mod) => {
         const name = mod.name?.toLowerCase() || "";
         const fileName = mod.fileName?.toLowerCase() || "";
+        const relativePath = mod.relativePath?.toLowerCase() || "";
         const translatedName = mod.translatedName?.toLowerCase() || "";
         return keywords.some(
           (kw) =>
             name.includes(kw) ||
             fileName.includes(kw) ||
+            relativePath.includes(kw) ||
             translatedName.includes(kw)
         );
       });
@@ -185,6 +209,26 @@ const InstanceModsPage = () => {
   useEffect(() => {
     if (isSearching) searchInputRef.current?.focus();
   }, [isSearching]);
+
+  useFileDnD({
+    extensions: MOD_FILE_EXTENSIONS,
+    multiple: true,
+    titleKey: "InstanceModsPage.fileDnD.title",
+    descKey: "InstanceModsPage.fileDnD.desc",
+    icon: LuSquareLibrary,
+    onDrop: async (paths) => {
+      handleImportResources({
+        filterName: t("InstanceDetailsLayout.instanceTabList.mods"),
+        filterExt: MOD_FILE_EXTENSIONS,
+        tgtDirType: InstanceSubdirType.Mods,
+        paths,
+        multiple: true,
+        onSuccessCallback: () => {
+          getLocalModListWrapper(true);
+        },
+      });
+    },
+  });
 
   const handleClearSearch = () => {
     setQuery("");
@@ -200,16 +244,20 @@ const InstanceModsPage = () => {
               prevMods.map((prev) => {
                 if (prev.filePath === filePath) {
                   let newFilePath = prev.filePath;
+                  let newRelativePath = prev.relativePath;
                   if (enable && newFilePath.endsWith(".disabled")) {
                     newFilePath = newFilePath.slice(0, -9);
+                    newRelativePath = newRelativePath.slice(0, -9);
                   }
                   if (!enable && !newFilePath.endsWith(".disabled")) {
                     newFilePath = newFilePath + ".disabled";
+                    newRelativePath = newRelativePath + ".disabled";
                   }
 
                   return {
                     ...prev,
                     filePath: newFilePath,
+                    relativePath: newRelativePath,
                     enabled: enable,
                   };
                 }
@@ -290,17 +338,17 @@ const InstanceModsPage = () => {
     {
       icon: LuClockArrowUp,
       label: t("InstanceModsPage.modList.menu.update"),
-      onClick: onCheckUpdateModalOpen,
+      onClick: () => handleCheckModUpdate(localMods),
       disable: isLoading || localMods.length === 0,
     },
     {
       icon: "add",
       onClick: () => {
-        handleImportResource({
+        handleImportResources({
           filterName: t("InstanceDetailsLayout.instanceTabList.mods"),
-          filterExt: ["zip", "jar", "disabled"],
+          filterExt: MOD_FILE_EXTENSIONS,
           tgtDirType: InstanceSubdirType.Mods,
-          decompress: false,
+          multiple: true,
           onSuccessCallback: () => {
             getLocalModListWrapper(true);
           },
@@ -316,6 +364,11 @@ const InstanceModsPage = () => {
   ];
 
   const modItemMenuOperations = (mod: LocalModInfo) => [
+    ...getExtensionSlotItems(ExtensionUISlotKey.InstanceModItemMenuOperations, {
+      mod,
+      instanceId,
+      summary,
+    }),
     ...(mod.potentialIncompatibility
       ? [
           {
@@ -340,6 +393,14 @@ const InstanceModsPage = () => {
       danger: false,
       onClick: () => {
         revealItemInDir(mod.filePath);
+      },
+    },
+    {
+      label: t("InstanceModsPage.modList.menu.update"),
+      icon: LuClockArrowUp,
+      danger: false,
+      onClick: () => {
+        handleCheckModUpdate([mod]);
       },
     },
     {
@@ -402,7 +463,7 @@ const InstanceModsPage = () => {
         }}
       >
         <WrapCardGroup
-          items={modLoaderTypes.map((type) => ({
+          items={visibleModLoaderTypes.map((type) => ({
             cardContent: (
               <Flex justify="space-between" align="center">
                 <HStack spacing={2}>
@@ -523,13 +584,13 @@ const InstanceModsPage = () => {
           )}
         {isLoading ? (
           <Center mt={8}>
-            <BeatLoader size={16} color="gray" />
+            <LogoLoader />
           </Center>
         ) : filteredMods.length > 0 ? (
           <OptionItemGroup
             items={filteredMods.map((mod) => (
               <OptionItem
-                key={mod.fileName} // unique
+                key={mod.filePath}
                 childrenOnHover
                 title={
                   <Text
@@ -571,7 +632,7 @@ const InstanceModsPage = () => {
                       query={query.trim().toLowerCase().split(/\s+/)}
                       styles={{ bg: "yellow.200" }}
                     >
-                      {mod.fileName}
+                      {mod.relativePath}
                     </Highlight>
                     {showZhTrans && mod.translatedDescription
                       ? `: ${mod.translatedDescription}`
@@ -628,12 +689,12 @@ const InstanceModsPage = () => {
         isOpen={isCheckUpdateModalOpen}
         onClose={onCheckUpdateModalClose}
         summary={summary}
-        localMods={localMods}
+        localMods={modsToCheckUpdate}
       />
 
-      <ChangeModLoaderModal
-        isOpen={isChangeModLoaderModalOpen}
-        onClose={onChangeModLoaderModalClose}
+      <ChangeLoaderModal
+        isOpen={isChangeLoaderModalOpen}
+        onClose={onChangeLoaderModalClose}
         defaultSelectedType={targetLoaderType}
       />
 

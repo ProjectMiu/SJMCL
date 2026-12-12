@@ -21,6 +21,7 @@ import { useLauncherConfig } from "@/contexts/config";
 import { useToast } from "@/contexts/toast";
 import { ScreenshotInfo } from "@/models/instance/misc";
 import { ConfigService } from "@/services/config";
+import { copyImage } from "@/utils/copy";
 import { UNIXToDatetime } from "@/utils/datetime";
 import { shareFile } from "@/utils/share";
 
@@ -70,7 +71,14 @@ const PreviewScreenshotModal: React.FC<PreviewScreenshotModalProps> = ({
             },
           },
         ]
-      : []),
+      : [
+          {
+            icon: "copy",
+            onClick: async () => {
+              await copyImage(screenshot.filePath, { toast });
+            },
+          },
+        ]),
     {
       icon: LuImagePlay,
       label: t("ScreenshotPreviewModal.menu.setAsBg"),
@@ -85,7 +93,11 @@ const PreviewScreenshotModal: React.FC<PreviewScreenshotModalProps> = ({
   ];
 
   return (
-    <Modal size={{ base: "lg", lg: "2xl", xl: "4xl" }} {...props}>
+    <Modal
+      size={{ base: "lg", lg: "2xl", xl: "4xl" }}
+      returnFocusOnClose={false}
+      {...props}
+    >
       <ModalOverlay />
       <ModalContent>
         <Image
@@ -94,7 +106,7 @@ const PreviewScreenshotModal: React.FC<PreviewScreenshotModalProps> = ({
           borderRadius="md"
           objectFit="cover"
         />
-        <ModalCloseButton />
+        <ModalCloseButton color="white" bg="blackAlpha.400" zIndex={1} />
         <ModalBody>
           <Flex justify="space-between" align="center">
             <Text fontSize="sm" fontWeight="bold">

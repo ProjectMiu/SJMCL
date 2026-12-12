@@ -39,6 +39,10 @@
           "title": "LittleSkin",
           "description": "ログインフローの設計について LittleSkin 及び @tnqzh123 さんのご協力に感謝します。"
         },
+        "mcim": {
+          "title": "mcmod-info-mirror",
+          "description": "MOD情報の簡体字中国語翻訳を提供"
+        },
         "scl": {
           "title": "Swift Craft Launcher",
           "description": "SCL開発者の皆さん、絶え間ない交流と相互の刺激に感謝。"
@@ -95,7 +99,7 @@
       },
       "modpack": {
         "title": "モッドパックインポート",
-        "description": "ローカルファイル或はインタネットからモッドパックをインポート（ CurseForge、 Modrinth あるいは HMCL フォーマット）"
+        "description": "ローカルファイルまたはインターネットから Mod パックをインポート（CurseForge、Modrinth または MultiMC 形式）"
       },
       "manageDirs": {
         "title": "ゲームディレクトリ管理",
@@ -283,7 +287,8 @@
           "title": "上部ナビゲーションバーのスタイル",
           "type": {
             "standard": "スタンダード",
-            "simplified": "ミニマル"
+            "simplified": "ミニマル",
+            "adaptive": "自動"
           }
         }
       }
@@ -294,6 +299,9 @@
         "fontFamily": {
           "title": "UIフォント",
           "default": "デフォルト"
+        },
+        "logFontFamily": {
+          "title": "ログフォント"
         },
         "fontSize": {
           "title": "フォントサイズ",
@@ -320,14 +328,11 @@
         }
       },
       "presetBgList": {
-        "Jokull": {
-          "name": "雪原の秘境"
+        "Florwyn": {
+          "name": "Florwyn"
         },
         "SJTU-eastgate": {
           "name": "紫気東来（ SJTU 東門）"
-        },
-        "GNLXC": {
-          "name": "GNWork 理想郷"
         }
       }
     },
@@ -339,21 +344,35 @@
         },
         "enhanceContrast": {
           "title": "コントラスト強化"
+        },
+        "reduceMotion": {
+          "title": "視差効果を減らす"
         }
       }
     }
   },
-  "ChangeModLoaderModal": {
+  "ChangeLoaderModal": {
     "header": {
-      "title": {
-        "change": "モッドローダーを変更",
-        "install": "モッドローダーをインストール"
+      "modloader": {
+        "title": {
+          "change": "モッドローダーを変更",
+          "install": "モッドローダーをインストール"
+        }
+      },
+      "optifine": {
+        "title": {
+          "change": "OptiFine を変更",
+          "install": "OptiFine をインストール"
+        }
       }
     },
     "notSelectedLoader": "新しいローダーが選択されていません",
+    "notSelectedOptifine": "新しい OptiFine が選択されていません",
     "footer": {
       "installFabricApi": "同時に Fabric API モッドをインストール",
-      "reinstall": "再インストール"
+      "installQFAPI": "QFAPI / QSL モッドもインストール（利用可能な場合）",
+      "reinstall": "再インストール",
+      "removeCurrentInstallation": "インストールを削除"
     }
   },
   "CheckModUpdateModal": {
@@ -421,7 +440,8 @@
       "info": "基本設定"
     },
     "footer": {
-      "installFabricApi": "同時に Fabric API をインストール"
+      "installFabricApi": "同時に Fabric API をインストール",
+      "installQFAPI": "QFAPI / QSL モッドもインストール（利用可能な場合）"
     }
   },
   "CreateRenamedInstShortcutAlertDialog": {
@@ -430,7 +450,13 @@
   "DeleteAuthServerAlertDialog": {
     "dialog": {
       "title": "認証サーバーを削除",
-      "content": "この認証サーバー「{{name}}」を削除しますか。「{{name}}」はサーバーリストの中から消えます。"
+      "content": "この認証サーバー「{{name}}」を削除しますか？削除すると、サーバーリストから消えます。"
+    }
+  },
+  "DeleteGameFriendDialog": {
+    "dialog": {
+      "title": "フレンドを削除",
+      "content": "フレンド「{{name}}」を削除しますか？"
     }
   },
   "DeleteGameServerAlertDialog": {
@@ -440,7 +466,7 @@
   "DeleteInstanceAlertDialog": {
     "dialog": {
       "title": "インスタンス削除",
-      "content": "このインスタンス「{{gameName}}」を消去しますか。インスタンスは完全に消えます。（戻せません！）",
+      "content": "このインスタンス「{{instanceName}}」を消去しますか。インスタンスは完全に消えます。（戻せません！）",
       "warning": {
         "withVerIso": "バージョン分離が有効化されています。セーブデータなども消去されます。保存が必要な場合は事前移行をしてください。",
         "woVerIso": "バージョン分離が有効時、未移行のセーブデータなども消去することをご注意してください。"
@@ -456,7 +482,7 @@
   "DeletePlayerAlertDialog": {
     "dialog": {
       "title": "キャラクターを削除",
-      "content": "このキャラクターを削除しますか。この操作は取り消せません！"
+      "content": "このプレイヤー「{{name}}」を削除しますか？この操作は取り消せません！"
     }
   },
   "DevToolbar": {
@@ -507,7 +533,8 @@
     },
     "warning": {
       "mojang": "Mojang によって配布される Java ランタイムは SJMCL によって特定のディレクトリにインストールされます",
-      "oracle": "Oracle ソースからのダウンロードにはログインの必要な場合があります"
+      "oracle": "Oracle ソースからのダウンロードにはログインの必要な場合があります",
+      "mojangUnavailable": "Mojang は現在のプラットフォーム向けの Java ランタイムを提供していません。別の配布元を選択してください。"
     }
   },
   "DownloadModpackModal": {
@@ -572,18 +599,11 @@
     },
     "proxy": {
       "title": "プロキシ",
+      "headExtra": "再起動が必要",
       "settings": {
         "enabled": {
-          "title": "プロキシ有効化"
-        },
-        "type": {
-          "title": "プロキシタイプ"
-        },
-        "host": {
-          "title": "サーバー"
-        },
-        "port": {
-          "title": "ポート"
+          "title": "ダウンロードタスクのプロキシを有効化",
+          "description": "無効時、起動器はシステムプロキシで自動的にリソースをダウンロードします"
         }
       }
     }
@@ -599,6 +619,13 @@
       "alpha": "アルファ版",
       "beta": "ベータ版",
       "release": "正式版"
+    },
+    "button": {
+      "cancel": "キャンセル",
+      "download": "ダウンロード",
+      "installToInstance": "インスタンスにインストール",
+      "installToCurrentInstance": "現在のインスタンスにインストール",
+      "install": "インストール"
     }
   },
   "DownloadTasksPage": {
@@ -612,26 +639,33 @@
     },
     "label": {
       "paused": "一時停止中",
+      "finalizing": "インストールの最終処理中",
       "completed": "完了",
       "error": "エラー",
       "cancelled": "キャンセル済み"
     },
     "task": {
       "game-client": "ゲームクライアント {{param}}",
+      "game-client-w-java": "ゲームクライアント {{param1}}（Java {{param2}} 同梱）",
       "game-server": "ゲームサーバー {{param}}",
       "change-mod-loader": "モッドローダーを変更 {{param}}",
+      "change-optifine": "OptiFine を変更 {{param}}",
       "mod": "モッド",
       "world": "ワールド",
       "resourcepack": "リソースパック",
       "shader": "シェーダーパック",
       "modpack": "モッドパック",
+      "modpack-wo-install": "モッドパック",
       "datapack": "データパック",
       "patch-files": "ゲームファイルを修復 {{param}}",
       "mod-update": "モッドを更新",
       "retry": "再試行",
       "neoforge-libraries": "NeoForge ランタイムライブラリ",
+      "cleanroom-libraries": "Cleanroom ランタイムライブラリ",
       "forge-libraries": "Forge ランタイムライブラリ",
+      "optifine-libraries": "OptiFine ランタイムライブラリ",
       "launcher-update": "ランチャーを更新",
+      "extension-update": "拡張機能 {{param1}} {{param2}} を更新",
       "mojang-java": "Java {{param}} ランタイム"
     }
   },
@@ -687,6 +721,14 @@
   "Empty": {
     "noData": "データなし"
   },
+  "EnableExtensionConfirmDialog": {
+    "title": "拡張機能を有効化",
+    "body": "<hl>{{author}}</hl> が提供する拡張機能 <hl>{{name}}</hl>（<hl>{{identifier}}</hl>）を有効にしますか？",
+    "button": {
+      "enable": "有効化"
+    },
+    "unknownDeveloper": "不明な開発者"
+  },
   "Enums": {
     "chakraColors": {
       "gray": "灰色",
@@ -732,6 +774,109 @@
       "windows": "エクスプローラー"
     }
   },
+  "ExportModpackModal": {
+    "header": {
+      "title": "{{param}} をモッドパックとしてエクスポート"
+    },
+    "label": {
+      "exportFormat": "エクスポート形式",
+      "basicInfo": "基本情報",
+      "modpackName": "モッドパック名",
+      "modpackVersion": "モッドパックバージョン",
+      "author": "作者",
+      "description": "説明",
+      "includedFiles": "含めるファイル",
+      "exportOptions": "エクスポートオプション",
+      "packWithLauncher": "ランチャーを同梱",
+      "minMemory": "最小メモリ (MiB)",
+      "noCreateRemoteFiles": "リモートファイルを無効化",
+      "skipCurseForgeRemoteFiles": "CurseForge のリモートファイルをスキップ"
+    },
+    "button": {
+      "export": "エクスポート"
+    },
+    "error": {
+      "invalidName": "有効なモッドパック名を入力してください",
+      "invalidVersion": "有効なバージョン番号を入力してください",
+      "noFileSelected": "含めるファイルまたはフォルダーを少なくとも 1 つ選択してください"
+    },
+    "errorMessage": {
+      "error-1": "名前は空にできません",
+      "error-2": "名前に無効な文字が含まれています",
+      "error-3": "名前が長すぎます（最大 255 文字）"
+    },
+    "fileTreeTranslation": {
+      "mods": "モッド",
+      "config": "モッド設定ファイル",
+      "shaderpacks": "シェーダーパック",
+      "resourcepacks": "リソースパック",
+      "optionsTxt": "ゲーム設定",
+      "saves": "セーブデータ"
+    },
+    "tooltip": {
+      "exportFormat": {
+        "Modrinth": "パッケージサイズが小さく、インポート時にマニフェストから必要なモッドをダウンロードします。",
+        "MultiMC": "主要ランチャーで広くサポートされ、完全なインスタンスとしてパッケージ化されます。"
+      }
+    }
+  },
+  "ExtensionContributionWrapper": {
+    "failedToRender": "この拡張機能の内容を表示できませんでした。"
+  },
+  "ExtensionHostContextProvider": {
+    "extensionProvidedDialog": "このダイアログは拡張機能 {{name}} によって提供されています",
+    "toast": {
+      "activateError": "拡張機能 {{name}} の有効化に失敗"
+    }
+  },
+  "ExtensionInfoModal": {
+    "label": {
+      "author": "作者",
+      "description": "説明"
+    }
+  },
+  "ExtensionOpenExternalLinkConfirmDialog": {
+    "title": "外部リンクを開く",
+    "body": "拡張機能 {{extension}} が外部ブラウザーで {{link}} を開こうとしています。",
+    "button": {
+      "open": "開く"
+    }
+  },
+  "ExtensionSettingsDetailPage": {
+    "title": "{{name}} の設定"
+  },
+  "ExtensionSettingsPage": {
+    "alert": "SJMCL はサードパーティー拡張機能の挙動や個人データの扱いを制御できません。信頼できる提供元の拡張機能のみをインストールして有効化してください。",
+    "fileDnD": {
+      "title": "SJMCL 拡張機能をインストール",
+      "desc": "拡張機能ファイル {{fileName}} を SJMCL にインストール"
+    },
+    "installed": "インストール済みの拡張機能",
+    "menu": {
+      "info": "拡張機能情報"
+    },
+    "top": {
+      "settings": {
+        "extensionDocs": {
+          "title": "拡張機能開発ドキュメント",
+          "description": "拡張機能システムの紹介と API ドキュメントを読み、スキャフォールドですばやく開発を始められます。",
+          "url": "https://mc.sjtu.cn/sjmcl/en/dev/extension/"
+        },
+        "awesomeExtensions": {
+          "title": "コミュニティ拡張機能を探す",
+          "description": "GitHub でコミュニティ製の拡張機能一覧を閲覧します。",
+          "url": "https://github.com/SJMC-Dev/awesome-SJMCL-extensions"
+        }
+      }
+    }
+  },
+  "ExtensionUpdateConfirmDialog": {
+    "title": "拡張機能を更新",
+    "body": "拡張機能 {{identifier}} は {{src}} から新しいバージョン {{version}} をダウンロードしました。インストールを確認しますか？"
+  },
+  "FileDnDProvider": {
+    "fileName": "{{fileName}} など（全{{count}}件）"
+  },
   "GameAdvancedSettingsPage": {
     "title": "高度起動設定",
     "topWarning": "本設定は上級者向けに設計されていますので、以下の項目を変更すると、ゲームの起動不能やデータの破損を引き起こす可能性があります。オプションの機能を完全に理解している場合のみ変更してください。",
@@ -759,15 +904,79 @@
     "jvm": {
       "title": "Java 仮想マシン設定",
       "settings": {
-        "args": {
-          "title": "JVM パラメーター"
+        "garbageCollector": {
+          "title": "ガベージコレクター",
+          "desc": "古い Java バージョンでは特定のガベージコレクターが利用できない場合があります",
+          "options": {
+            "auto": "自動（デフォルト）",
+            "g1gc": "G1GC",
+            "zgc": "ZGC",
+            "shenandoah": "ShenandoahGC",
+            "parallel": "ParallelGC",
+            "serial": "SerialGC"
+          }
         },
         "javaPermanentGenerationSpace": {
-          "title": "メモリ永続保存領域(MB)",
-          "placeholder": "MB"
+          "title": "メモリ永続保存領域(MiB)",
+          "placeholder": "MiB"
         },
         "environmentVariable": {
           "title": "環境変数"
+        },
+        "args": {
+          "title": "JVM パラメーター"
+        }
+      }
+    },
+    "graphics": {
+      "title": "グラフィック",
+      "settings": {
+        "api": {
+          "title": "グラフィック API",
+          "default": {
+            "label": "デフォルト",
+            "desc": "Minecraftとドライバーのデフォルト設定に従います。"
+          },
+          "opengl": {
+            "label": "OpenGL",
+            "desc": "OpenGLレンダリングを使用します。"
+          },
+          "vulkan": {
+            "label": "Vulkan",
+            "desc": "Vulkanレンダリングを使用します。"
+          }
+        },
+        "renderer": {
+          "title": "レンダラー / ドライバー",
+          "default": "デフォルト",
+          "llvmpipe": "LLVMpipe",
+          "zink": "Zink",
+          "d3d12": "D3D12",
+          "lavapipe": "Lavapipe",
+          "dozen": "Dozen",
+          "nvidia_vulkan": "NVIDIA Vulkan",
+          "nvidia_nvk": "NVK",
+          "amdvlk": "AMDVLK",
+          "amd_radv": "RADV",
+          "intel_vulkan": "Intel Vulkan",
+          "intel_anv": "ANV",
+          "intel_hasvk": "HASVK",
+          "qualcomm": "Qualcomm Vulkan",
+          "turnip": "Turnip",
+          "moltenvk": "MoltenVK",
+          "kosmickrisp": "KosmicKrisp",
+          "powervr": "PowerVR",
+          "panvk": "PanVK",
+          "v3dv": "V3DV"
+        }
+      }
+    },
+    "proxy": {
+      "title": "プロキシ",
+      "settings": {
+        "enabled": {
+          "title": "ゲームプロセスにプロキシを有効化",
+          "description": "無効にすると、ゲームはシステムプロキシを自動的に使用します"
         }
       }
     },
@@ -779,7 +988,10 @@
           "title": "ファイル整合性チェックポリシー",
           "disable": "チェックしない",
           "normal": "一般チェック",
-          "full": "強化チェック"
+          "full": "強化チェック",
+          "disableDesc": "",
+          "normalDesc": "ファイルの存在を確認し、欠損時は自動補完",
+          "fullDesc": "ファイルの SHA1 整合性を確認し、欠損時は自動補完（時間がかかる）"
         },
         "dontCheckJvmValidity": {
           "title": "JVM とゲームの整合性をチェックしない"
@@ -787,11 +999,28 @@
         "dontPatchNatives": {
           "title": "ローカルライブラリの自動置換をしない"
         },
+        "useLwjglUnsafeAgent": {
+          "title": "LWJGL Unsafe Agent を利用する",
+          "description": "影響を受ける Minecraft バージョンでは、HMCL の <hmcl>LWJGL Unsafe Agent</hmcl> を自動的に使用してパフォーマンス問題を修正します。"
+        },
+        "useCustomAuthlibInjector": {
+          "title": "カスタム Authlib Injector を利用する",
+          "description": {
+            "notSet": "カスタムパスが未設定です。内蔵版を使用します"
+          },
+          "select": "変更"
+        },
         "useNativeGlfw": {
           "title": "システム GLFW を利用（Linux のみ）"
         },
         "useNativeOpenal": {
           "title": "システム OpenAL を利用（Linux のみ）"
+        },
+        "autoCloseGameCrashWindow": {
+          "title": "クラッシュ通知ウィンドウを自動で閉じる",
+          "disabled": "自動で閉じない",
+          "tenSeconds": "10秒後に自動で閉じる",
+          "thirtySeconds": "30秒後に自動で閉じる"
         }
       }
     }
@@ -809,6 +1038,14 @@
     "javaInfo": {
       "javaVersion": "Java バージョン"
     },
+    "button": {
+      "exportGameInfo": "クラッシュレポートをエクスポート",
+      "gameLogs": "ゲームログ",
+      "help": "サポート"
+    },
+    "autoCloseCountdown": "このウィンドウは {{seconds}} 秒後に自動で閉じられます（ウィンドウ内の任意の場所をクリックするとキャンセル）",
+    "bottomAlert": "サポートを問い合わせる場合は、「このウィンドウのスクリーンショット」ではなく、クラッシュレポートをエクスポートし、相手に送信してください。",
+    "helpUrl": "https://mc.sjtu.cn/sjmcl/en/docs/user-group.html",
     "crashDetails": {
       "title": "クラッシュ情報",
       "OPENJ9": "OpenJ9 JVM で実行できません。HotSpot JVM を使用してください。",
@@ -836,7 +1073,7 @@
       "MOD_RESOLUTION_MISSING": "モッド {{param1}} に前提モッド {{param2}} が不足しています",
       "MOD_RESOLUTION_MISSING_MINECRAFT": "モッド {{param1}} を実行するには Minecraft {{param2}} が必要です。",
       "MOD_RESOLUTION_COLLECTION": "モッド {{param1}} に前提モッド {{param2}} が不足しています。",
-      "FILE_ALREADY_EXISTS": "{{param}} が既に存在するため実行できません。このファイルをバックアップ後に削除してゲームを再起動してみてください。",
+      "FILE_ALREADY_EXISTS": "{{param1}} が既に存在するため実行できません。このファイルをバックアップ後に削除してゲームを再起動してみてください。",
       "LOADING_CRASHED_FORGE": "モッド {{param1}} ({{param2}}) のエラーにより実行できません。このモッドを削除または更新して再起動してください。",
       "BOOTSTRAP_FAILED": "モッド {{param1}} に問題があります。このモッドを削除または更新して再起動してください。",
       "LOADING_CRASHED_FABRIC": "モッド {{param1}} のエラーにより実行できません。このモッドを削除または更新して再起動してください",
@@ -876,13 +1113,7 @@
       "VICS_MODERN_WARFARE_ERROR": "Vics Modern Warfare モッドのエラーにより実行できません。このモッドを更新または削除してみてください。",
       "FORGE_LITELOADER_CONFLICT": "Forge と LiteLoader が競合しているため実行できません。LiteLoader を削除するか、Forge バージョンを変更してみてください。",
       "UNKNOWN": "このエラーを一時的に分析できません。ゲームログを確認するか、エラークラッシュレポートをエクスポートしてください。"
-    },
-    "button": {
-      "exportGameInfo": "クラッシュレポートをエクスポート",
-      "gameLogs": "ゲームログ",
-      "help": "サポート"
-    },
-    "bottomAlert": "サポートを問い合わせる場合は、「このウィンドウのスクリーンショット」ではなく、クラッシュレポートをエクスポートし、相手に送信してください。"
+    }
   },
   "GameLogPage": {
     "placeholder": "キーワードを入力して検索",
@@ -943,10 +1174,12 @@
     "notice": "通知",
     "open": "開く",
     "openFolder": "フォルダーを開く",
+    "optional": "任意",
     "previous": "前へ",
     "refresh": "再読み込み",
     "revealFile": "{{opener}}で表示",
     "search": "サーチ",
+    "settings": "設定",
     "share": {
       "text": "共有",
       "toast": {
@@ -957,7 +1190,8 @@
     "version": {
       "dev": "開発版",
       "nightly": "ナイトリービルド版",
-      "beta": "ベータ版"
+      "beta": "ベータ版",
+      "test-build": "テストビルド版"
     },
     "viewOnWiki": "Minecraft Wiki へ"
   },
@@ -979,23 +1213,35 @@
         },
         "skipFirstScreenOptions": {
           "title": "インスタンス言語を自動設定",
-          "description": "中国語のみ利用できます。"
+          "description": "有効にすると、新しいインスタンスはランチャーの言語に従い、ゲーム内のアクセシビリティ設定画面をスキップします。"
         }
       }
     },
     "functions": {
       "title": "機能設定",
       "settings": {
+        "discoverPage": {
+          "title": "発見ページ",
+          "description": "発見ページで Minecraft やコミュニティのニュースを手軽に閲覧し、ゲームリソースを検索・ダウンロードできます。",
+          "on": "有効",
+          "search-only": "検索のみ",
+          "off": "非表示"
+        },
         "instancesNavType": {
           "title": "インスタンス分類",
           "description": "インスタンスページの左側ナビゲーションバーの表示・グループ化方法を変更",
           "instance": "インスタンス順",
           "directory": "ディレクトリ順",
+          "tag": "タグ別",
           "hidden": "非表示"
         },
         "launchPageQuickSwitch": {
           "title": "クイックスイッチ",
           "description": "起動ページにアカウントとインスタンスの直接選択が可能。"
+        },
+        "autoDownloadJava": {
+          "title": "適切な Java ランタイムを自動ダウンロード",
+          "description": "有効にすると、新しいインスタンス作成時に適切な Java ランタイムがない場合、専用ディレクトリに自動でインストールします"
         }
       }
     },
@@ -1023,10 +1269,10 @@
           "title": "起動ログの自動クリーンアップ",
           "description": "30日以上前の起動ログファイルを自動削除"
         },
-        "restoreAll": {
-          "title": "すべての設定を復元",
-          "description": "すべてのランチャー設定をデフォルトに復元",
-          "restore": "復元"
+        "resetAll": {
+          "title": "すべての設定をリセット",
+          "description": "すべてのランチャー設定をデフォルト値にリセット",
+          "reset": "リセット"
         }
       }
     }
@@ -1065,14 +1311,16 @@
       "settings": {
         "resolution": {
           "title": "ゲーム解像度",
-          "switch": "フルスクリーン"
+          "preset": "プリセット",
+          "switch": "フルスクリーン",
+          "warning": "モニター上限を超える可能性あり"
         },
         "customTitle": {
           "title": "カスタムウィンドウタイトル"
         },
         "customInfo": {
           "title": "カスタムメッセージ",
-          "description": "ゲームメイン画面の左下及び F3 デバッグ画面の左上に表示される。"
+          "description": "ゲームメイン画面の左下及び F3 デバッグ画面の左上に表示される（Minecraft 26.1 より前のバージョンのみ有効）。"
         }
       }
     },
@@ -1087,7 +1335,7 @@
         },
         "memoryUsage": {
           "title": "メモリ使用状況",
-          "description": "使用済メモリ{{usedMemory}}GB・ゲーム割当メモリ{{allocatedMemory}}GB・総メモリ{{totalMemory}}GB"
+          "description": "使用済メモリ{{usedMemory}}GiB・ゲーム割当メモリ{{allocatedMemory}}GiB・総メモリ{{totalMemory}}GiB"
         },
         "processPriority": {
           "title": "プロセス優先度",
@@ -1127,6 +1375,10 @@
           "button": "設定編集"
         }
       }
+    },
+    "topWarning": {
+      "specGameConfigWarning": "現在のインスタンス「{{instance}}」で「インスタンス限定設定を有効化」が選択されているため、このページのオプションは当該インスタンスに適用されません。",
+      "editInstanceSettings": "インスタンス固有のゲーム設定を編集"
     }
   },
   "GuidedTourProvider": {
@@ -1139,8 +1391,8 @@
       "content": "ここでアカウントを追加し、プレイしたいキャラクターを選択することができます。"
     },
     "step3": {
-      "title": "Minecraft、起動！",
-      "content": "インスタンスとキャラクターを選択し、関連設定を調整したら、起動ボタンをクリックしてゲームを楽しみましょう 🥳"
+      "title": "発見ページ",
+      "content": "ここでは Minecraft やコミュニティのニュースを閲覧したり、Mod、マップ、Modパックなどの各種リソースを発見・ダウンロードしたりすることができます。<br/>また、キーボードショートカット <key>{{keyname}}</key> + <key>F</key> で「グローバル検索」を素早く開けます。"
     },
     "step4": {
       "title": "Minecraft を起動！",
@@ -1187,6 +1439,10 @@
         "curseforge": {
           "title": "CurseForge",
           "description": "世界一番の Minecraft モッドライブラリ"
+        },
+        "modrinth": {
+          "title": "Modrinth",
+          "description": "オープンソースでモダンな Minecraft リソースプラットフォーム"
         }
       }
     },
@@ -1198,18 +1454,32 @@
         },
         "UserGroup": {
           "title": "ユーザーコミュニティ",
-          "description": "QQ グループや Discord サーバーに参加して、問題報告、機能要望、サポートの相談ができます",
+          "description": "QQ グループや GitHub Discussions に参加して、問題報告、機能要望、サポートの相談ができます",
           "url": "https://mc.sjtu.cn/sjmcl/en/docs/user-group"
         }
       }
+    }
+  },
+  "HomeWidget": {
+    "extraOpMenu": {
+      "moveUp": "このウィジェットを上へ移動",
+      "moveDown": "このウィジェットを下へ移動",
+      "extensionInfo": "拡張機能情報",
+      "settings": "拡張機能の設定を開く"
     }
   },
   "ImportAccountInfoModal": {
     "header": {
       "title": "他のランチャーからアカウント情報をインポート"
     },
+    "launcherName": {
+      "HMCL": "HMCL (3.16+)",
+      "LegacyHMCL": "HMCL (< 3.16)",
+      "MultiMC": "MultiMC"
+    },
     "launcherDesc": {
       "HMCL": "Hello Minecraft! Launcher",
+      "LegacyHMCL": "Hello Minecraft! Launcher",
       "MultiMC": "MultiMC"
     },
     "body": {
@@ -1273,9 +1543,14 @@
     }
   },
   "InstanceModsPage": {
+    "fileDnD": {
+      "title": "モッドをインストール",
+      "desc": "モッドファイル {{fileName}} をこのインスタンスにインストール"
+    },
     "modLoaderList": {
       "title": "モッドローダー",
-      "notInstalled": "未インストール"
+      "notInstalled": "未インストール",
+      "installed": "インストール済み"
     },
     "modList": {
       "title": "モッド",
@@ -1290,6 +1565,10 @@
     }
   },
   "InstanceResourcePacksPage": {
+    "fileDnD": {
+      "title": "リソースパックを追加",
+      "desc": "リソースパックファイル {{fileName}} をこのインスタンスに追加"
+    },
     "resourcePackList": {
       "title": "グローバルリソースパック"
     },
@@ -1297,41 +1576,44 @@
       "title": "サーバーリソースパック"
     }
   },
-  "InstanceScreenshotsPage": {
-    "button": {
-      "details": "詳細を見る"
+  "InstanceSchematicsPage": {
+    "fileDnD": {
+      "title": "スキーマティックを追加",
+      "desc": "スキーマティックファイル {{fileName}} をこのインスタンスに追加"
+    },
+    "schematicList": {
+      "title": "スキーマティック"
     }
   },
   "InstanceSettingsPage": {
     "name": "インスタンス名称",
     "description": "インスタンス情報",
+    "colorTag": "カラータグ",
     "icon": "インスタンスアイコン",
     "applySettings": "インスタンス限定設定を有効化",
-    "restoreSettings": "限定設定をリセット",
-    "restoreSettingsDesc": "以下の設定をグローバル設定にリセット",
-    "restore": "リセット",
+    "resetSettings": "限定設定をリセット",
+    "resetSettingsDesc": "以下の設定をグローバル設定にリセット",
+    "reset": "リセット",
     "errorMessage": {
       "error-1": "インスタンス名称が必須",
       "error-2": "インスタンス名が無効",
       "error-3": "インスタンス名が長すぎる"
     },
     "tipsToGlobal": {
-      "content": "このインスタンスでは個別設定が有効になっていません。<terms>グローバルゲーム設定へ</terms>"
+      "content": "このインスタンスでは個別設定が有効になっていません。<toGlobal>グローバルゲーム設定へ</toGlobal>"
     }
   },
   "InstanceShaderPacksPage": {
+    "fileDnD": {
+      "title": "シェーダーパックを追加",
+      "desc": "シェーダーパックファイル {{fileName}} をこのインスタンスに追加"
+    },
     "shaderLoaderList": {
       "title": "ローダー",
       "notInstalled": "未インストール"
     },
     "shaderPackList": {
       "title": "シェーダーパック"
-    }
-  },
-  "InstanceSchematicsPage": {
-    "schematicList": {
-      "title": "スキーマティック",
-      "preview": "プレビュー"
     }
   },
   "InstanceWidgets": {
@@ -1357,6 +1639,10 @@
     }
   },
   "InstanceWorldsPage": {
+    "fileDnD": {
+      "title": "ワールドを追加",
+      "desc": "セーブファイル {{fileName}} をこのインスタンスに追加"
+    },
     "worldList": {
       "title": "ローカルワールド",
       "lastPlayedAt": "前回プレイ：",
@@ -1387,6 +1673,10 @@
       },
       "launch": "このサーバーをプレイ"
     }
+  },
+  "InstancesView": {
+    "clearSearch": "検索をクリア",
+    "searchPlaceholder": "インスタンスを検索..."
   },
   "IntelligenceSettingsPage": {
     "title": "SJMCL AI",
@@ -1434,6 +1724,26 @@
       "description": "この Java を削除しますか。（この Java てゲームの起動ができなくなりますが、 Java ファイルの削除はしません。）"
     }
   },
+  "LanguageMenu": {
+    "localeName": {
+      "en": "英語",
+      "es": "スペイン語",
+      "fr": "フランス語",
+      "ja": "",
+      "ko": "韓国語",
+      "ru": "ロシア語",
+      "lzh": "漢文",
+      "zh-Hans": "中国語（簡体字）",
+      "zh-Hant": "中国語（繁体字）"
+    }
+  },
+  "LastExitedAbnormallyDialog": {
+    "dialog": {
+      "title": "前回の実行は異常終了しました",
+      "content": "SJMCL は前回の実行時に異常終了しました。ログを<community>コミュニティ</community>に送るか、<github>GitHub</github> で Issue を作成してサポートを求めてください。",
+      "viewLog": "ログを表示"
+    }
+  },
   "LaunchPage": {
     "button": {
       "launch": "ゲーム起動",
@@ -1450,13 +1760,6 @@
     "Text": {
       "noSelectedPlayer": "キャラクターを選択していない",
       "noSelectedGame": "インスタンスを選択していない"
-    }
-  },
-  "LastExitedAbnormallyDialog": {
-    "dialog": {
-      "title": "前回の実行は異常終了しました",
-      "content": "SJMCL は前回の実行時に異常終了しました。ログを<community>コミュニティ</community>に送るか、<github>GitHub</github> で Issue を作成してサポートを求めてください。",
-      "viewLog": "ログを表示"
     }
   },
   "LaunchProcessModal": {
@@ -1481,12 +1784,18 @@
     "notCompatibleWith": "{{item}} に非互換",
     "noVersionSelected": "バージョンを選択していない"
   },
+  "MainLayout": {
+    "fileDnD": {
+      "title": "モッドパックをインポート",
+      "desc": "モッドパックファイル {{fileName}} を SJMCL にインポート"
+    }
+  },
   "ManageSkinModal": {
     "skinManage": "スキン管理",
     "default": "デフォルト",
     "steve": "Steve",
     "alex": "Alex",
-    "upload": "ローカルアップロード",
+    "upload": "ローカルスキンを選択",
     "skin": "スキン",
     "cape": "ケープ",
     "model": {
@@ -1513,7 +1822,7 @@
   },
   "MemoryStatusProgress": {
     "title": "メモリ状況",
-    "info": "使用済メモリ {{used}} / {{total}} GB",
+    "info": "使用済メモリ {{used}} / {{total}} GiB",
     "label": {
       "now": "使用済",
       "maxAllocation": "Minecraft の最大割当量"
@@ -1521,6 +1830,41 @@
   },
   "MenuSelector": {
     "selectedCount": "{{count}} 個選択済み"
+  },
+  "MicrosoftFriendsModal": {
+    "title": "Microsoft アカウント {{name}} の Minecraft フレンド",
+    "placeholder": {
+      "playerName": "フレンド追加用のプレイヤー名を入力"
+    },
+    "group": {
+      "requests": "申請",
+      "friends": "フレンド"
+    },
+    "request": {
+      "incoming": "受信したフレンド申請",
+      "outgoing": "送信したフレンド申請"
+    },
+    "button": {
+      "add": "追加",
+      "accept": "承認",
+      "decline": "拒否",
+      "revoke": "取り消し",
+      "remove": "フレンド削除",
+      "xboxSettings": "XBOX 設定"
+    },
+    "empty": {
+      "requests": "申請はありません",
+      "friends": "フレンドはいません"
+    },
+    "status": {
+      "INVITED": "ワールドへの参加に招待されています",
+      "ONLINE": "オンライン",
+      "PLAYING_OFFLINE": "シングルプレイ中",
+      "PLAYING_REALMS": "Realms プレイ中",
+      "PLAYING_SERVER": "サーバー参加中",
+      "PLAYING_HOSTED_SERVER": "LAN ワールド公開中",
+      "OFFLINE": "オフライン"
+    }
   },
   "NoSuitableJavaDialog": {
     "title": "このインスタンスに適した Java ランタイムが見つかりません",
@@ -1534,19 +1878,8 @@
   },
   "OptionItemGroup": {
     "button": {
+      "loadMore": "さらに読み込む（+{{left}}）",
       "showAll": "すべて表示（+{{left}}）"
-    }
-  },
-  "PlayerMenu": {
-    "label": {
-      "manageSkin": "スキン管理",
-      "viewSkin": "スキンを見る",
-      "delete": "キャラクター削除",
-      "copyUUID": "UUID コピー"
-    },
-    "toast": {
-      "refreshing": "キャラクター情報を更新中",
-      "deleting": "キャラクターを削除中"
     }
   },
   "PingTestPage": {
@@ -1565,6 +1898,30 @@
       "sjmclapi": "SJMC Launcher API"
     }
   },
+  "PlayerMenu": {
+    "label": {
+      "friends": "フレンド",
+      "manageSkin": "スキン管理",
+      "viewSkin": "スキンを見る",
+      "delete": "キャラクター削除",
+      "copyUUID": "UUID コピー"
+    },
+    "toast": {
+      "refreshing": "キャラクター情報を更新中",
+      "deleting": "キャラクターを削除中"
+    }
+  },
+  "ProxySettingsGroup": {
+    "type": {
+      "title": "プロキシタイプ"
+    },
+    "host": {
+      "title": "ホスト"
+    },
+    "port": {
+      "title": "ポート"
+    }
+  },
   "ReLoginPlayerModal": {
     "modal": {
       "title": "再ログイン"
@@ -1580,15 +1937,25 @@
       "login": "ログイン"
     }
   },
-  "RestartForUpdateConfirmDialog": {
-    "title": "ランチャー更新",
-    "body": "新しいバージョンのダウンロードが完了しました。SJMCL を再起動して更新を完了してください",
-    "bodyMSI": "新しいバージョンのダウンロードが完了しました。インストールをクリックすると SJMCL が閉じ、インストーラーが実行されます",
-    "button": {
-      "restart": "再起動",
-      "install": "インストール",
-      "later": "後で"
+  "RemoveModLoaderDialog": {
+    "dialog": {
+      "title": "Modローダーを削除",
+      "content": "{{instanceName}} にインストールされた {{type}} {{version}} を削除してもよろしいですか？Modが動作しなくなる可能性があります。"
     }
+  },
+  "RemoveOptifineDialog": {
+    "dialog": {
+      "title": "OptiFineを削除",
+      "content": "{{instanceName}} にインストールされた OptiFine {{version}} を削除してもよろしいですか？シェーダーパックが動作しなくなる可能性があります。"
+    }
+  },
+  "ResetConfigConfirmDialog": {
+    "title": "ランチャー設定をリセット",
+    "body": "この操作により、すべてのランチャー設定がデフォルト値にリセットされます。続行しますか？"
+  },
+  "ResetInstanceConfigConfirmDialog": {
+    "title": "インスタンス設定をリセット",
+    "body": "この操作により、このインスタンスの個別ゲーム設定が現在のグローバル設定にリセットされます。続行しますか？"
   },
   "ResourceDownloader": {
     "label": {
@@ -1874,20 +2241,23 @@
       "All": "すべて"
     }
   },
-  "RestoreConfigConfirmDialog": {
-    "title": "ランチャー設定復元",
-    "body": "ランチャーの設定をデフォルトに復元しますか。"
-  },
-  "RestoreInstanceConfigConfirmDialog": {
-    "title": "インスタンス設定を復元",
-    "body": "この操作により、このインスタンスの個別ゲーム設定は現在のグローバル設定に復元されます。続行しますか？"
+  "RestartForUpdateConfirmDialog": {
+    "title": "ランチャー更新",
+    "body": "新しいバージョンのダウンロードが完了しました。SJMCL を再起動して更新を完了してください",
+    "bodyWinInstaller": "新しいバージョンのダウンロードが完了しました。インストールをクリックすると SJMCL が閉じ、インストーラーが実行されます",
+    "button": {
+      "restart": "再起動",
+      "install": "インストール",
+      "later": "後で"
+    }
   },
   "RevealConfigJsonConfirmDialog": {
     "body": "原始設定ファイルの編集には注意してください。誤った形式は既存の設定が失われたり、ランチャーが正常に動作しなくなる可能性があります"
   },
   "ScreenshotPreviewModal": {
     "menu": {
-      "setAsBg": "これをランチャーのバックグラウンドにする"
+      "setAsBg": "これをランチャーのバックグラウンドにする",
+      "share": "共有"
     }
   },
   "SelectInstanceModal": {
@@ -1915,10 +2285,10 @@
           "title": "ランチャーの設定の更新に失敗"
         }
       },
-      "restoreLauncherConfig": {
-        "success": "設定を復元した",
+      "resetLauncherConfig": {
+        "success": "設定をリセットしました",
         "error": {
-          "title": "設定の復元に失敗、再試行してください。"
+          "title": "設定のリセットに失敗しました。再試行してください。"
         }
       },
       "exportLauncherConfig": {
@@ -1973,9 +2343,22 @@
           }
         }
       },
+      "fetchMojangJavaVersions": {
+        "error": {
+          "title": "利用可能な Mojang Java バージョンの取得に失敗",
+          "description": {
+            "FETCH_ERROR": "Mojang Java ランタイム一覧を取得できません。ネットワーク接続を確認してください。"
+          }
+        }
+      },
       "downloadMojangJava": {
         "error": {
-          "title": "Mojang Java ランタイムのダウンロードに失敗"
+          "title": "Mojang Java ランタイムのダウンロードに失敗",
+          "description": {
+            "DOWNLOAD_ENGINE_ERROR": "ダウンロードエンジンが操作を完了できませんでした",
+            "FETCH_ERROR": "Mojang Java ランタイム一覧を取得できません。ネットワーク接続を確認してください。",
+            "MOJANG_JAVA_UNAVAILABLE": "Mojang は現在のプラットフォーム向けにこの Java バージョンを提供していません。別の配布元を選択するか、Java を手動で追加してください。"
+          }
         }
       },
       "checkGameDirectory": {
@@ -1993,7 +2376,16 @@
           "title": "ダウンロードキャッシュのクリアに失敗",
           "description": {
             "HAS_ACTIVE_DOWNLOAD_TASKS": "現在ダウンロードタスクが進行中です。後でもう一度お試しください",
-            "FILE_DELETION_FAILED": "キャッシュファイルを削除できません。ファイルが使用中の可能性があります"
+            "FILE_DELETION_FAILED": "キャッシュファイルを削除できません。ファイルが使用中の可能性があります",
+            "DOWNLOAD_ENGINE_ERROR": "ダウンロードエンジンが操作を完了できませんでした"
+          }
+        }
+      },
+      "downloadLauncherUpdate": {
+        "error": {
+          "title": "ランチャーの更新をダウンロードできませんでした",
+          "description": {
+            "DOWNLOAD_ENGINE_ERROR": "ダウンロードエンジンが操作を完了できませんでした"
           }
         }
       }
@@ -2010,6 +2402,7 @@
           "title": "オフラインキャラクターの追加に失敗",
           "description": {
             "DUPLICATE": "キャラクターがすでに存在",
+            "FULL_LOGIN_UNAVAILABLE": "この機能を使用するには、まず Microsoft アカウントでログインしてください。",
             "INVALID": "UUID が無効です",
             "TEXTURE_ERROR": "キャラクタースキンの取得に失敗"
           }
@@ -2032,12 +2425,20 @@
           "title": "キャラクターの追加に失敗",
           "description": {
             "DUPLICATE": "キャラクターがすでに存在",
+            "FULL_LOGIN_UNAVAILABLE": "この機能を使用するには、まず Microsoft アカウントでログインしてください。",
             "NETWORK_ERROR": "認証サーバーへの接続に失敗",
             "PARSE_ERROR": "サーバー応答データ形式エラー",
             "NOT_FOUND": "認証サーバーが見つからない",
             "CANCELLED": "キャンセルした",
             "INVALID": "無効な認証サーバーアドレス",
-            "NO_MINECRAFT_PROFILE": "キャラクターが見つかりません。Minecraft を購入済みか確認してください"
+            "NO_MINECRAFT_PROFILE": "キャラクターが見つかりません。Minecraft を購入済みか確認してください",
+            "XSTS_BANNED": "お使いのアカウントは XBOX によって封禁されています",
+            "XSTS_PARENTAL_RESTRICTION": "お使いのアカウントは保護者の制限によりブロックされています",
+            "XSTS_NO_XBOX_ACCOUNT": "Microsoft アカウントに XBOX アカウントが関連付けられていません、minecraft.net で作成してください",
+            "XSTS_TERMS_NOT_ACCEPTED": "続行するには XBOX 利用規約への同意が必要です",
+            "XSTS_REGION_BANNED": "お使いのアカウントは、XBOX Live が利用できない国または地域のものです",
+            "XSTS_CHILD_ACCOUNT": "お使いのアカウントは未成年アカウントです、family.microsoft.com で保護者の承認が必要です",
+            "XSTS_UNKNOWN_ERROR": "XSTS 認証中に不明なエラーが発生しました"
           }
         }
       },
@@ -2052,7 +2453,14 @@
             "NETWORK_ERROR": "認証サーバーに接続できません",
             "INVALID": "オフラインキャラクターの更新に非対応",
             "CANCELLED": "キャンセルしました",
-            "NO_MINECRAFT_PROFILE": "キャラクターが見つかりません。Minecraft を購入し、キャラクターを作成済みであることをご確認ください"
+            "NO_MINECRAFT_PROFILE": "キャラクターが見つかりません。Minecraft を購入し、キャラクターを作成済みであることをご確認ください",
+            "XSTS_BANNED": "お使いのアカウントは XBOX によって封禁されています",
+            "XSTS_PARENTAL_RESTRICTION": "お使いのアカウントは保護者の制限によりブロックされています",
+            "XSTS_NO_XBOX_ACCOUNT": "Microsoft アカウントに XBOX アカウントが関連付けられていません、minecraft.net で作成してください",
+            "XSTS_TERMS_NOT_ACCEPTED": "続行するには XBOX 利用規約への同意が必要です",
+            "XSTS_REGION_BANNED": "お使いのアカウントは、XBOX Live が利用できない国または地域のものです",
+            "XSTS_CHILD_ACCOUNT": "お使いのアカウントは未成年アカウントです、family.microsoft.com で保護者の承認が必要です",
+            "XSTS_UNKNOWN_ERROR": "XSTS 認証中に不明なエラーが発生しました"
           }
         }
       },
@@ -2062,6 +2470,7 @@
           "title": "キャラクターの追加に失敗",
           "description": {
             "DUPLICATE": "キャラクターがすでに存在",
+            "FULL_LOGIN_UNAVAILABLE": "この機能を使用するには、まず Microsoft アカウントでログインしてください。",
             "NETWORK_ERROR": "認証サーバーへの接続に失敗",
             "PARSE_ERROR": "サーバー応答データ形式エラー",
             "INVALID": "ログイン情報が間違っている",
@@ -2089,6 +2498,7 @@
           "title": "キャラクターの追加に失敗",
           "description": {
             "DUPLICATE": "キャラクターがすでに存在",
+            "FULL_LOGIN_UNAVAILABLE": "この機能を使用するには、まず Microsoft アカウントでログインしてください。",
             "NETWORK_ERROR": "認証サーバーに接続できません",
             "PARSE_ERROR": "サーバー応答データ形式エラー",
             "EXPIRED": "トークンの有効期限が切れました。再ログインしてください"
@@ -2136,6 +2546,41 @@
             "PARSE_ERROR": "サーバー応答データ形式エラー",
             "NETWORK_ERROR": "認証サーバーへの接続に失敗",
             "INVALID": "オフラインキャラクターの更新に非対応"
+          }
+        }
+      },
+      "retrieveMicrosoftFriendList": {
+        "success": "フレンド一覧を取得しました",
+        "error": {
+          "title": "Microsoft フレンド一覧の取得に失敗しました",
+          "description": {
+            "NOT_FOUND": "キャラクターが見つかりません",
+            "INVALID": "現在のキャラクターは Microsoft アカウントではありません",
+            "EXPIRED": "トークンの有効期限が切れています。再ログインしてください",
+            "PARSE_ERROR": "サーバー応答データ形式エラー",
+            "NETWORK_ERROR": "Minecraft サービスに接続できませんでした",
+            "FORBIDDEN": "このアカウントではフレンド機能を利用できません",
+            "TOO_MANY_REQUESTS": "リクエストが多すぎます。しばらくしてから再試行してください",
+            "SERVICE_UNAVAILABLE": "Minecraft サービスは一時的に利用できません"
+          }
+        }
+      },
+      "updateMicrosoftFriend": {
+        "success": "フレンド操作が完了しました",
+        "error": {
+          "title": "Microsoft フレンド操作に失敗しました",
+          "description": {
+            "NOT_FOUND": "キャラクターが見つかりません",
+            "INVALID": "フレンド操作のパラメータが無効です",
+            "EXPIRED": "トークンの有効期限が切れています。再ログインしてください",
+            "PARSE_ERROR": "サーバー応答データ形式エラー",
+            "NETWORK_ERROR": "Minecraft サービスに接続できませんでした",
+            "FORBIDDEN": "現在フレンドを追加できません。あなたと相手のアカウント設定を確認してください",
+            "TOO_MANY_REQUESTS": "リクエストが多すぎます。しばらくしてから再試行してください",
+            "SERVICE_UNAVAILABLE": "Minecraft サービスは一時的に利用できません",
+            "UNKNOWN_PROFILE": "対象プレイヤーが存在しません",
+            "CANNOT_ADD_SELF": "自分自身をフレンド追加することはできません",
+            "DUPLICATED_PROFILES": "重複したフレンド操作リクエストです"
           }
         }
       },
@@ -2205,9 +2650,11 @@
           "title": "ゲームファイルの検証に失敗",
           "description": {
             "MOD_LOADER_NOT_INSTALLED": "モッドローダーのインストールが完了していません",
+            "OPTIFINE_NOT_INSTALLED": "OptiFine のインストールが完了していません",
             "INSTANCE_NOT_FOUND_BY_ID": "インスタンス ID が存在しません",
             "GAME_FILES_INCOMPLETE": "ゲームファイルが不完全しています",
-            "LAUNCHING_STATE_NOT_FOUND": "起動状態が失われました"
+            "LAUNCHING_STATE_NOT_FOUND": "起動状態が失われました",
+            "DOWNLOAD_ENGINE_ERROR": "ダウンロードエンジンが操作を完了できませんでした"
           }
         }
       },
@@ -2265,6 +2712,14 @@
           }
         }
       },
+      "fetchOptiFineVersionList": {
+        "error": {
+          "title": "OptiFine バージョン一覧の取得に失敗",
+          "description": {
+            "NETWORK_ERROR": "サーバーに接続できません"
+          }
+        }
+      },
       "fetchResourceListByName": {
         "error": {
           "title": "リソースリストの取得に失敗",
@@ -2290,7 +2745,8 @@
           "title": "ゲームサーバーのダウンロードに失敗",
           "description": {
             "PARSE_ERROR": "サーバー応答データ形式エラー",
-            "NETWORK_ERROR": "サーバーに接続できません"
+            "NETWORK_ERROR": "サーバーに接続できません",
+            "DOWNLOAD_ENGINE_ERROR": "ダウンロードエンジンが操作を完了できませんでした"
           }
         }
       },
@@ -2304,13 +2760,14 @@
           }
         }
       },
-      "updateMod": {
+      "updateMods": {
         "error": {
           "title": "モッドの更新に失敗",
           "description": {
             "PARSE_ERROR": "サーバー応答データ形式エラー",
             "NETWORK_ERROR": "サーバーに接続できません",
-            "FILE_OPERATION_ERROR": "古いモッドファイルの名前を変更できません"
+            "FILE_OPERATION_ERROR": "古いモッドファイルの名前を変更できません",
+            "DOWNLOAD_ENGINE_ERROR": "ダウンロードエンジンが操作を完了できませんでした"
           }
         }
       }
@@ -2336,7 +2793,10 @@
             "FILE_CREATION_FAILED": "ターゲットファイルの作成に失敗",
             "NETWORK_ERROR": "ネットワークエラー",
             "CLIENT_JSON_PARSE_ERROR": "インスタンスバージョン情報の解析エラー",
-            "ASSET_INDEX_PARSE_ERROR": "リソースインデックスファイルの解析エラー"
+            "ASSET_INDEX_PARSE_ERROR": "リソースインデックスファイルの解析エラー",
+            "DOWNLOAD_ENGINE_ERROR": "ダウンロードエンジンが操作を完了できませんでした",
+            "FETCH_ERROR": "Mojang Java ランタイム一覧を取得できません。ネットワーク接続を確認してください。",
+            "MOJANG_JAVA_UNAVAILABLE": "Mojang は現在のプラットフォーム向けにこの Java バージョンを提供していません。別の配布元を選択するか、Java を手動で追加してください。"
           }
         }
       },
@@ -2357,7 +2817,7 @@
           }
         }
       },
-      "restoreInstanceGameConfig": {
+      "resetInstanceGameConfig": {
         "success": "インスタンスゲーム設定をリセットした",
         "error": {
           "title": "インスタンスゲーム設定のリセットに失敗",
@@ -2396,7 +2856,7 @@
           }
         }
       },
-      "copyResourceToInstances": {
+      "copyResourcesToInstances": {
         "success": "リソースをコピーした",
         "error": {
           "title": "リソースのコピーに失敗",
@@ -2517,20 +2977,6 @@
           }
         }
       },
-      "finishModLoaderInstall": {
-        "loading": "{{instanceName}} にモッドローダーをインストール中",
-        "success": "モッドローダーのインストールが完了しました",
-        "error": {
-          "title": "モッドローダーのインストールに失敗",
-          "description": {
-            "INSTANCE_NOT_FOUND_BY_ID": "インスタンス ID が存在しません",
-            "INSTALLATION_DUPLICATED": "別のプロセスが既にインストール中です",
-            "MAIN_CLASS_NOT_FOUND": "メインクラスが見つかりません",
-            "PROCESSOR_EXECUTION_FAILED": "インストールタスクの実行に失敗",
-            "LOADER_INSTALLER_NOT_FOUND": "ローダーインストーラーのファイルが見つかりません"
-          }
-        }
-      },
       "checkChangeModLoaderAvailablity": {
         "error": {
           "title": "モッドローダーを変更できません",
@@ -2543,7 +2989,36 @@
         "error": {
           "title": "モッドローダーの変更に失敗",
           "description": {
-            "NOT_SUPPORT_CHANGE_MOD_LOADER": "外部からインストールされたバージョンのため、アンインストールまたは変更できません"
+            "NOT_SUPPORT_CHANGE_MOD_LOADER": "外部からインストールされたバージョンのため、アンインストールまたは変更できません",
+            "DOWNLOAD_ENGINE_ERROR": "ダウンロードエンジンが操作を完了できませんでした"
+          }
+        }
+      },
+      "changeOptiFine": {
+        "error": {
+          "title": "OptiFine の変更に失敗",
+          "description": {
+            "DOWNLOAD_ENGINE_ERROR": "ダウンロードエンジンが操作を完了できませんでした"
+          }
+        }
+      },
+      "removeModLoader": {
+        "success": "Modローダーが正常に削除されました",
+        "error": {
+          "title": "Modローダーの削除に失敗",
+          "description": {
+            "INSTANCE_NOT_FOUND_BY_ID": "インスタンスIDが存在しません",
+            "FILE_CREATION_FAILED": "インスタンス設定の保存に失敗"
+          }
+        }
+      },
+      "removeOptifine": {
+        "success": "OptiFineが正常に削除されました",
+        "error": {
+          "title": "OptiFineの削除に失敗",
+          "description": {
+            "INSTANCE_NOT_FOUND_BY_ID": "インスタンスIDが存在しません",
+            "FILE_CREATION_FAILED": "インスタンス設定の保存に失敗"
           }
         }
       },
@@ -2552,8 +3027,21 @@
           "title": "モッドパックリソース情報の取得に失敗",
           "description": {
             "FILE_NOT_FOUND_ERROR": "モッドパックファイルが存在しません。名前変更、移動、または削除された可能性があります",
-            "MODPACK_MANIFEST_PARSE_ERROR": "モッドパックマニフェストファイルの解析エラー"
+            "MODPACK_MANIFEST_PARSE_ERROR": "モッドパックマニフェストファイルの解析エラー",
+            "NETWORK_ERROR": "モッドパックに必要な Mod ローダー情報の取得に失敗しました。ネットワーク接続を確認してください",
+            "MOD_LOADER_VERSION_PARSE_ERROR": "このモッドパックに必要な Mod ローダーのバージョンを判別できません"
           }
+        }
+      },
+      "retrieveExportableFileList": {
+        "error": {
+          "title": "エクスポート可能なファイル一覧の取得に失敗"
+        }
+      },
+      "exportModpack": {
+        "success": "モッドパックをエクスポートした",
+        "error": {
+          "title": "モッドパックのエクスポートに失敗"
         }
       },
       "addCustomInstanceIcon": {
@@ -2563,11 +3051,64 @@
         }
       }
     },
-    "task": {
-      "scheduleProgressiveTaskGroup": {
-        "error": "タスクの作成に失敗"
+    "extension": {
+      "retrieveExtensionList": {
+        "error": {
+          "title": "拡張機能一覧の取得に失敗"
+        }
       },
-      "onTaskGroupUpdate": {
+      "addExtension": {
+        "success": "拡張機能の追加に成功",
+        "error": {
+          "title": "拡張機能の追加に失敗",
+          "description": {
+            "INVALID_PACKAGE_FORMAT": "拡張機能パッケージの内容形式が無効です",
+            "INVALID_IDENTIFIER": "拡張機能識別子が無効です",
+            "IDENTIFIER_MISMATCH": "拡張機能識別子が想定と一致しません",
+            "INVALID_NAME": "拡張機能名が無効です",
+            "LAUNCHER_VERSION_TOO_LOW": "ランチャーバージョンが低すぎます",
+            "EXTENSION_NOT_FOUND": "対象のパッケージファイルが見つかりません"
+          }
+        }
+      },
+      "deleteExtension": {
+        "success": "拡張機能の削除に成功",
+        "error": {
+          "title": "拡張機能の削除に失敗",
+          "description": {
+            "INVALID_IDENTIFIER": "拡張機能識別子が無効です",
+            "EXTENSION_NOT_FOUND": "拡張機能が見つかりません"
+          }
+        }
+      }
+    },
+    "task": {
+      "common": {
+        "title": "ダウンロード操作に失敗しました",
+        "description": {
+          "NETWORK_ERROR": "ネットワークエラー：{{details}}",
+          "HTTP_ERROR": "HTTP エラー：{{status}}",
+          "IO_ERROR": "ファイル操作に失敗しました：{{details}}",
+          "CHECKSUM_MISMATCH": "ファイルのチェックサムが一致しません：期待値 {{expected}}、実際の値 {{actual}}",
+          "CORRUPT_FILES": "破損したファイル：{{paths, list}}",
+          "MISSING_FIELD": "タスクに必要なフィールドがありません：{{field}}",
+          "UNKNOWN_EXECUTOR": "不明なタスク実行器：{{executor}}",
+          "INVALID_CONTENT_RANGE": "サーバーが無効な Content-Range を返しました",
+          "RESUME_OFFSET_MISMATCH": "再開位置が一致しません：期待値 {{expected}}、実際の値 {{actual}}",
+          "OTHER_ERROR": "タスクに失敗しました：{{details}}",
+          "EMPTY_GROUP": "タスクグループには少なくとも 1 つのタスクが必要です",
+          "CHANNEL_CLOSED": "ダウンロードエンジンとの接続が閉じられました",
+          "UNKNOWN_GROUP": "タスクグループ {{groupId}} が見つかりません",
+          "INVALID_STATE": "タスクグループ {{groupId}} の現在の状態ではこの操作を実行できません",
+          "STORAGE_ERROR": "ダウンロード状態の保存に失敗しました：{{details}}",
+          "ENGINE_NOT_INITIALIZED": "ダウンロードエンジンが初期化されていません",
+          "INSTALLATION_INSTANCE_MISMATCH": "インストール対象のインスタンスがタスクと一致しません",
+          "MOD_LOADER_CHANGED": "インストール中に Mod ローダーが変更されました",
+          "OPTIFINE_MISSING": "OptiFine が見つかりません",
+          "OPTIFINE_CHANGED": "インストール中に OptiFine が変更されました"
+        }
+      },
+      "onDownloadGroupUpdate": {
         "status": {
           "Started": "{{param}} ダウンロードタスクを開始しました",
           "Failed": "{{param}} 一部のダウンロードに失敗しました。再試行してください",
@@ -2594,9 +3135,9 @@
       "appearance": "表示",
       "download": "ダウンロード",
       "intelligence": "AI",
+      "extension": "拡張機能",
       "help": "マニュアルとヘルプ",
-      "about": "バージョン情報",
-      "dev-test": "開発・テストページ"
+      "about": "バージョン情報"
     }
   },
   "SkinPreview": {
@@ -2608,6 +3149,7 @@
       "wave": "手を振る"
     },
     "button": {
+      "saveToLocal": "ローカルに保存",
       "enableRotation": "回転を有効化",
       "disableRotation": "回転を無効化",
       "play": "再生",
@@ -2615,6 +3157,10 @@
     },
     "error": {
       "loadSkin": "スキンのロードに失敗"
+    },
+    "toast": {
+      "error": "スキンのローカル保存に失敗しました",
+      "success": "スキンをローカルに保存しました"
     }
   },
   "SpotlightSearchModal": {
@@ -2685,12 +3231,18 @@
     }
   },
   "Utils": {
+    "byteSize": {
+      "b": "B",
+      "kib": "KiB",
+      "mib": "MiB",
+      "gib": "GiB"
+    },
     "datetime": {
       "formatRelativeTime": {
         "now": "現在",
         "minutes-ago": "{{count}} 分前",
-        "last-hour": "1 时前",
-        "hours-ago": "{{count}} 时前",
+        "last-hour": "1 時間前",
+        "hours-ago": "{{count}} 時間前",
         "yesterday": "昨日",
         "others": "{{time}}"
       }
@@ -2726,6 +3278,9 @@
     "button": {
       "agree": "同意して続ける"
     }
+  },
+  "WindowTitlebar": {
+    "extensionProvidedPage": "このページは拡張機能 {{name}} によって提供されています"
   },
   "WorldLevelDataModal": {
     "header": {

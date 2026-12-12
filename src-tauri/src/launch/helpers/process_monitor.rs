@@ -1,12 +1,4 @@
-use crate::error::SJMCLResult;
-use crate::instance::models::misc::Instance;
-use crate::intelligence::azalea_bot::constants::SERVER_PORT_EVENT;
-use crate::intelligence::azalea_bot::models::ServerPortPayload;
-use crate::launch::constants::*;
-use crate::launch::models::{LaunchError, LaunchingState};
-use crate::launcher_config::models::{LauncherVisiablity, ProcessPriority};
-use crate::utils::shell::execute_command_line;
-use crate::utils::window::create_webview_window;
+use sjmcl_types::error::SJMCLResult;
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::prelude::*;
@@ -22,19 +14,14 @@ use tauri::path::BaseDirectory;
 use tauri::{AppHandle, Emitter, Manager};
 use tokio;
 
-const POLLING_OPERATION_INTERVAL_MS: u64 = 2000;
+use crate::instance::models::misc::Instance;
+use crate::launch::constants::*;
+use crate::launch::models::{LaunchError, LaunchingState};
+use crate::launcher_config::models::{LauncherVisiablity, ProcessPriority};
+use crate::utils::shell::execute_command_line;
+use crate::utils::window::create_webview_window;
 
-fn parse_server_port(line: &str) -> Option<String> {
-  const MARKER: &str = "Started serving on ";
-  let marker_idx = line.find(MARKER)?;
-  let tail = &line[(marker_idx + MARKER.len())..];
-  let port: String = tail.chars().take_while(|c| c.is_ascii_digit()).collect();
-  if port.is_empty() {
-    None
-  } else {
-    Some(port)
-  }
-}
+const POLLING_OPERATION_INTERVAL_MS: u64 = 2000;
 
 struct OutputPipe<T: Read + Send + 'static> {
   app: AppHandle,
@@ -45,7 +32,6 @@ struct OutputPipe<T: Read + Send + 'static> {
   display_log_window: bool,
   ready_tx: Sender<()>,
   game_ready_flag: Arc<AtomicBool>,
-  server_port_emitted: Arc<AtomicBool>,
 }
 
 impl<T: Read + Send + 'static> OutputPipe<T> {
@@ -59,14 +45,6 @@ impl<T: Read + Send + 'static> OutputPipe<T> {
             .emit_to(&self.label, GAME_PROCESS_OUTPUT_EVENT, &line);
         }
         writeln!(self.log_file.lock().unwrap(), "{line}").unwrap();
-        if !self.server_port_emitted.load(Ordering::SeqCst) {
-          if let Some(port) = parse_server_port(&line) {
-            self.server_port_emitted.store(true, Ordering::SeqCst);
-            let _ = self
-              .app
-              .emit_to("main", SERVER_PORT_EVENT, ServerPortPayload { port });
-          }
-        }
         // the first time when log contains 'render thread', 'lwjgl version', or 'lwjgl openal', send signal to launch command, close frontend modal.
         if !self.game_ready_flag.load(Ordering::SeqCst)
           && READY_FLAG.iter().any(|p| line.to_lowercase().contains(p))
@@ -87,8 +65,8 @@ impl<T: Read + Send + 'static> OutputPipe<T> {
 pub async fn record_play_time(app: AppHandle, start_time: Instant, instance_id: String) {
   let instance_in_mem = {
     let binding = app.state::<Mutex<HashMap<String, Instance>>>();
-    let inst = binding.lock().unwrap().get(&instance_id).cloned();
-    inst
+
+    binding.lock().unwrap().get(&instance_id).cloned()
   };
 
   if let Some(instance_in_mem) = instance_in_mem {
@@ -134,7 +112,7 @@ pub async fn monitor_process(
   ));
 
   let log_window = if display_log_window {
-    create_webview_window(&app, &label, "game_log", None)
+    create_webview_window(&app, &label, "game_log", None, true)
       .await
       .ok()
   } else {
@@ -142,7 +120,6 @@ pub async fn monitor_process(
   };
 
   let game_ready_flag = Arc::new(AtomicBool::new(false));
-  let server_port_emitted = Arc::new(AtomicBool::new(false));
   let start_time: Arc<Mutex<Option<Instant>>> = Arc::new(Mutex::new(None)); // used to calculate play time
 
   let stdout = child.stdout.take().map(|out| {
@@ -155,7 +132,6 @@ pub async fn monitor_process(
       display_log_window,
       ready_tx: ready_tx.clone(),
       game_ready_flag: game_ready_flag.clone(),
-      server_port_emitted: server_port_emitted.clone(),
     })
     .listen_from_output()
   });
@@ -171,7 +147,6 @@ pub async fn monitor_process(
       display_log_window,
       ready_tx: ready_tx.clone(),
       game_ready_flag: game_ready_flag.clone(),
-      server_port_emitted: server_port_emitted.clone(),
     })
     .listen_from_output()
   });
@@ -278,9 +253,10 @@ pub async fn monitor_process(
           let mut launching_queue = launching_queue_state.lock().unwrap();
           launching_queue.retain(|state| state.id != id);
         } else {
-          let _ = create_webview_window(&app, &format!("game_error_{id}"), "game_error", None)
-            .await
-            .unwrap();
+          let _ =
+            create_webview_window(&app, &format!("game_error_{id}"), "game_error", None, true)
+              .await
+              .unwrap();
         }
       }
     }
@@ -400,7 +376,7 @@ pub fn change_process_window_title(pid: u32, new_title: &str) -> SJMCLResult<()>
     type ForEachCallback<'a> = Box<dyn FnMut(HWND) + 'a>;
     let wrapper: ForEachCallback = Box::new(closure);
     unsafe extern "system" fn enum_proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
-      if let Some(boxed) = (lparam as *mut ForEachCallback).as_mut() {
+      if let Some(boxed) = unsafe { (lparam as *mut ForEachCallback).as_mut() } {
         (*boxed)(hwnd);
       }
       TRUE

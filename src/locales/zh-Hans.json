@@ -39,6 +39,10 @@
           "title": "LittleSkin",
           "description": "感谢 LittleSkin 和 @tnqzh123 对登录流程设计的帮助"
         },
+        "mcim": {
+          "title": "mcmod-info-mirror",
+          "description": "提供模组信息的简体中文翻译"
+        },
         "scl": {
           "title": "Swift Craft Launcher",
           "description": "感谢 SCL 开发团队与我们的持续交流与相互启发"
@@ -95,7 +99,7 @@
       },
       "modpack": {
         "title": "导入整合包",
-        "description": "从本地文件或互联网导入整合包（CurseForge, Modrinth 或 MultiMC 格式）"
+        "description": "从本地文件或互联网导入整合包（CurseForge、Modrinth 或 MultiMC 格式）"
       },
       "manageDirs": {
         "title": "管理游戏目录",
@@ -219,77 +223,6 @@
       "usePasswordLogin": "账号密码登录"
     }
   },
-  "AgentButton": {
-    "enabled": "您好 {{name}}，很高兴为您服务！",
-    "disabled": "请先在设置中启用智能服务。",
-    "turnToSettings": "转到设置",
-    "startChatting": "开始聊天",
-    "joinGame": "想要和缪汐一起玩 Minecraft 吗？",
-    "joinGameConfirm": "加入游戏"
-  },
-  "AgentChatPage": {
-    "description": "与缪汐开始第一句对话吧！",
-    "placeholder": "问问缪汐，回车发送~",
-    "suggestions": {
-      "items": ["帮我下载最新版本MC", "启动游戏", "看看SJMC新闻"]
-    },
-    "thinking": "正在思考",
-    "thinkingFinished": "思考完成",
-    "skipThinking": "跳过思考",
-    "skipThinkingPrompt": "请停止展示思考过程，直接给出最终答案，不要输出 <think> 标签内容。",
-    "toolCall": {
-      "title": "调用魔法",
-      "confirm": "确认",
-      "cancel": "取消",
-      "execute": "执行",
-      "result": "执行结果",
-      "error": "执行失败",
-      "launchInstance": {
-        "success": "已成功打开游戏启动界面",
-        "fail": "无法找到该游戏实例"
-      }
-    },
-    "bottomWarning": "由 AI 助手生成的内容，仅供参考。",
-    "noHistory": "暂无聊天记录",
-    "untitledSession": "未命名会话"
-  },
-  "AgentJoinGameModal": {
-    "header": {
-      "title": "邀请缪汐加入游戏"
-    },
-    "steps": {
-      "player": {
-        "title": "选择离线账号",
-        "noOfflineAccounts": "当前没有离线账号",
-        "addOfflineAccount": "添加离线账号"
-      },
-      "instance": {
-        "title": "选择实例",
-        "noSupportedInstances": "暂无可用实例（仅支持 Minecraft {{version}}）",
-        "goCreateInstance": "去下载",
-        "launchAndNext": "启动并下一步"
-      },
-      "server": {
-        "title": "连接局域网服务器",
-        "description1": "请在游戏中摁下",
-        "description2": "打开设置面板，并选择“向局域网开放”。",
-        "port": "端口号",
-        "portDescription": "本地游戏服务器端口（自动检测）",
-        "botName": "Bot 名称",
-        "botNameDescription": "仅允许英文、下划线和数字，且不能与游戏中玩家重名",
-        "botNameInvalid": "名称不合法",
-        "botInGame": "正在运行",
-        "joinServer": "加入服务器",
-        "error": {
-          "not_in_game": "尚未启动",
-          "connection_failed": "Bot 连接服务器失败",
-          "disconnected": "Bot 被踢出服务器",
-          "death": "Bot 已在游戏中死亡",
-          "unknown": "未知原因"
-        }
-      }
-    }
-  },
   "AlertResourceDependencyModal": {
     "header": {
       "title": "存在前置资源"
@@ -354,7 +287,8 @@
           "title": "顶部导航栏样式",
           "type": {
             "standard": "标准",
-            "simplified": "简约"
+            "simplified": "简约",
+            "adaptive": "自适应"
           }
         }
       }
@@ -365,6 +299,9 @@
         "fontFamily": {
           "title": "界面字体",
           "default": "默认"
+        },
+        "logFontFamily": {
+          "title": "日志字体"
         },
         "fontSize": {
           "title": "字体大小",
@@ -391,14 +328,11 @@
         }
       },
       "presetBgList": {
-        "Jokull": {
-          "name": "银淞雪镇"
+        "Florwyn": {
+          "name": "樱满集"
         },
         "SJTU-eastgate": {
           "name": "SJTU 紫气东来门"
-        },
-        "GNLXC": {
-          "name": "GNWork 理想城"
         }
       }
     },
@@ -410,22 +344,35 @@
         },
         "enhanceContrast": {
           "title": "增强对比度"
+        },
+        "reduceMotion": {
+          "title": "减弱动态效果"
         }
       }
     }
   },
-  "ChangeModLoaderModal": {
+  "ChangeLoaderModal": {
     "header": {
-      "title": {
-        "change": "修改模组加载器",
-        "install": "安装模组加载器"
+      "modloader": {
+        "title": {
+          "change": "修改模组加载器",
+          "install": "安装模组加载器"
+        }
+      },
+      "optifine": {
+        "title": {
+          "change": "修改光影加载器",
+          "install": "安装光影加载器"
+        }
       }
     },
     "notSelectedLoader": "未选择新的加载器",
+    "notSelectedOptifine": "未选择新的Optifine",
     "footer": {
       "installFabricApi": "同时安装 Fabric API 模组",
       "installQFAPI": "同时安装 QFAPI / QSL 模组（如果可用）",
-      "reinstall": "重新安装"
+      "reinstall": "重新安装",
+      "removeCurrentInstallation": "移除安装"
     }
   },
   "CheckModUpdateModal": {
@@ -503,17 +450,23 @@
   "DeleteAuthServerAlertDialog": {
     "dialog": {
       "title": "删除认证服务器",
-      "content": "确定要删除认证服务器 “{{name}}” 吗？它将不再出现在你的服务器列表中。"
+      "content": "确定要删除认证服务器“{{name}}”吗？它将不再出现在你的服务器列表中。"
+    }
+  },
+  "DeleteGameFriendDialog": {
+    "dialog": {
+      "title": "删除好友",
+      "content": "确定要删除好友“{{name}}”吗？"
     }
   },
   "DeleteGameServerAlertDialog": {
     "title": "删除游戏服务器",
-    "content": "确定要删除游戏服务器 “{{name}}”（{{addr}}） 吗？它将会永久消失！（真的很久！）"
+    "content": "确定要删除游戏服务器“{{name}}”（{{addr}}）吗？它将会永久消失！（真的很久！）"
   },
   "DeleteInstanceAlertDialog": {
     "dialog": {
       "title": "删除游戏实例",
-      "content": "确定要删除游戏实例 “{{instanceName}}” 吗？它将会永久消失！（真的很久！）",
+      "content": "确定要删除游戏实例“{{instanceName}}”吗？它将会永久消失！（真的很久！）",
       "warning": {
         "withVerIso": "请注意，由于此实例已启用版本隔离，删除该实例将导致存档等数据一同被删除。如需保留相关数据，请先迁移。",
         "woVerIso": "请注意，如果该实例此前启用过版本隔离，未迁移的存档等数据将一同被删除。"
@@ -523,13 +476,13 @@
   "DeleteModAlertDialog": {
     "dialog": {
       "title": "删除模组",
-      "content": "确定要删除游戏实例 “{{instanceName}}” 中的模组 “{{modName}}” 吗？"
+      "content": "确定要删除游戏实例“{{instanceName}}”中的模组“{{modName}}”吗？"
     }
   },
   "DeletePlayerAlertDialog": {
     "dialog": {
       "title": "删除角色",
-      "content": "确定要删除角色 “{{name}}” 吗？这一操作不可逆！"
+      "content": "确定要删除角色“{{name}}”吗？这一操作不可逆！"
     }
   },
   "DevToolbar": {
@@ -580,7 +533,8 @@
     },
     "warning": {
       "mojang": "由 Mojang 分发的 Java 运行时将由 SJMCL 安装到特定目录",
-      "oracle": "从 Oracle 源下载可能需要登录"
+      "oracle": "从 Oracle 源下载可能需要登录",
+      "mojangUnavailable": "Mojang 未提供适用于当前平台的 Java 运行时，请选择其他发行方。"
     }
   },
   "DownloadModpackModal": {
@@ -645,18 +599,11 @@
     },
     "proxy": {
       "title": "代理",
+      "headExtra": "以下设置重启后生效",
       "settings": {
         "enabled": {
-          "title": "启用代理"
-        },
-        "type": {
-          "title": "代理类型"
-        },
-        "host": {
-          "title": "服务器"
-        },
-        "port": {
-          "title": "端口"
+          "title": "为下载任务启用代理",
+          "description": "此项关闭时，启动器将自动使用系统代理下载资源"
         }
       }
     }
@@ -672,6 +619,13 @@
       "alpha": "内测版",
       "beta": "公测版",
       "release": "正式版"
+    },
+    "button": {
+      "cancel": "取消",
+      "download": "下载",
+      "installToInstance": "安装到实例",
+      "installToCurrentInstance": "安装到当前实例",
+      "install": "安装"
     }
   },
   "DownloadTasksPage": {
@@ -685,26 +639,33 @@
     },
     "label": {
       "paused": "已暂停",
+      "finalizing": "正在完成安装",
       "completed": "已完成",
       "error": "失败",
       "cancelled": "已取消"
     },
     "task": {
       "game-client": "游戏客户端 {{param}}",
+      "game-client-w-java": "游戏客户端 {{param1}}（包含 Java {{param2}}）",
       "game-server": "游戏服务端 {{param}}",
       "change-mod-loader": "修改模组加载器 {{param}}",
+      "change-optifine": "修改光影加载器 {{param}}",
       "mod": "模组",
       "world": "存档",
       "resourcepack": "资源包",
       "shader": "光影",
       "modpack": "整合包",
+      "modpack-wo-install": "整合包",
       "datapack": "数据包",
       "patch-files": "修补游戏文件 {{param}}",
       "mod-update": "更新模组",
       "retry": "重试",
       "neoforge-libraries": "NeoForge 运行库",
       "forge-libraries": "Forge 运行库",
+      "cleanroom-libraries": "Cleanroom 运行库",
+      "optifine-libraries": "OptiFine 运行库",
       "launcher-update": "更新启动器",
+      "extension-update": "更新扩展 {{param1}} {{param2}}",
       "mojang-java": "Java {{param}} 运行时"
     }
   },
@@ -760,6 +721,14 @@
   "Empty": {
     "noData": "无数据"
   },
+  "EnableExtensionConfirmDialog": {
+    "title": "启用扩展",
+    "body": "是否确认启用来自 <hl>{{author}}</hl> 的 <hl>{{name}}</hl>（<hl>{{identifier}}</hl>）扩展？",
+    "button": {
+      "enable": "启用"
+    },
+    "unknownDeveloper": "未知开发者"
+  },
   "Enums": {
     "chakraColors": {
       "gray": "灰色",
@@ -805,6 +774,109 @@
       "windows": "文件资源管理器"
     }
   },
+  "ExportModpackModal": {
+    "header": {
+      "title": "将 {{param}} 导出为整合包"
+    },
+    "label": {
+      "exportFormat": "导出格式",
+      "basicInfo": "基本信息",
+      "modpackName": "整合包名称",
+      "modpackVersion": "整合包版本",
+      "author": "作者",
+      "description": "描述",
+      "includedFiles": "包含文件",
+      "exportOptions": "导出选项",
+      "packWithLauncher": "打包启动器",
+      "minMemory": "最低内存 (MiB)",
+      "noCreateRemoteFiles": "禁用远程文件",
+      "skipCurseForgeRemoteFiles": "跳过 CurseForge 远程文件"
+    },
+    "button": {
+      "export": "导出"
+    },
+    "error": {
+      "invalidName": "请输入有效的整合包名称",
+      "invalidVersion": "请输入有效的版本号",
+      "noFileSelected": "请至少选择一个要包含的文件或文件夹"
+    },
+    "errorMessage": {
+      "error-1": "名称不能为空",
+      "error-2": "名称包含无效字符",
+      "error-3": "名称过长（最多 255 个字符）"
+    },
+    "fileTreeTranslation": {
+      "mods": "模组",
+      "config": "模组配置文件",
+      "shaderpacks": "光影",
+      "resourcepacks": "资源包",
+      "optionsTxt": "游戏设置",
+      "saves": "存档"
+    },
+    "tooltip": {
+      "exportFormat": {
+        "Modrinth": "包体更小，导入时按清单下载所需模组",
+        "MultiMC": "主流启动器广泛支持，打包完整实例"
+      }
+    }
+  },
+  "ExtensionContributionWrapper": {
+    "failedToRender": "扩展内容渲染失败。"
+  },
+  "ExtensionHostContextProvider": {
+    "extensionProvidedDialog": "当前对话框由扩展 {{name}} 提供",
+    "toast": {
+      "activateError": "激活扩展 {{name}} 失败"
+    }
+  },
+  "ExtensionInfoModal": {
+    "label": {
+      "author": "作者",
+      "description": "描述"
+    }
+  },
+  "ExtensionOpenExternalLinkConfirmDialog": {
+    "title": "打开外部链接",
+    "body": "扩展 {{extension}} 想要在外部浏览器中打开 {{link}}",
+    "button": {
+      "open": "打开"
+    }
+  },
+  "ExtensionSettingsDetailPage": {
+    "title": "{{name}} 设置"
+  },
+  "ExtensionSettingsPage": {
+    "alert": "SJMCL 无法控制第三方扩展的行为，包括它们如何管理你的个人数据。请仅安装并启用来自可信来源的扩展。",
+    "fileDnD": {
+      "title": "安装 SJMCL 扩展",
+      "desc": "将扩展文件 {{fileName}} 安装到 SJMCL"
+    },
+    "installed": "已安装扩展",
+    "menu": {
+      "info": "查看信息"
+    },
+    "top": {
+      "settings": {
+        "extensionDocs": {
+          "title": "扩展开发文档",
+          "description": "阅读扩展系统的介绍与 API 文档，使用脚手架快速上手",
+          "url": "https://mc.sjtu.cn/sjmcl/dev/extension/"
+        },
+        "awesomeExtensions": {
+          "title": "发现社区扩展",
+          "description": "前往 GitHub 浏览社区开发的扩展列表",
+          "url": "https://github.com/SJMC-Dev/awesome-SJMCL-extensions"
+        }
+      }
+    }
+  },
+  "ExtensionUpdateConfirmDialog": {
+    "title": "更新扩展",
+    "body": "扩展 {{identifier}} 已从 {{src}} 下载新版本 {{version}}，是否确认安装？"
+  },
+  "FileDnDProvider": {
+    "fileName": "{{fileName}} 等（共 {{count}} 个）"
+  },
   "GameAdvancedSettingsPage": {
     "title": "高级游戏设置",
     "topWarning": "高级游戏设置仅提供给专业玩家使用。修改以下选项可能导致游戏无法启动。除非您充分了解其中的意义，否则请不要修改这些选项！",
@@ -832,15 +904,79 @@
     "jvm": {
       "title": "Java 虚拟机设置",
       "settings": {
-        "args": {
-          "title": "JVM 虚拟机参数"
+        "garbageCollector": {
+          "title": "垃圾回收器",
+          "desc": "较低版本 Java 可能不包含特定的垃圾回收器",
+          "options": {
+            "auto": "自动（默认）",
+            "g1gc": "G1GC",
+            "zgc": "ZGC",
+            "shenandoah": "ShenandoahGC",
+            "parallel": "ParallelGC",
+            "serial": "SerialGC"
+          }
         },
         "javaPermanentGenerationSpace": {
           "title": "内存永久保存区域",
-          "placeholder": "单位 MB"
+          "placeholder": "单位 MiB"
         },
         "environmentVariable": {
           "title": "环境变量"
+        },
+        "args": {
+          "title": "其他 JVM 参数"
+        }
+      }
+    },
+    "graphics": {
+      "title": "图形",
+      "settings": {
+        "api": {
+          "title": "图形 API",
+          "default": {
+            "label": "默认",
+            "desc": "遵循 Minecraft 和显卡驱动的默认设置。"
+          },
+          "opengl": {
+            "label": "OpenGL",
+            "desc": "使用 OpenGL 渲染"
+          },
+          "vulkan": {
+            "label": "Vulkan",
+            "desc": "使用 Vulkan 渲染"
+          }
+        },
+        "renderer": {
+          "title": "渲染器 / 驱动",
+          "default": "默认",
+          "llvmpipe": "LLVMpipe",
+          "zink": "Zink",
+          "d3d12": "D3D12",
+          "lavapipe": "Lavapipe",
+          "dozen": "Dozen",
+          "nvidia_vulkan": "NVIDIA Vulkan",
+          "nvidia_nvk": "NVK",
+          "amdvlk": "AMDVLK",
+          "amd_radv": "RADV",
+          "intel_vulkan": "Intel Vulkan",
+          "intel_anv": "ANV",
+          "intel_hasvk": "HASVK",
+          "qualcomm": "Qualcomm Vulkan",
+          "turnip": "Turnip",
+          "moltenvk": "MoltenVK",
+          "kosmickrisp": "KosmicKrisp",
+          "powervr": "PowerVR",
+          "panvk": "PanVK",
+          "v3dv": "V3DV"
+        }
+      }
+    },
+    "proxy": {
+      "title": "代理",
+      "settings": {
+        "enabled": {
+          "title": "为游戏进程启用代理",
+          "description": "此项关闭时，游戏将自动使用系统代理"
         }
       }
     },
@@ -852,7 +988,10 @@
           "title": "游戏文件完整性检查策略",
           "disable": "不检查",
           "normal": "普通检查",
-          "full": "增强检查"
+          "full": "增强检查",
+          "disableDesc": "",
+          "normalDesc": "检查文件是否存在，缺失时自动补全",
+          "fullDesc": "检查文件 SHA1 完整性，缺失时自动补全（耗时较长）"
         },
         "dontCheckJvmValidity": {
           "title": "不检查 JVM 与游戏的兼容性"
@@ -860,11 +999,28 @@
         "dontPatchNatives": {
           "title": "不尝试自动替换本地库"
         },
+        "useLwjglUnsafeAgent": {
+          "title": "使用 LWJGL Unsafe Agent",
+          "description": "在受影响的 Minecraft 版本使用来自 HMCL 的 <hmcl>LWJGL Unsafe Agent</hmcl> 修复性能问题"
+        },
+        "useCustomAuthlibInjector": {
+          "title": "使用自定义 Authlib Injector",
+          "description": {
+            "notSet": "未设置自定义路径，将使用内置版本"
+          },
+          "select": "修改"
+        },
         "useNativeGlfw": {
           "title": "使用系统 GLFW（仅 Linux）"
         },
         "useNativeOpenal": {
           "title": "使用系统 OpenAL（仅 Linux）"
+        },
+        "autoCloseGameCrashWindow": {
+          "title": "自动关闭崩溃提示窗口",
+          "disabled": "不自动关闭",
+          "tenSeconds": "10 秒后自动关闭",
+          "thirtySeconds": "30 秒后自动关闭"
         }
       }
     }
@@ -882,6 +1038,14 @@
     "javaInfo": {
       "javaVersion": "Java 版本"
     },
+    "button": {
+      "exportGameInfo": "导出游戏崩溃报告",
+      "gameLogs": "游戏日志",
+      "help": "帮助"
+    },
+    "autoCloseCountdown": "窗口将在 {{seconds}} 秒后自动关闭（点击窗口任意位置可取消）",
+    "bottomAlert": "如需寻求他人帮助，请导出并发送崩溃报告，而非这个窗口的截图",
+    "helpUrl": "https://mc.sjtu.cn/sjmcl/docs/user-group.html",
     "crashDetails": {
       "title": "崩溃信息",
       "OPENJ9": "当前实例无法在 OpenJ9 JVM 上运行，请使用 HotSpot JVM。",
@@ -909,7 +1073,7 @@
       "MOD_RESOLUTION_MISSING": "当前实例由于模组 {{param1}} 缺少前置模组 {{param2}}，无法继续运行。",
       "MOD_RESOLUTION_MISSING_MINECRAFT": "当前实例中模组 {{param1}} 需要 Minecraft {{param2}} 才能运行。",
       "MOD_RESOLUTION_COLLECTION": "当前实例由于模组 {{param1}} 缺少前置模组 {{param2}}，无法继续运行。",
-      "FILE_ALREADY_EXISTS": "当前实例由于 {{param}} 已经存在，无法继续运行。如果你认为这个文件可以删除，你可以在备份这个文件后尝试删除它，并重新启动游戏。",
+      "FILE_ALREADY_EXISTS": "当前实例由于 {{param1}} 已经存在，无法继续运行。如果你认为这个文件可以删除，你可以在备份这个文件后尝试删除它，并重新启动游戏。",
       "LOADING_CRASHED_FORGE": "当前实例由于模组 {{param1}} ({{param2}}) 错误，无法继续运行。你可以尝试删除或更新该模组以解决问题。",
       "BOOTSTRAP_FAILED": "当前实例由于模组 {{param1}} 出现问题，无法继续运行。你可以尝试删除或更新该模组以解决问题。",
       "LOADING_CRASHED_FABRIC": "当前实例由于模组 {{param1}} 错误，无法继续运行。你可以尝试删除或更新该模组以解决问题。",
@@ -948,16 +1112,8 @@
       "MOD_INTERNET_ERROR": "当前实例由于模组下载失败，无法继续运行。请检查网络连接或使用网络代理。",
       "VICS_MODERN_WARFARE_ERROR": "当前实例由于 Vics Modern Warfare 模组错误，无法继续运行。请尝试更新或删除该模组。",
       "FORGE_LITELOADER_CONFLICT": "当前实例由于 Forge 与 LiteLoader 冲突，无法继续运行。请尝试删除 LiteLoader 或更换 Forge 版本。",
-      "UNKNOWN": "暂时无法分析该错误，可尝试使用 AI 分析，或查看游戏日志、导出错误崩溃报告。"
-    },
-    "button": {
-      "aiAnalysis": "使用 AI 分析",
-      "exportGameInfo": "导出游戏崩溃报告",
-      "gameLogs": "游戏日志",
-      "help": "帮助"
-    },
-    "bottomAlert": "如需寻求他人帮助，请导出并发送崩溃报告，而非这个窗口的截图",
-    "aiAnalysis": "AI 崩溃分析"
+      "UNKNOWN": "暂时无法分析该错误，请查看游戏日志或导出错误崩溃报告。"
+    }
   },
   "GameLogPage": {
     "placeholder": "输入关键词筛选",
@@ -1018,10 +1174,12 @@
     "notice": "提示",
     "open": "打开",
     "openFolder": "打开文件夹",
+    "optional": "可选",
     "previous": "上一步",
     "refresh": "刷新",
     "revealFile": "在{{opener}}中显示",
     "search": "搜索",
+    "settings": "设置",
     "share": {
       "text": "分享",
       "toast": {
@@ -1029,11 +1187,11 @@
       }
     },
     "skip": "跳过",
-    "unknown": "未知",
     "version": {
       "dev": "开发版本",
       "nightly": "夜间构建版本",
-      "beta": "测试版本"
+      "beta": "测试版本",
+      "test-build": "测试构建版本"
     },
     "viewOnWiki": "在 Minecraft Wiki 中查看"
   },
@@ -1055,7 +1213,7 @@
         },
         "skipFirstScreenOptions": {
           "title": "自动设置实例语言",
-          "description": "启用后，新建实例的语言将自动设置为简体中文，这将同时跳过辅助功能设置"
+          "description": "启用后，新建实例的语言将自动设置为启动器语言，这将同时跳过游戏内辅助功能设置"
         }
       }
     },
@@ -1064,10 +1222,10 @@
       "settings": {
         "discoverPage": {
           "title": "发现页",
-          "openNotice": {
-            "part-1": "顶部导航栏的 “搜索” 已替换为 “发现”，您可以通过键盘快捷键 ",
-            "part-2": " 继续使用 “聚合搜索”。"
-          }
+          "description": "在发现页便捷地查看 Minecraft 与社区新闻、搜索与下载游戏资源",
+          "on": "开启",
+          "search-only": "仅显示搜索",
+          "off": "隐藏"
         },
         "instancesNavType": {
           "title": "实例页导航栏模式",
@@ -1080,6 +1238,10 @@
         "launchPageQuickSwitch": {
           "title": "快捷切换实例与账户",
           "description": "启用后，点击启动页的切换按钮可直接选择账户或实例，而无需跳转页面"
+        },
+        "autoDownloadJava": {
+          "title": "自动下载可用版本 Java 运行时",
+          "description": "启用后，新建实例时若不存在可用版本的 Java 运行时，将自动安装至特定目录"
         }
       }
     },
@@ -1107,10 +1269,10 @@
           "title": "自动清理启动器日志",
           "description": "自动清理 30 天及以前的启动器日志文件"
         },
-        "restoreAll": {
-          "title": "还原所有设置",
-          "description": "将所有启动器设置还原为默认值",
-          "restore": "还原"
+        "resetAll": {
+          "title": "重置所有设置",
+          "description": "将所有启动器设置重置为默认值",
+          "reset": "重置"
         }
       }
     }
@@ -1149,14 +1311,16 @@
       "settings": {
         "resolution": {
           "title": "游戏分辨率",
-          "switch": "全屏"
+          "preset": "预设",
+          "switch": "全屏",
+          "warning": "分辨率可能超出显示器上限"
         },
         "customTitle": {
           "title": "自定义窗口标题"
         },
         "customInfo": {
           "title": "自定义信息",
-          "description": "将显示在游戏主界面左下角与 F3 调试页面左上角"
+          "description": "将显示在游戏主界面左下角与 F3 调试页面左上角（仅在 Minecraft 26.1 之前的版本生效）"
         }
       }
     },
@@ -1171,7 +1335,7 @@
         },
         "memoryUsage": {
           "title": "内存占用情况",
-          "description": "已用内存{{usedMemory}}GB；游戏分配{{allocatedMemory}}GB；总内存{{totalMemory}}GB"
+          "description": "已用内存{{usedMemory}}GiB；游戏分配{{allocatedMemory}}GiB；总内存{{totalMemory}}GiB"
         },
         "processPriority": {
           "title": "进程优先级",
@@ -1211,6 +1375,10 @@
           "button": "编辑高级设置"
         }
       }
+    },
+    "topWarning": {
+      "specGameConfigWarning": "当前实例“{{instance}}”启用了“实例特定游戏设置”，因此本页面选项不对该实例生效。",
+      "editInstanceSettings": "前往编辑该实例特定游戏设置"
     }
   },
   "GuidedTourProvider": {
@@ -1224,7 +1392,7 @@
     },
     "step3": {
       "title": "发现页",
-      "content": "在此处浏览 Minecraft 与社区新闻，发现并下载各类相关资源，如模组、地图、整合包等。<br/>另外，您也可以通过键盘快捷键 <key>{{keyname}}</key> + <key>S</key> 快速打开 “聚合搜索”。"
+      "content": "在此处浏览 Minecraft 与社区新闻，发现并下载各类相关资源，如模组、地图、整合包等。<br/>另外，您也可以通过键盘快捷键 <key>{{keyname}}</key> + <key>F</key> 快速打开“聚合搜索”。"
     },
     "step4": {
       "title": "Minecraft，启动！",
@@ -1271,6 +1439,10 @@
         "curseforge": {
           "title": "CurseForge",
           "description": "探索世界上最大的 Minecraft 模组存储库"
+        },
+        "modrinth": {
+          "title": "Modrinth",
+          "description": "开源、现代的 Minecraft 资源平台"
         }
       }
     },
@@ -1282,18 +1454,32 @@
         },
         "UserGroup": {
           "title": "用户社群",
-          "description": "欢迎加入 QQ 群或 Discord 服务器，报告问题、请求功能或获取帮助",
+          "description": "欢迎加入 QQ 群或 GitHub Discussions，报告问题、请求功能或获取帮助",
           "url": "https://mc.sjtu.cn/sjmcl/docs/user-group"
         }
       }
+    }
+  },
+  "HomeWidget": {
+    "extraOpMenu": {
+      "moveUp": "上移此卡片",
+      "moveDown": "下移此卡片",
+      "extensionInfo": "查看扩展信息",
+      "settings": "设置此扩展"
     }
   },
   "ImportAccountInfoModal": {
     "header": {
       "title": "从其他启动器导入账户信息"
     },
+    "launcherName": {
+      "HMCL": "HMCL (3.16+)",
+      "LegacyHMCL": "HMCL (< 3.16)",
+      "MultiMC": "MultiMC"
+    },
     "launcherDesc": {
       "HMCL": "Hello Minecraft! Launcher",
+      "LegacyHMCL": "Hello Minecraft! Launcher",
       "MultiMC": "MultiMC"
     },
     "body": {
@@ -1357,6 +1543,10 @@
     }
   },
   "InstanceModsPage": {
+    "fileDnD": {
+      "title": "安装模组",
+      "desc": "将模组文件 {{fileName}} 安装到当前实例"
+    },
     "modLoaderList": {
       "title": "加载器",
       "notInstalled": "未安装",
@@ -1375,6 +1565,10 @@
     }
   },
   "InstanceResourcePacksPage": {
+    "fileDnD": {
+      "title": "添加资源包",
+      "desc": "将资源包文件 {{fileName}} 添加到当前实例"
+    },
     "resourcePackList": {
       "title": "全局资源包"
     },
@@ -1382,9 +1576,13 @@
       "title": "服务器资源包"
     }
   },
-  "InstanceScreenshotsPage": {
-    "button": {
-      "details": "详情"
+  "InstanceSchematicsPage": {
+    "fileDnD": {
+      "title": "添加原理图",
+      "desc": "将原理图文件 {{fileName}} 添加到当前实例"
+    },
+    "schematicList": {
+      "title": "原理图"
     }
   },
   "InstanceSettingsPage": {
@@ -1393,31 +1591,29 @@
     "colorTag": "颜色标签",
     "icon": "实例图标",
     "applySettings": "启用特定游戏设置",
-    "restoreSettings": "重置以下特定设置",
-    "restoreSettingsDesc": "将以下特定设置重置为全局游戏设置",
-    "restore": "重置",
+    "resetSettings": "重置以下特定设置",
+    "resetSettingsDesc": "将以下特定设置重置为全局游戏设置",
+    "reset": "重置",
     "errorMessage": {
       "error-1": "实例名称不能为空",
       "error-2": "实例名称不合法",
       "error-3": "实例名称太长"
     },
     "tipsToGlobal": {
-      "content": "当前实例未启用特定游戏设置，<terms>前往全局游戏设置</terms>"
+      "content": "当前实例未启用特定游戏设置，<toGlobal>前往全局游戏设置</toGlobal>"
     }
   },
   "InstanceShaderPacksPage": {
+    "fileDnD": {
+      "title": "添加光影包",
+      "desc": "将光影包文件 {{fileName}} 添加到当前实例"
+    },
     "shaderLoaderList": {
       "title": "加载器",
       "notInstalled": "未安装"
     },
     "shaderPackList": {
       "title": "光影包"
-    }
-  },
-  "InstanceSchematicsPage": {
-    "schematicList": {
-      "title": "原理图",
-      "preview": "预览"
     }
   },
   "InstanceWidgets": {
@@ -1443,6 +1639,10 @@
     }
   },
   "InstanceWorldsPage": {
+    "fileDnD": {
+      "title": "添加世界",
+      "desc": "将存档文件 {{fileName}} 添加到当前实例"
+    },
     "worldList": {
       "title": "本地世界",
       "lastPlayedAt": "上次游玩于",
@@ -1474,22 +1674,31 @@
       "launch": "游玩此服务器"
     }
   },
+  "InstancesView": {
+    "clearSearch": "清除搜索",
+    "searchPlaceholder": "搜索实例..."
+  },
   "IntelligenceSettingsPage": {
-    "masterSwitch": {
-      "title": "智能服务",
-      "description": "结合您提供的生成式语言模型，为 SJMCL 引入更多智能体验"
-    },
-    "setActive": "设为主要",
-    "add": "添加来源",
-    "edit": "编辑",
-    "delete": "删除",
-    "deleteConfirm": "确定要删除此来源吗？",
-    "failoverHint": "当主要来源请求失败时，将按优先级尝试其他已启用的来源。",
-    "providerType": {
-      "ollama": "Ollama",
-      "openAiCompatible": "OpenAI 兼容",
-      "anthropic": "Anthropic (Claude)",
-      "gemini": "Google Gemini"
+    "title": "SJMCL 智能",
+    "description": "将人工智能模型整合进您的启动器使用与 Minecraft 游玩体验",
+    "mcpServer": {
+      "title": "MCP 服务",
+      "headExtra": "以下设置重启后生效",
+      "settings": {
+        "enabled": {
+          "title": "启动器 MCP 服务",
+          "description": "启用本地 MCP 服务，以连接外部 Agent 应用实现启动器的自动化控制"
+        },
+        "docs": {
+          "title": "使用指南",
+          "description": "了解如何将启动器连接到外部 Agent 应用（如 Claude, Cherry Studio 等）",
+          "url": "https://mc.sjtu.cn/sjmcl/docs/intelligence/launcher-mcp"
+        },
+        "port": {
+          "title": "端口",
+          "description": "启动器 MCP 服务使用的固定本地端口"
+        }
+      }
     }
   },
   "JavaSettingsPage": {
@@ -1515,6 +1724,26 @@
       "description": "确认要移除此版本 Java 吗？（SJMCL 将无法使用此 Java 启动游戏，但不会删除硬盘上的文件）"
     }
   },
+  "LanguageMenu": {
+    "localeName": {
+      "en": "英语",
+      "es": "西班牙语",
+      "fr": "法语",
+      "ja": "日语",
+      "ko": "韩语",
+      "ru": "俄语",
+      "lzh": "",
+      "zh-Hans": "",
+      "zh-Hant": ""
+    }
+  },
+  "LastExitedAbnormallyDialog": {
+    "dialog": {
+      "title": "上次运行异常退出",
+      "content": "SJMCL 上次运行时异常退出。您可以将日志发送到<community>用户社群</community>，或在 <github>GitHub</github> 发起 Issue 以寻求帮助",
+      "viewLog": "查看日志"
+    }
+  },
   "LaunchPage": {
     "button": {
       "launch": "启动游戏",
@@ -1531,13 +1760,6 @@
     "Text": {
       "noSelectedPlayer": "尚未选择角色",
       "noSelectedGame": "尚未选择游戏实例"
-    }
-  },
-  "LastExitedAbnormallyDialog": {
-    "dialog": {
-      "title": "上次运行异常退出",
-      "content": "SJMCL 上次运行时异常退出。您可以将日志发送到<community>用户社群</community>，或在 <github>GitHub</github> 发起 Issue 以寻求帮助",
-      "viewLog": "查看日志"
     }
   },
   "LaunchProcessModal": {
@@ -1562,73 +1784,10 @@
     "notCompatibleWith": "与 {{item}} 不兼容",
     "noVersionSelected": "未选择版本"
   },
-  "LLMProviderSettingsModal": {
-    "header": {
-      "title": {
-        "add": "添加大模型服务",
-        "edit": "编辑大模型服务"
-      }
-    },
-    "content": {
-      "model": {
-        "title": "模型",
-        "settings": {
-          "name": {
-            "title": "模型名称",
-            "placeholder": "例如：ChatGPT-4"
-          },
-          "provider": {
-            "title": "服务提供商",
-            "options": {
-              "ollama": "Ollama",
-              "openAiCompatible": "OpenAI 兼容",
-              "anthropic": "Anthropic (Claude)",
-              "gemini": "Google Gemini"
-            }
-          },
-          "baseUrl": {
-            "title": "基础 URL",
-            "fullUrl": "完整 URL: {{url}}"
-          },
-          "endpoint": {
-            "title": "API 端点"
-          },
-          "apiKey": {
-            "title": "API 密钥"
-          },
-          "model": {
-            "title": "模型名称"
-          },
-          "checkAvailability": {
-            "title": "模型服务可用性",
-            "available": "可用",
-            "unavailable": "不可用"
-          }
-        }
-      },
-      "parameters": {
-        "title": "高级参数",
-        "temperature": {
-          "title": "温度",
-          "description": "控制随机性。较高的值使输出更具创造性，较低的值使输出更确定。"
-        },
-        "maxTokens": {
-          "title": "最大词元数",
-          "description": "生成响应的最大词元数量。"
-        },
-        "topP": {
-          "title": "Top P",
-          "description": "核采样。考虑累积概率达到 top_p 的词元。"
-        },
-        "frequencyPenalty": {
-          "title": "频率惩罚",
-          "description": "根据词元在文本中出现的频率进行惩罚。仅适用于 OpenAI 兼容。"
-        },
-        "presencePenalty": {
-          "title": "存在惩罚",
-          "description": "根据词元是否已出现在文本中进行惩罚。仅适用于 OpenAI 兼容。"
-        }
-      }
+  "MainLayout": {
+    "fileDnD": {
+      "title": "导入整合包",
+      "desc": "将整合包文件 {{fileName}} 导入到 SJMCL"
     }
   },
   "ManageSkinModal": {
@@ -1636,7 +1795,7 @@
     "default": "默认",
     "steve": "Steve",
     "alex": "Alex",
-    "upload": "本地上传",
+    "upload": "选择本地皮肤",
     "skin": "皮肤",
     "cape": "披风",
     "model": {
@@ -1663,7 +1822,7 @@
   },
   "MemoryStatusProgress": {
     "title": "内存状态",
-    "info": "{{used}} / {{total}} GB 已使用",
+    "info": "{{used}} / {{total}} GiB 已使用",
     "label": {
       "now": "正在使用",
       "maxAllocation": "为 Minecraft 分配的最大值"
@@ -1672,9 +1831,44 @@
   "MenuSelector": {
     "selectedCount": "已选 {{count}} 项"
   },
+  "MicrosoftFriendsModal": {
+    "title": "微软账户 {{name}} 的 Minecraft 好友",
+    "placeholder": {
+      "playerName": "输入玩家名称以添加好友"
+    },
+    "group": {
+      "requests": "请求",
+      "friends": "好友"
+    },
+    "request": {
+      "incoming": "收到的好友请求",
+      "outgoing": "已发送的好友请求"
+    },
+    "button": {
+      "add": "添加",
+      "accept": "接受",
+      "decline": "拒绝",
+      "revoke": "撤销",
+      "remove": "删除好友",
+      "xboxSettings": "XBOX 设置"
+    },
+    "empty": {
+      "requests": "暂无请求",
+      "friends": "暂无好友"
+    },
+    "status": {
+      "INVITED": "邀请你加入其世界",
+      "ONLINE": "在线",
+      "PLAYING_OFFLINE": "单人游戏中",
+      "PLAYING_REALMS": "正在玩 Realms",
+      "PLAYING_SERVER": "正在服务器中",
+      "PLAYING_HOSTED_SERVER": "开放局域网",
+      "OFFLINE": "离线"
+    }
+  },
   "NoSuitableJavaDialog": {
     "title": "未找到合适的 Java 运行时",
-    "body": "对于当前实例，没有合适的 Java 运行时可供选择。点击 “确定” 以前往 Java 管理页面手动添加或下载 Java。"
+    "body": "对于当前实例，没有合适的 Java 运行时可供选择。点击“确定”以前往 Java 管理页面手动添加或下载 Java。"
   },
   "NotFoundPage": {
     "text": "页面不存在，即将在 {{seconds}} 秒后跳转"
@@ -1684,19 +1878,8 @@
   },
   "OptionItemGroup": {
     "button": {
+      "loadMore": "加载更多（+{{left}}）",
       "showAll": "显示全部（+{{left}}）"
-    }
-  },
-  "PlayerMenu": {
-    "label": {
-      "manageSkin": "管理皮肤",
-      "viewSkin": "查看皮肤",
-      "delete": "删除此角色",
-      "copyUUID": "复制 UUID"
-    },
-    "toast": {
-      "refreshing": "正在刷新角色信息",
-      "deleting": "正在删除角色"
     }
   },
   "PingTestPage": {
@@ -1715,6 +1898,30 @@
       "sjmclapi": "SJMC Launcher API"
     }
   },
+  "PlayerMenu": {
+    "label": {
+      "friends": "好友",
+      "manageSkin": "管理皮肤",
+      "viewSkin": "查看皮肤",
+      "delete": "删除此角色",
+      "copyUUID": "复制 UUID"
+    },
+    "toast": {
+      "refreshing": "正在刷新角色信息",
+      "deleting": "正在删除角色"
+    }
+  },
+  "ProxySettingsGroup": {
+    "type": {
+      "title": "代理类型"
+    },
+    "host": {
+      "title": "服务器"
+    },
+    "port": {
+      "title": "端口"
+    }
+  },
   "ReLoginPlayerModal": {
     "modal": {
       "title": "重新登录"
@@ -1730,15 +1937,25 @@
       "login": "登录"
     }
   },
-  "RestartForUpdateConfirmDialog": {
-    "title": "启动器更新",
-    "body": "新版本已完成下载，重新启动 SJMCL 以完成更新",
-    "bodyMSI": "新版本已完成下载，点击安装将关闭 SJMCL 并运行安装程序",
-    "button": {
-      "restart": "重新启动",
-      "install": "安装",
-      "later": "稍后"
+  "RemoveModLoaderDialog": {
+    "dialog": {
+      "title": "移除模组加载器",
+      "content": "确认要移除为 {{instanceName}} 已安装的模组加载器 {{type}} {{version}} 吗？您的模组可能将无法使用。"
     }
+  },
+  "RemoveOptifineDialog": {
+    "dialog": {
+      "title": "移除 OptiFine",
+      "content": "确认要移除为 {{instanceName}} 已安装的 OptiFine {{version}} 吗？您的光影可能将无法使用。"
+    }
+  },
+  "ResetConfigConfirmDialog": {
+    "title": "重置启动器设置",
+    "body": "此操作将会重置启动器的所有设置为默认值，您确定要继续吗？"
+  },
+  "ResetInstanceConfigConfirmDialog": {
+    "title": "重置实例设置",
+    "body": "此操作将会重置本实例的游戏设置为当前全局游戏设置，您确定要继续吗？"
   },
   "ResourceDownloader": {
     "label": {
@@ -1756,8 +1973,8 @@
         "All": "全部",
         "Addons": "附属模组",
         "Adventure and RPG": "冒险 RPG",
-        "API and Library": "支持库",
-        "Applied Energistics 2": "应用能源2",
+        "API and Library": "API 和库",
+        "Applied Energistics 2": "应用能源 2",
         "Armor, Tools, and Weapons": "装备 武器",
         "Automation": "自动化",
         "Biomes": "生物群系",
@@ -1776,7 +1993,7 @@
         "Forestry": "林业",
         "Galacticraft": "星系",
         "Genetics": "遗传学",
-        "Industrial Craft": "工业时代2",
+        "Industrial Craft": "工业时代 2",
         "Integrated Dynamics": "集成动力",
         "KubeJS": "KubeJS",
         "Magic": "魔法",
@@ -1798,7 +2015,7 @@
         "Thermal Expansion": "热力膨胀",
         "Tinker's Construct": "匠魂",
         "Twilight Forest": "暮色森林",
-        "Twitch Integration": "Twitch集成",
+        "Twitch Integration": "Twitch 集成",
         "Utility & QoL": "实用功能与优化",
         "World Gen": "世界生成",
         "Auxiliary": "辅助模组",
@@ -1807,13 +2024,13 @@
       "Modrinth": {
         "All": "全部",
         "adventure": "冒险",
-        "cursed": "诅咒",
+        "cursed": "邪门",
         "decoration": "装饰",
         "economy": "经济",
         "equipment": "装备",
         "food": "食物",
-        "game-mechanics": "游戏机制",
-        "library": "支持库",
+        "game-mechanics": "机制",
+        "library": "库",
         "magic": "魔法",
         "management": "管理",
         "minigame": "小游戏",
@@ -1822,9 +2039,9 @@
         "social": "社交",
         "storage": "存储",
         "technology": "科技",
-        "transportation": "交通运输",
+        "transportation": "交通",
         "utility": "实用",
-        "worldgen": "世界生成"
+        "worldgen": "地形"
       }
     },
     "worldTagList": {
@@ -1849,7 +2066,7 @@
         "64x": "64x",
         "128x": "128x",
         "256x": "256x",
-        "512x and Higher": "512x 及以上",
+        "512x and Higher": "512x 或更高",
         "Styles": "风格",
         "Animated": "动画",
         "Special": "特殊",
@@ -1881,18 +2098,18 @@
         "environment": "环境",
         "equipment": "装备",
         "fonts": "字体",
-        "gui": "用户界面",
+        "gui": "GUI",
         "items": "物品",
         "locale": "本地化",
         "models": "模型",
         "combat": "战斗",
-        "cursed": "诅咒",
+        "cursed": "邪门",
         "decoration": "装饰",
-        "modded": "模组",
-        "realistic": "写实",
-        "simplistic": "简约",
-        "themed": "主题",
-        "tweaks": "优化",
+        "modded": "模组适配",
+        "realistic": "写实风格",
+        "simplistic": "极简风格",
+        "themed": "主题风格",
+        "tweaks": "微调",
         "utility": "实用",
         "vanilla-like": "原版风格"
       }
@@ -1909,12 +2126,12 @@
         "All": "全部",
         "Styles": "风格",
         "cartoon": "卡通",
-        "cursed": "诅咒",
+        "cursed": "邪门",
         "fantasy": "奇幻",
-        "realistic": "写实",
-        "semi-realistic": "半写实",
+        "realistic": "写实风格",
+        "semi-realistic": "半写实风格",
         "vanilla-like": "原版风格",
-        "atmosphere": "大气",
+        "atmosphere": "大气效果",
         "bloom": "泛光",
         "colored-lighting": "彩色光照",
         "foliage": "植被",
@@ -1922,12 +2139,12 @@
         "pbr": "PBR",
         "reflections": "反射",
         "shadows": "阴影",
-        "potato": "极低",
-        "performance": "性能",
+        "potato": "土豆",
+        "performance": "性能要求",
         "low": "低",
         "medium": "中",
         "high": "高",
-        "screenshot": "影视级"
+        "screenshot": "仅供截图"
       }
     },
     "modpackTagList": {
@@ -1958,8 +2175,8 @@
         "adventure": "冒险",
         "challenging": "挑战",
         "combat": "战斗",
-        "kitchen-sink": "大杂烩",
-        "lightweight": "轻量整合",
+        "kitchen-sink": "水槽",
+        "lightweight": "轻量",
         "magic": "魔法",
         "multiplayer": "多人",
         "optimization": "优化",
@@ -1984,13 +2201,13 @@
         "All": "全部",
         "styles": "风格",
         "adventure": "冒险",
-        "cursed": "诅咒",
+        "cursed": "邪门",
         "decoration": "装饰",
         "economy": "经济",
         "equipment": "装备",
         "food": "食物",
-        "game-mechanics": "游戏机制",
-        "library": "支持库",
+        "game-mechanics": "机制",
+        "library": "库",
         "magic": "魔法",
         "management": "管理",
         "minigame": "小游戏",
@@ -1999,9 +2216,9 @@
         "social": "社交",
         "storage": "存储",
         "technology": "科技",
-        "transportation": "交通运输",
+        "transportation": "交通",
         "utility": "实用",
-        "worldgen": "世界生成"
+        "worldgen": "地形"
       }
     },
     "sortByList": {
@@ -2024,20 +2241,23 @@
       "All": "全部"
     }
   },
-  "RestoreConfigConfirmDialog": {
-    "title": "还原启动器设置",
-    "body": "此操作将会还原启动器的所有设置为默认值，您确定要继续吗？"
-  },
-  "RestoreInstanceConfigConfirmDialog": {
-    "title": "重置实例设置",
-    "body": "此操作将会重置本实例的游戏设置为当前全局游戏设置，您确定要继续吗？"
+  "RestartForUpdateConfirmDialog": {
+    "title": "启动器更新",
+    "body": "新版本已完成下载，重新启动 SJMCL 以完成更新",
+    "bodyWinInstaller": "新版本已完成下载，点击安装将关闭 SJMCL 并运行安装程序",
+    "button": {
+      "restart": "重新启动",
+      "install": "安装",
+      "later": "稍后"
+    }
   },
   "RevealConfigJsonConfirmDialog": {
     "body": "请谨慎编辑启动器原始设置文件，错误的格式可能导致原有设置丢失或启动器无法正常工作"
   },
   "ScreenshotPreviewModal": {
     "menu": {
-      "setAsBg": "设置为启动器背景"
+      "setAsBg": "设置为启动器背景",
+      "share": "分享"
     }
   },
   "SelectInstanceModal": {
@@ -2065,10 +2285,10 @@
           "title": "更新启动器设置失败"
         }
       },
-      "restoreLauncherConfig": {
-        "success": "设置已成功还原",
+      "resetLauncherConfig": {
+        "success": "设置已成功重置",
         "error": {
-          "title": "还原设置失败，请重试"
+          "title": "重置设置失败，请重试"
         }
       },
       "exportLauncherConfig": {
@@ -2123,9 +2343,22 @@
           }
         }
       },
+      "fetchMojangJavaVersions": {
+        "error": {
+          "title": "获取可用的 Mojang Java 版本失败",
+          "description": {
+            "FETCH_ERROR": "无法获取 Mojang Java 运行时列表，请检查网络连接。"
+          }
+        }
+      },
       "downloadMojangJava": {
         "error": {
-          "title": "Mojang Java 运行时下载失败"
+          "title": "Mojang Java 运行时下载失败",
+          "description": {
+            "DOWNLOAD_ENGINE_ERROR": "下载引擎未能完成操作",
+            "FETCH_ERROR": "无法获取 Mojang Java 运行时列表，请检查网络连接。",
+            "MOJANG_JAVA_UNAVAILABLE": "Mojang 未提供适用于当前平台的此 Java 版本，请选择其他发行方或手动添加 Java。"
+          }
         }
       },
       "checkGameDirectory": {
@@ -2143,7 +2376,16 @@
           "title": "清除下载缓存失败",
           "description": {
             "HAS_ACTIVE_DOWNLOAD_TASKS": "当前有下载任务正在进行中，请稍后再试",
-            "FILE_DELETION_FAILED": "无法删除缓存文件，可能是文件正在被使用"
+            "FILE_DELETION_FAILED": "无法删除缓存文件，可能是文件正在被使用",
+            "DOWNLOAD_ENGINE_ERROR": "下载引擎未能完成操作"
+          }
+        }
+      },
+      "downloadLauncherUpdate": {
+        "error": {
+          "title": "下载启动器更新失败",
+          "description": {
+            "DOWNLOAD_ENGINE_ERROR": "下载引擎未能完成操作"
           }
         }
       }
@@ -2160,6 +2402,7 @@
           "title": "离线角色添加失败",
           "description": {
             "DUPLICATE": "角色已存在",
+            "FULL_LOGIN_UNAVAILABLE": "请先登录微软账户后使用此功能。",
             "INVALID": "UUID 无效",
             "TEXTURE_ERROR": "角色皮肤获取失败"
           }
@@ -2182,12 +2425,20 @@
           "title": "角色添加失败",
           "description": {
             "DUPLICATE": "角色已存在",
+            "FULL_LOGIN_UNAVAILABLE": "请先登录微软账户后使用此功能。",
             "NETWORK_ERROR": "无法连接至认证服务器",
             "PARSE_ERROR": "服务器返回数据格式错误",
             "NOT_FOUND": "认证服务器不存在",
             "CANCELLED": "已取消",
             "INVALID": "无效的认证服务器地址",
-            "NO_MINECRAFT_PROFILE": "未找到角色，请确认是否已购买 Minecraft 并创建角色"
+            "NO_MINECRAFT_PROFILE": "未找到角色，请确认是否已购买 Minecraft 并创建角色",
+            "XSTS_BANNED": "您的账号已被 XBOX 封禁",
+            "XSTS_PARENTAL_RESTRICTION": "您的账号受到家长管控限制",
+            "XSTS_NO_XBOX_ACCOUNT": "您的微软账号未关联 XBOX 账号，请前往 minecraft.net 创建",
+            "XSTS_TERMS_NOT_ACCEPTED": "您需要接受 XBOX 服务条款才能继续",
+            "XSTS_REGION_BANNED": "您所在的国家或地区不受 XBOX Live 支持",
+            "XSTS_CHILD_ACCOUNT": "您的账号为未成年账号，请前往 family.microsoft.com 进行家长授权",
+            "XSTS_UNKNOWN_ERROR": "XSTS 验证时发生未知错误"
           }
         }
       },
@@ -2202,7 +2453,14 @@
             "NETWORK_ERROR": "无法连接至认证服务器",
             "INVALID": "不支持离线角色刷新",
             "CANCELLED": "已取消",
-            "NO_MINECRAFT_PROFILE": "未找到角色，请确认是否已购买 Minecraft 并创建角色"
+            "NO_MINECRAFT_PROFILE": "未找到角色，请确认是否已购买 Minecraft 并创建角色",
+            "XSTS_BANNED": "您的账号已被 XBOX 封禁",
+            "XSTS_PARENTAL_RESTRICTION": "您的账号受到家长管控限制",
+            "XSTS_NO_XBOX_ACCOUNT": "您的微软账号未关联 XBOX 账号，请前往 minecraft.net 创建",
+            "XSTS_TERMS_NOT_ACCEPTED": "您需要接受 XBOX 服务条款才能继续",
+            "XSTS_REGION_BANNED": "您所在的国家或地区不受 XBOX Live 支持",
+            "XSTS_CHILD_ACCOUNT": "您的账号为未成年账号，请前往 family.microsoft.com 进行家长授权",
+            "XSTS_UNKNOWN_ERROR": "XSTS 验证时发生未知错误"
           }
         }
       },
@@ -2212,6 +2470,7 @@
           "title": "角色添加失败",
           "description": {
             "DUPLICATE": "角色已存在",
+            "FULL_LOGIN_UNAVAILABLE": "请先登录微软账户后使用此功能。",
             "NETWORK_ERROR": "无法连接至认证服务器",
             "PARSE_ERROR": "服务器返回数据格式错误",
             "INVALID": "账号或密码错误",
@@ -2239,6 +2498,7 @@
           "title": "角色添加失败",
           "description": {
             "DUPLICATE": "角色已存在",
+            "FULL_LOGIN_UNAVAILABLE": "请先登录微软账户后使用此功能。",
             "NETWORK_ERROR": "无法连接至认证服务器",
             "PARSE_ERROR": "服务器返回数据格式错误",
             "EXPIRED": "令牌已过期，请重新登录"
@@ -2286,6 +2546,41 @@
             "PARSE_ERROR": "服务器返回数据格式错误",
             "NETWORK_ERROR": "无法连接至认证服务器",
             "INVALID": "不支持离线角色刷新"
+          }
+        }
+      },
+      "retrieveMicrosoftFriendList": {
+        "success": "好友列表获取成功",
+        "error": {
+          "title": "获取微软好友列表失败",
+          "description": {
+            "NOT_FOUND": "角色不存在",
+            "INVALID": "当前角色不是微软账户",
+            "EXPIRED": "令牌已过期，请重新登录",
+            "PARSE_ERROR": "服务器返回数据格式错误",
+            "NETWORK_ERROR": "无法连接至 Minecraft 服务",
+            "FORBIDDEN": "无权限，请检查您的账户设置",
+            "TOO_MANY_REQUESTS": "请求过于频繁，请稍后再试",
+            "SERVICE_UNAVAILABLE": "Minecraft 服务暂时不可用"
+          }
+        }
+      },
+      "updateMicrosoftFriend": {
+        "success": "好友操作成功",
+        "error": {
+          "title": "微软好友操作失败",
+          "description": {
+            "NOT_FOUND": "角色不存在",
+            "INVALID": "好友参数无效",
+            "EXPIRED": "令牌已过期，请重新登录",
+            "PARSE_ERROR": "服务器返回数据格式错误",
+            "NETWORK_ERROR": "无法连接至 Minecraft 服务",
+            "FORBIDDEN": "当前无法添加，请检查您与对方账户的相关设置",
+            "TOO_MANY_REQUESTS": "请求过于频繁，请稍后再试",
+            "SERVICE_UNAVAILABLE": "Minecraft 服务暂时不可用",
+            "UNKNOWN_PROFILE": "目标玩家不存在",
+            "CANNOT_ADD_SELF": "不能添加自己为好友",
+            "DUPLICATED_PROFILES": "重复的好友操作请求"
           }
         }
       },
@@ -2355,9 +2650,11 @@
           "title": "验证游戏文件失败",
           "description": {
             "MOD_LOADER_NOT_INSTALLED": "模组加载器未完成安装",
+            "OPTIFINE_NOT_INSTALLED": "OptiFine 未完成安装",
             "INSTANCE_NOT_FOUND_BY_ID": "实例 ID 不存在",
             "GAME_FILES_INCOMPLETE": "游戏文件不完整或缺失",
-            "LAUNCHING_STATE_NOT_FOUND": "启动状态丢失"
+            "LAUNCHING_STATE_NOT_FOUND": "启动状态丢失",
+            "DOWNLOAD_ENGINE_ERROR": "下载引擎未能完成操作"
           }
         }
       },
@@ -2415,6 +2712,14 @@
           }
         }
       },
+      "fetchOptiFineVersionList": {
+        "error": {
+          "title": "获取 OptiFine 列表失败",
+          "description": {
+            "NETWORK_ERROR": "无法连接到服务器"
+          }
+        }
+      },
       "fetchResourceListByName": {
         "error": {
           "title": "获取资源列表失败",
@@ -2440,7 +2745,8 @@
           "title": "下载游戏服务器失败",
           "description": {
             "PARSE_ERROR": "服务器返回数据格式错误",
-            "NETWORK_ERROR": "无法连接到服务器"
+            "NETWORK_ERROR": "无法连接到服务器",
+            "DOWNLOAD_ENGINE_ERROR": "下载引擎未能完成操作"
           }
         }
       },
@@ -2454,13 +2760,14 @@
           }
         }
       },
-      "updateMod": {
+      "updateMods": {
         "error": {
           "title": "更新模组失败",
           "description": {
             "PARSE_ERROR": "服务器返回数据格式错误",
             "NETWORK_ERROR": "无法连接到服务器",
-            "FILE_OPERATION_ERROR": "无法重命名旧模组文件"
+            "FILE_OPERATION_ERROR": "无法重命名旧模组文件",
+            "DOWNLOAD_ENGINE_ERROR": "下载引擎未能完成操作"
           }
         }
       }
@@ -2486,7 +2793,10 @@
             "FILE_CREATION_FAILED": "目标文件创建失败",
             "NETWORK_ERROR": "网络错误",
             "CLIENT_JSON_PARSE_ERROR": "实例版本信息解析错误",
-            "ASSET_INDEX_PARSE_ERROR": "资源索引文件解析错误"
+            "ASSET_INDEX_PARSE_ERROR": "资源索引文件解析错误",
+            "DOWNLOAD_ENGINE_ERROR": "下载引擎未能完成操作",
+            "FETCH_ERROR": "无法获取 Mojang Java 运行时列表，请检查网络连接。",
+            "MOJANG_JAVA_UNAVAILABLE": "Mojang 未提供适用于当前平台的此 Java 版本，请选择其他发行方或手动添加 Java。"
           }
         }
       },
@@ -2507,7 +2817,7 @@
           }
         }
       },
-      "restoreInstanceGameConfig": {
+      "resetInstanceGameConfig": {
         "success": "实例游戏设置已重置",
         "error": {
           "title": "实例游戏设置重置失败",
@@ -2546,7 +2856,7 @@
           }
         }
       },
-      "copyResourceToInstances": {
+      "copyResourcesToInstances": {
         "success": "资源复制成功",
         "error": {
           "title": "复制资源失败",
@@ -2667,20 +2977,6 @@
           }
         }
       },
-      "finishModLoaderInstall": {
-        "loading": "正在为 {{instanceName}} 安装模组加载器",
-        "success": "模组加载器安装完成",
-        "error": {
-          "title": "模组加载器安装失败",
-          "description": {
-            "INSTANCE_NOT_FOUND_BY_ID": "实例 ID 不存在",
-            "INSTALLATION_DUPLICATED": "检测到另一个进程已在安装中",
-            "MAIN_CLASS_NOT_FOUND": "主类未找到",
-            "PROCESSOR_EXECUTION_FAILED": "安装任务执行失败",
-            "LOADER_INSTALLER_NOT_FOUND": "加载器安装程序不存在"
-          }
-        }
-      },
       "checkChangeModLoaderAvailablity": {
         "error": {
           "title": "无法更改模组加载器",
@@ -2693,7 +2989,36 @@
         "error": {
           "title": "修改模组加载器失败",
           "description": {
-            "NOT_SUPPORT_CHANGE_MOD_LOADER": "由外部安装的版本，无法卸载或更换"
+            "NOT_SUPPORT_CHANGE_MOD_LOADER": "由外部安装的版本，无法卸载或更换",
+            "DOWNLOAD_ENGINE_ERROR": "下载引擎未能完成操作"
+          }
+        }
+      },
+      "changeOptiFine": {
+        "error": {
+          "title": "修改 OptiFine 失败",
+          "description": {
+            "DOWNLOAD_ENGINE_ERROR": "下载引擎未能完成操作"
+          }
+        }
+      },
+      "removeModLoader": {
+        "success": "模组加载器移除成功",
+        "error": {
+          "title": "模组加载器移除失败",
+          "description": {
+            "INSTANCE_NOT_FOUND_BY_ID": "实例 ID 不存在",
+            "FILE_CREATION_FAILED": "实例配置文件保存失败"
+          }
+        }
+      },
+      "removeOptifine": {
+        "success": "OptiFine 移除成功",
+        "error": {
+          "title": "OptiFine 移除失败",
+          "description": {
+            "INSTANCE_NOT_FOUND_BY_ID": "实例 ID 不存在",
+            "FILE_CREATION_FAILED": "实例配置文件保存失败"
           }
         }
       },
@@ -2702,8 +3027,21 @@
           "title": "获取整合包资源信息失败",
           "description": {
             "FILE_NOT_FOUND_ERROR": "整合包文件不存在，可能已更名、移动或删除",
-            "MODPACK_MANIFEST_PARSE_ERROR": "整合包清单文件解析错误"
+            "MODPACK_MANIFEST_PARSE_ERROR": "整合包清单文件解析错误",
+            "NETWORK_ERROR": "获取整合包所需的模组加载器信息失败，请检查网络连接",
+            "MOD_LOADER_VERSION_PARSE_ERROR": "无法识别整合包所需的模组加载器版本"
           }
+        }
+      },
+      "retrieveExportableFileList": {
+        "error": {
+          "title": "获取可导出文件列表失败"
+        }
+      },
+      "exportModpack": {
+        "success": "导出整合包成功",
+        "error": {
+          "title": "导出整合包失败"
         }
       },
       "addCustomInstanceIcon": {
@@ -2713,37 +3051,64 @@
         }
       }
     },
-    "intelligence": {
-      "checkLLMServiceAvailability": {
-        "success": "生成式 AI 服务可用",
+    "extension": {
+      "retrieveExtensionList": {
         "error": {
-          "title": "生成式 AI 服务不可用",
+          "title": "获取扩展插件列表失败"
+        }
+      },
+      "addExtension": {
+        "success": "扩展插件添加成功",
+        "error": {
+          "title": "扩展插件添加失败",
           "description": {
-            "NETWORK_ERROR": "网络错误",
-            "API_PARSE_ERROR": "无法正常读取服务 API",
-            "NO_SUCH_MODEL": "指定模型不存在，请检查名称是否正确",
-            "INVALID_API_KEY": "API 密钥无效"
+            "INVALID_PACKAGE_FORMAT": "扩展包内容格式无效",
+            "INVALID_IDENTIFIER": "扩展标识符无效",
+            "IDENTIFIER_MISMATCH": "扩展标识符与预期不匹配",
+            "INVALID_NAME": "扩展名称无效",
+            "LAUNCHER_VERSION_TOO_LOW": "启动器版本过低",
+            "EXTENSION_NOT_FOUND": "未找到待添加文件"
           }
         }
       },
-      "fetchLLMChatResponse": {
+      "deleteExtension": {
+        "success": "扩展插件删除成功",
         "error": {
-          "title": "获取 AI 聊天响应失败",
+          "title": "扩展插件删除失败",
           "description": {
-            "NETWORK_ERROR": "网络错误",
-            "NOT_ENABLED": "生成式 AI 功能未启用",
-            "API_PARSE_ERROR": "无法正常读取服务 API",
-            "INVALID_API_KEY": "API 密钥无效",
-            "NO_RESPONSE": "没有返回任何内容"
+            "INVALID_IDENTIFIER": "扩展标识符无效",
+            "EXTENSION_NOT_FOUND": "未找到对应扩展插件"
           }
         }
       }
     },
     "task": {
-      "scheduleProgressiveTaskGroup": {
-        "error": "任务创建失败"
+      "common": {
+        "title": "下载操作失败",
+        "description": {
+          "NETWORK_ERROR": "网络错误：{{details}}",
+          "HTTP_ERROR": "HTTP 错误：{{status}}",
+          "IO_ERROR": "文件操作失败：{{details}}",
+          "CHECKSUM_MISMATCH": "文件校验失败：预期 {{expected}}，实际 {{actual}}",
+          "CORRUPT_FILES": "文件损坏：{{paths, list}}",
+          "MISSING_FIELD": "任务缺少字段：{{field}}",
+          "UNKNOWN_EXECUTOR": "未知的任务执行器：{{executor}}",
+          "INVALID_CONTENT_RANGE": "服务器返回了无效的 Content-Range",
+          "RESUME_OFFSET_MISMATCH": "断点位置不匹配：预期 {{expected}}，实际 {{actual}}",
+          "OTHER_ERROR": "任务失败：{{details}}",
+          "EMPTY_GROUP": "任务组至少需要一个任务",
+          "CHANNEL_CLOSED": "与下载引擎的连接已关闭",
+          "UNKNOWN_GROUP": "找不到任务组 {{groupId}}",
+          "INVALID_STATE": "任务组 {{groupId}} 当前状态不允许此操作",
+          "STORAGE_ERROR": "保存下载状态失败：{{details}}",
+          "ENGINE_NOT_INITIALIZED": "下载引擎尚未初始化",
+          "INSTALLATION_INSTANCE_MISMATCH": "安装实例与任务不匹配",
+          "MOD_LOADER_CHANGED": "安装过程中模组加载器已更改",
+          "OPTIFINE_MISSING": "找不到 OptiFine",
+          "OPTIFINE_CHANGED": "安装过程中 OptiFine 已更改"
+        }
       },
-      "onTaskGroupUpdate": {
+      "onDownloadGroupUpdate": {
         "status": {
           "Started": "{{param}} 下载任务已开始",
           "Failed": "{{param}} 部分下载失败，请重试",
@@ -2770,9 +3135,9 @@
       "appearance": "外观",
       "download": "下载资源",
       "intelligence": "智能",
+      "extension": "扩展插件",
       "help": "文档与帮助",
-      "about": "关于",
-      "dev-test": "开发 - 测试页"
+      "about": "关于"
     }
   },
   "SkinPreview": {
@@ -2784,6 +3149,7 @@
       "wave": "挥手"
     },
     "button": {
+      "saveToLocal": "保存到本地",
       "enableRotation": "启用旋转",
       "disableRotation": "禁用旋转",
       "play": "播放",
@@ -2791,6 +3157,10 @@
     },
     "error": {
       "loadSkin": "加载皮肤失败"
+    },
+    "toast": {
+      "error": "保存皮肤到本地失败",
+      "success": "已将皮肤保存到本地"
     }
   },
   "SpotlightSearchModal": {
@@ -2861,6 +3231,12 @@
     }
   },
   "Utils": {
+    "byteSize": {
+      "b": "B",
+      "kib": "KiB",
+      "mib": "MiB",
+      "gib": "GiB"
+    },
     "datetime": {
       "formatRelativeTime": {
         "now": "现在",
@@ -2902,6 +3278,9 @@
     "button": {
       "agree": "同意并继续"
     }
+  },
+  "WindowTitlebar": {
+    "extensionProvidedPage": "当前页面由扩展 {{name}} 提供"
   },
   "WorldLevelDataModal": {
     "header": {

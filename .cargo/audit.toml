@@ -1,0 +1,7 @@
+[advisories]
+ignore = [
+  # Decorum is enabled only on Windows; its linicon/memmap2 dependency is Linux-only.
+  "RUSTSEC-2026-0186",
+  # pin-utils is pulled only by reqwest-retry's wasm32 timer; the launcher ships native targets.
+  "RUSTSEC-2026-0441",
+]

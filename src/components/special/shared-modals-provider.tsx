@@ -1,13 +1,11 @@
 import DownloadSpecificResourceModal from "@/components//modals/download-specific-resource-modal";
 import AddAuthServerModal from "@/components/modals/add-auth-server-modal";
-import AddPlayerModal from "@/components/modals/add-player-modal";
-import AgentJoinGameModal from "@/components/modals/agent-join-game-modal";
 import AlertResourceDependencyModal from "@/components/modals/alert-resource-dependency-modal";
 import CopyOrMoveModal from "@/components/modals/copy-or-move-modal";
-import { CreateInstanceModal } from "@/components/modals/create-instance-modal";
 import DeleteInstanceDialog from "@/components/modals/delete-instance-alert-dialog";
 import DownloadModpackModal from "@/components/modals/download-modpack-modal";
 import DownloadResourceModal from "@/components/modals/download-resource-modal";
+import ExtensionInfoModal from "@/components/modals/extension-info-modal";
 import GenericConfirmDialog from "@/components/modals/generic-confirm-dialog";
 import ImportModpackModal from "@/components/modals/import-modpack-modal";
 import LaunchProcessModal from "@/components/modals/launch-process-modal";
@@ -34,15 +32,13 @@ const SharedModals: React.FC<{ children: React.ReactNode }> = ({
 
   const modals: Record<string, React.FC<any>> = {
     "add-auth-server": AddAuthServerModal,
-    "add-player": AddPlayerModal,
-    "agent-join-game": AgentJoinGameModal,
     "alert-resource-dependency": AlertResourceDependencyModal,
     "copy-or-move": CopyOrMoveModal,
-    "create-instance": CreateInstanceModal,
     "delete-instance-alert": DeleteInstanceDialog,
     "download-modpack": DownloadModpackModal,
     "download-resource": DownloadResourceModal,
     "download-specific-resource": DownloadSpecificResourceModal,
+    "extension-info": ExtensionInfoModal,
     "generic-confirm": GenericConfirmDialog,
     "import-modpack": ImportModpackModal,
     launch: LaunchProcessModal,
@@ -55,16 +51,19 @@ const SharedModals: React.FC<{ children: React.ReactNode }> = ({
     <>
       {children}
 
-      {Object.keys(modals).map((key) => {
-        const modalParams = modalStates[key];
-        if (!modalParams) return null;
-
+      {modalStates.map(({ key, modalId, params }) => {
+        const { onCloseCallback, ...modalProps } = params;
         const SpecModal = modals[key];
+        if (!SpecModal) return null;
         return (
           <SpecModal
-            key={key}
-            {...modalParams}
-            onClose={() => closeSharedModal(key)}
+            key={modalId}
+            isOpen
+            {...modalProps}
+            onClose={() => {
+              closeSharedModal(key, modalId);
+              onCloseCallback?.();
+            }}
           />
         );
       })}

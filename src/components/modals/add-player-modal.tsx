@@ -41,6 +41,7 @@ import {
   LuServer,
   LuSquareUserRound,
 } from "react-icons/lu";
+import EnterKeyButtonLabel from "@/components/common/enter-key-button-label";
 import { Section } from "@/components/common/section";
 import SegmentedControl from "@/components/common/segmented";
 import SelectPlayerModal from "@/components/modals/select-player-modal";
@@ -58,6 +59,7 @@ import {
 } from "@/models/response";
 import { AccountService } from "@/services/account";
 import { isOfflinePlayernameValid, isUuidValid } from "@/utils/account";
+import { onEnterKeyDown } from "@/utils/keyboard";
 
 interface AddPlayerModalProps extends Omit<ModalProps, "children"> {
   initialPlayerType?: PlayerType;
@@ -89,8 +91,10 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
   const [showAdvancedOptions, setShowAdvancedOptions] =
     useState<boolean>(false);
   const [candidatePlayers, setCandidatePlayers] = useState<Player[]>([]);
+  const [isOAuthSubmitting, setIsOAuthSubmitting] = useState<boolean>(false);
 
   const initialRef = useRef<HTMLInputElement>(null);
+  const oauthRequestIdRef = useRef(0);
 
   const {
     isOpen: isSelectPlayerModalOpen,
@@ -142,13 +146,25 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
     setPassword("");
     setShowAdvancedOptions(false);
     setUuid("");
+    setIsOAuthSubmitting(false);
 
     AccountService.cancelOAuth();
   }, [modalProps.isOpen]);
 
   useEffect(() => {
+    if (isOAuthSubmitting) return;
+
+    oauthRequestIdRef.current += 1;
     setOAuthCodeResponse(undefined);
-  }, [showOAuth, playerType, modalProps.isOpen]);
+    setIsLoading(false);
+    AccountService.cancelOAuth();
+  }, [
+    showOAuth,
+    playerType,
+    modalProps.isOpen,
+    authServer?.authUrl,
+    isOAuthSubmitting,
+  ]);
 
   useEffect(() => {
     setCandidatePlayers([]);
@@ -166,10 +182,14 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
 
   const handleFetchOAuthCode = () => {
     if (playerType === PlayerType.Offline) return;
+    setIsOAuthSubmitting(false);
+    const requestId = ++oauthRequestIdRef.current;
     setOAuthCodeResponse(undefined);
     setIsLoading(true);
     AccountService.fetchOAuthCode(playerType, authServer?.authUrl).then(
       (response) => {
+        if (requestId !== oauthRequestIdRef.current) return;
+
         if (response.status === "success") {
           setOAuthCodeResponse(response.data);
         } else {
@@ -232,6 +252,7 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
           );
       } else {
         if (!oauthCodeResponse) return;
+        setIsOAuthSubmitting(true);
         openUrl(oauthCodeResponse.verificationUri);
         loginServiceFunction = () =>
           AccountService.addPlayerOAuth(
@@ -243,13 +264,17 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
 
       setIsLoading(true);
 
-      loginServiceFunction().then((response) => {
-        if (response.status === "success") {
-          afterLogin(response);
-        } else {
-          afterFailure(response);
-        }
-      });
+      loginServiceFunction()
+        .then((response) => {
+          if (response.status === "success") {
+            afterLogin(response);
+          } else {
+            afterFailure(response);
+          }
+        })
+        .finally(() => {
+          if (isOAuth) setIsOAuthSubmitting(false);
+        });
     }
   };
 
@@ -263,6 +288,22 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
       }
     });
   };
+
+  const isConfirmDisabled =
+    !playername ||
+    (playerType === PlayerType.Offline &&
+      config.basicInfo.allowFullLoginFeature &&
+      !isOfflinePlayernameValid(playername)) ||
+    (!!uuid && !isUuidValid(uuid)) ||
+    (playerType === PlayerType.ThirdParty &&
+      config.basicInfo.allowFullLoginFeature &&
+      authServerList.length > 0 &&
+      (!authServer || !password));
+
+  const handleInputKeyDown = onEnterKeyDown(
+    () => handleLogin(),
+    isConfirmDisabled || isLoading
+  );
 
   const playerTypeList = [
     {
@@ -286,6 +327,7 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
     <Modal
       size={{ base: "md", lg: "lg", xl: "xl" }}
       initialFocusRef={initialRef}
+      returnFocusOnClose={false}
       {...modalProps}
     >
       <ModalOverlay />
@@ -347,6 +389,7 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
                     )}
                     value={playername}
                     onChange={(e) => setPlayername(e.target.value)}
+                    onKeyDown={handleInputKeyDown}
                     required
                     ref={initialRef}
                     focusBorderColor={`${primaryColor}.500`}
@@ -379,6 +422,7 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
                       )}
                       value={uuid}
                       onChange={(e) => setUuid(e.target.value)}
+                      onKeyDown={handleInputKeyDown}
                       focusBorderColor={`${primaryColor}.500`}
                     />
                     <FormErrorMessage>
@@ -440,7 +484,7 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
                                 "AddPlayerModal.3rdparty.authServer.selectSource"
                               )}
                           </MenuButton>
-                          <MenuList>
+                          <MenuList maxH="40vh" overflowY="auto">
                             {authServerList.map((server: AuthServer) => (
                               <MenuItem
                                 key={server.authUrl}
@@ -472,6 +516,7 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
                               )}
                               value={playername}
                               onChange={(e) => setPlayername(e.target.value)}
+                              onKeyDown={handleInputKeyDown}
                               required
                               ref={initialRef}
                               focusBorderColor={`${primaryColor}.500`}
@@ -488,6 +533,7 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
                               type="password"
                               value={password}
                               onChange={(e) => setPassword(e.target.value)}
+                              onKeyDown={handleInputKeyDown}
                               required
                               focusBorderColor={`${primaryColor}.500`}
                             />
@@ -570,21 +616,14 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
             {!showOAuth && playerType !== PlayerType.Microsoft && (
               <Button
                 colorScheme={primaryColor}
+                aria-keyshortcuts="Enter"
                 onClick={() => handleLogin()}
                 isLoading={isLoading}
-                isDisabled={
-                  !playername ||
-                  (playerType === PlayerType.Offline &&
-                    config.basicInfo.allowFullLoginFeature &&
-                    !isOfflinePlayernameValid(playername)) ||
-                  (uuid && !isUuidValid(uuid)) ||
-                  (playerType === PlayerType.ThirdParty &&
-                    config.basicInfo.allowFullLoginFeature &&
-                    authServerList.length > 0 &&
-                    (!authServer || !password))
-                }
+                isDisabled={isConfirmDisabled}
               >
-                {t("General.confirm")}
+                <EnterKeyButtonLabel>
+                  {t("General.confirm")}
+                </EnterKeyButtonLabel>
               </Button>
             )}
           </HStack>

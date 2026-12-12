@@ -1,20 +1,20 @@
-use crate::error::{SJMCLError, SJMCLResult};
-use crate::instance::models::misc::{Instance, ModLoaderType};
-use crate::launcher_config::models::LauncherConfig;
-use crate::resource::models::OptiFineResourceInfo;
-use crate::utils::fs::get_app_resource_filepath;
 use regex::RegexBuilder;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 use serde_with::formats::PreferMany;
-use serde_with::{serde_as, OneOrMany};
-use serialize_skip_none_derive::serialize_skip_none;
+use serde_with::{OneOrMany, serde_as};
+use sjmcl_macros::serialize_skip_none;
+use sjmcl_types::error::{SJMCLError, SJMCLResult};
 use std::cmp::Ordering;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::str::FromStr;
-use std::sync::Mutex;
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
+
+use crate::instance::models::misc::{Instance, ModLoaderType};
+use crate::launcher_config::helpers::java::normalize_java_arch;
+use crate::resource::models::OptiFineResourceInfo;
+use crate::utils::fs::get_app_resource_filepath;
 
 #[serialize_skip_none]
 #[derive(Debug, Deserialize, Serialize, Default, Clone)]
@@ -127,7 +127,7 @@ pub struct InstructionRule {
 }
 
 impl InstructionRule {
-  pub fn is_allowed(&self, target_feature: &FeaturesInfo) -> SJMCLResult<(bool, bool)> {
+  pub fn is_allowed(&self, target_feature: &FeaturesInfo, arch: &str) -> SJMCLResult<(bool, bool)> {
     let mut positive = match self.action.to_lowercase().as_str() {
       "allow" => true,
       "disallow" => false,
@@ -135,7 +135,7 @@ impl InstructionRule {
         return Err(SJMCLError(format!(
           "unknown action format: {}",
           self.action
-        )))
+        )));
       }
     };
     let mut strong = false;
@@ -145,15 +145,19 @@ impl InstructionRule {
       if os_string == "osx" {
         os_string = "macos".to_string();
       }
-      if os_string != "unknown" && tauri_plugin_os::type_().to_string() != os_string {
+      if !os_string.is_empty()
+        && os_string != "unknown"
+        && tauri_plugin_os::type_().to_string() != os_string
+      {
         positive = !positive;
         return Ok((positive, strong));
       }
-      if let Some(ref arch_string) = os_rule.arch {
-        if arch_string != "unknown" && arch_string != tauri_plugin_os::arch() {
-          positive = !positive;
-          return Ok((positive, strong));
-        }
+      if let Some(ref arch_string) = os_rule.arch
+        && arch_string != "unknown"
+        && normalize_java_arch(arch_string) != arch
+      {
+        positive = !positive;
+        return Ok((positive, strong));
       }
       if let Some(ref version_string) = os_rule.version {
         let version_regex = RegexBuilder::new(version_string).build()?;
@@ -320,11 +324,11 @@ pub fn patches_to_info(
     if game_version.is_none() && patch.id == "game" {
       game_version = patch.version.clone();
     }
-    if loader_type == ModLoaderType::Unknown {
-      if let Ok(found_loader_type) = ModLoaderType::from_str(&patch.id) {
-        loader_type = found_loader_type;
-        loader_version = patch.version.clone();
-      }
+    if loader_type == ModLoaderType::Unknown
+      && let Ok(found_loader_type) = ModLoaderType::from_str(&patch.id)
+    {
+      loader_type = found_loader_type;
+      loader_version = patch.version.clone();
     }
     if patch.id == "optifine" {
       optifine_info = Some(OptiFineResourceInfo {
@@ -335,6 +339,167 @@ pub fn patches_to_info(
     }
   }
   (game_version, loader_version, loader_type, optifine_info)
+}
+
+pub fn remove_mod_loader_from_client_info(
+  client_info: &mut McClientInfo,
+  loader_type: ModLoaderType,
+) {
+  if loader_type == ModLoaderType::Unknown {
+    return;
+  }
+
+  let is_target_loader_patch = |patch: &McClientInfo| {
+    ModLoaderType::from_str(&patch.id)
+      .map(|patch_loader_type| match loader_type {
+        ModLoaderType::Forge | ModLoaderType::LegacyForge => {
+          matches!(
+            patch_loader_type,
+            ModLoaderType::Forge | ModLoaderType::LegacyForge
+          )
+        }
+        _ => patch_loader_type == loader_type,
+      })
+      .unwrap_or(false)
+  };
+
+  client_info
+    .patches
+    .retain(|patch| !is_target_loader_patch(patch));
+
+  reset_fields_from_patches(client_info);
+}
+
+pub fn remove_optifine_from_client_info(client_info: &mut McClientInfo) {
+  client_info.patches.retain(|patch| patch.id != "optifine");
+  reset_fields_from_patches(client_info);
+}
+
+fn reset_libraries_from_patches(client_info: &mut McClientInfo) {
+  if client_info.patches.is_empty() {
+    return;
+  }
+  client_info.libraries.clear();
+  let mut library_names = HashSet::new();
+  for patch in &client_info.patches {
+    for library in &patch.libraries {
+      if library_names.insert(library.name.clone()) {
+        client_info.libraries.push(library.clone());
+      }
+    }
+  }
+}
+
+pub fn reset_fields_from_patches(client_info: &mut McClientInfo) {
+  let patches = client_info.patches.clone();
+  let Some(base) = patches.first() else {
+    return;
+  };
+  let has_forge_patch = patches
+    .iter()
+    .any(|patch| matches!(patch.id.as_str(), "cleanroom" | "forge" | "legacyforge"));
+
+  reset_libraries_from_patches(client_info);
+
+  client_info.main_class = base.main_class.clone();
+  client_info.arguments = base.arguments.clone();
+  client_info.minecraft_arguments = base.minecraft_arguments.clone();
+
+  let mut patch_refs = patches.iter().skip(1).collect::<Vec<_>>();
+  patch_refs.sort_by_key(|patch| patch.priority.unwrap_or(i64::MIN));
+
+  // Non-OptiFine `minecraftArguments` replace the inherited template; OptiFine arguments are incremental (ref: #1897).
+  if let Some(minecraft_arguments) = patch_refs
+    .iter()
+    .rev()
+    .filter(|patch| patch.id != "optifine")
+    .filter_map(|patch| patch.minecraft_arguments.as_ref())
+    .find(|arguments| !arguments.is_empty())
+  {
+    client_info.minecraft_arguments = Some(minecraft_arguments.clone());
+  }
+
+  for patch in patch_refs {
+    if let Some(main_class) = &patch.main_class {
+      client_info.main_class = Some(main_class.clone());
+    }
+
+    let mut patch_arguments = patch.arguments.clone();
+    if patch.id == "optifine"
+      && let Some(arguments) = &mut patch_arguments
+    {
+      normalize_optifine_tweaker(arguments, has_forge_patch);
+    }
+
+    if let Some(arguments) = patch_arguments {
+      if let Some(base_arguments) = &mut client_info.arguments {
+        base_arguments.game.extend(arguments.game.clone());
+        base_arguments.jvm.extend(arguments.jvm.clone());
+      } else {
+        client_info.arguments = Some(arguments.clone());
+      }
+      client_info.minecraft_arguments = None;
+    }
+
+    let mut patch_minecraft_arguments = patch.minecraft_arguments.clone();
+    if patch.id == "optifine"
+      && let Some(minecraft_arguments) = &mut patch_minecraft_arguments
+    {
+      normalize_optifine_tweaker_str(minecraft_arguments, has_forge_patch);
+    }
+
+    if let Some(minecraft_arguments) = &patch_minecraft_arguments {
+      if minecraft_arguments.is_empty() {
+        continue;
+      }
+
+      if patch.id != "optifine" {
+        continue;
+      }
+
+      match &mut client_info.minecraft_arguments {
+        Some(base_arguments) if !base_arguments.is_empty() => {
+          if !base_arguments.ends_with(' ') {
+            base_arguments.push(' ');
+          }
+          base_arguments.push_str(minecraft_arguments);
+        }
+        Some(base_arguments) => base_arguments.push_str(minecraft_arguments),
+        None => client_info.minecraft_arguments = Some(minecraft_arguments.clone()),
+      }
+    }
+  }
+}
+
+fn normalize_optifine_tweaker(arguments: &mut LaunchArgumentTemplate, has_forge_patch: bool) {
+  let tweaker = if has_forge_patch {
+    "optifine.OptiFineForgeTweaker"
+  } else {
+    "optifine.OptiFineTweaker"
+  };
+
+  for item in &mut arguments.game {
+    for value in &mut item.value {
+      if matches!(
+        value.as_str(),
+        "optifine.OptiFineTweaker" | "optifine.OptiFineForgeTweaker"
+      ) {
+        *value = tweaker.to_string();
+      }
+    }
+  }
+}
+
+fn normalize_optifine_tweaker_str(arguments: &mut String, has_forge_patch: bool) {
+  let tweaker = if has_forge_patch {
+    "optifine.OptiFineForgeTweaker"
+  } else {
+    "optifine.OptiFineTweaker"
+  };
+
+  *arguments = arguments
+    .replace("optifine.OptiFineForgeTweaker", tweaker)
+    .replace("optifine.OptiFineTweaker", tweaker);
 }
 
 pub async fn libraries_to_info(
@@ -366,24 +531,22 @@ pub async fn libraries_to_info(
         loader_version = Some(v.to_string());
         break;
       }
+      ("com.cleanroommc", "cleanroom") => {
+        loader_type = ModLoaderType::Cleanroom;
+        loader_version = Some(v.to_string());
+        break;
+      }
       ("net.neoforged.fancymodloader", _) | ("net.neoforged", "fancymodloader") => {
         loader_type = ModLoaderType::NeoForge;
-        let arguments = client.arguments.clone();
         // ref: https://github.com/HMCL-dev/HMCL/pull/3638/files
-        if let Some(args) = arguments {
-          for (i, item) in args.game.iter().enumerate() {
-            if item.value[0].contains("--fml.neoForgeVersion")
-              || item.value[0].contains("--fml.forgeVersion")
+        if let Some(args) = &client.arguments {
+          for [item, next] in args.game.array_windows::<2>() {
+            if let Some(option) = item.value.first()
+              && (option.contains("--fml.neoForgeVersion") || option.contains("--fml.forgeVersion"))
+              && let Some(version) = next.value.first()
+              && !version.is_empty()
             {
-              let next = args
-                .game
-                .get(i + 1)
-                .and_then(|it| it.value.first())
-                .cloned()
-                .unwrap_or_default();
-              if !next.is_empty() {
-                loader_version = Some(next);
-              }
+              loader_version = Some(version.clone());
             }
           }
         }
@@ -410,10 +573,14 @@ pub async fn libraries_to_info(
   (game_version, loader_version, loader_type, None)
 }
 
-fn rules_is_allowed(rules: &Vec<InstructionRule>, feature: &FeaturesInfo) -> SJMCLResult<bool> {
+fn rules_is_allowed(
+  rules: &Vec<InstructionRule>,
+  feature: &FeaturesInfo,
+  arch: &str,
+) -> SJMCLResult<bool> {
   let mut weak_allowed = true;
   for rule in rules {
-    let (allow, strong) = rule.is_allowed(feature)?;
+    let (allow, strong) = rule.is_allowed(feature, arch)?;
     if strong {
       return Ok(allow);
     }
@@ -423,35 +590,35 @@ fn rules_is_allowed(rules: &Vec<InstructionRule>, feature: &FeaturesInfo) -> SJM
 }
 
 pub trait IsAllowed {
-  fn is_allowed(&self, feature: &FeaturesInfo) -> SJMCLResult<bool>;
+  fn is_allowed(&self, feature: &FeaturesInfo, arch: &str) -> SJMCLResult<bool>;
 }
 
 impl IsAllowed for ArgumentsItem {
-  fn is_allowed(&self, feature: &FeaturesInfo) -> SJMCLResult<bool> {
-    rules_is_allowed(&self.rules, feature)
+  fn is_allowed(&self, feature: &FeaturesInfo, arch: &str) -> SJMCLResult<bool> {
+    rules_is_allowed(&self.rules, feature, arch)
   }
 }
 
 impl IsAllowed for LibrariesValue {
-  fn is_allowed(&self, feature: &FeaturesInfo) -> SJMCLResult<bool> {
-    rules_is_allowed(&self.rules, feature)
+  fn is_allowed(&self, feature: &FeaturesInfo, arch: &str) -> SJMCLResult<bool> {
+    rules_is_allowed(&self.rules, feature, arch)
   }
 }
 
 impl LaunchArgumentTemplate {
-  pub fn to_jvm_arguments(&self, feature: &FeaturesInfo) -> SJMCLResult<Vec<String>> {
+  pub fn to_jvm_arguments(&self, feature: &FeaturesInfo, arch: &str) -> SJMCLResult<Vec<String>> {
     let mut arguments = Vec::new();
     for argument in &self.jvm {
-      if argument.is_allowed(feature).unwrap_or_default() {
+      if argument.is_allowed(feature, arch).unwrap_or_default() {
         arguments.extend(argument.value.clone());
       }
     }
     Ok(arguments)
   }
-  pub fn to_game_arguments(&self, feature: &FeaturesInfo) -> SJMCLResult<Vec<String>> {
+  pub fn to_game_arguments(&self, feature: &FeaturesInfo, arch: &str) -> SJMCLResult<Vec<String>> {
     let mut arguments = Vec::new();
     for argument in &self.game {
-      if argument.is_allowed(feature).unwrap_or_default() {
+      if argument.is_allowed(feature, arch).unwrap_or_default() {
         arguments.extend(argument.value.clone());
       }
     }
@@ -477,20 +644,19 @@ pub async fn replace_native_libraries(
   app: &AppHandle,
   client_info: &mut McClientInfo,
   instance: &Instance,
+  arch: &str,
 ) -> SJMCLResult<()> {
-  #[cfg(any(
-    all(
-      any(target_arch = "x86", target_arch = "x86_64"),
-      any(target_os = "linux", target_os = "macos")
-    ),
-    target_os = "windows"
-  ))]
+  // Rebuild from the original patches when switching between JVM architectures.
+  reset_libraries_from_patches(client_info);
+
+  let os = tauri_plugin_os::type_().to_string();
+  if os == "windows"
+    || (matches!(os.as_str(), "linux" | "macos") && matches!(arch, "x86" | "x86_64"))
   {
     return Ok(());
   }
 
-  #[cfg(all(target_arch = "aarch64", target_os = "macos"))]
-  {
+  if os == "macos" && arch == "aarch64" {
     use crate::instance::helpers::game_version::compare_game_versions;
     if compare_game_versions(app, instance.version.as_str(), "1.20.1", true).await
       == Ordering::Greater
@@ -501,11 +667,6 @@ pub async fn replace_native_libraries(
 
   let all_replace_map = load_native_libraries_replace_map(app)?;
 
-  let (os, arch) = {
-    let launcher_config_state = app.state::<Mutex<LauncherConfig>>();
-    let cfg = launcher_config_state.lock().unwrap();
-    (cfg.basic_info.os_type.clone(), cfg.basic_info.arch.clone())
-  };
   let platform_key = format!("{}-{}", os.to_lowercase(), arch.to_lowercase());
   let platform_map = match all_replace_map.get(platform_key.as_str()) {
     Some(m) if !m.is_empty() => m,

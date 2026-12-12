@@ -1,7 +1,7 @@
 <img src="docs/figs/banner.png" alt="SJMCL" />
 
 [![Test Build](https://img.shields.io/github/actions/workflow/status/UNIkeEN/SJMCL/test.yml?label=test%20build&logo=github&style=for-the-badge)](https://github.com/UNIkeEN/SJMCL/blob/main/.github/workflows/test.yml)
-![Downloads](https://img.shields.io/github/downloads/UNIkeEN/SJMCL/total?style=for-the-badge)
+![Downloads](https://img.shields.io/github/downloads/UNIkeEN/SJMCL/total?logo=github&style=for-the-badge)
 ![Stars](https://img.shields.io/github/stars/UNIkeEN/SJMCL?style=for-the-badge)
 ![Runs](https://img.shields.io/badge/dynamic/json?color=blue&style=for-the-badge&label=runs&query=$.total_count_str&url=https%3A%2F%2Fmc.sjtu.cn%2Fapi-sjmcl%2Fcount)
 [![Deepwiki](https://img.shields.io/badge/Ask-DeepWiki-20B2AA?logo=&style=for-the-badge)](https://deepwiki.com/UNIkeEN/SJMCL)
@@ -15,7 +15,7 @@
 * **Convenient Resource Download**: Supports downloading game clients, mod loaders, various game resources and modpacks from CurseForge and Modrinth.
 * **Multi-Account System Support**: Built-in Microsoft login and third-party authentication server support, compatible with the OAuth login process proposed by the Yggdrasil Connect proposal.
 * **External Service Collaboration**: Works with external webpages, applications, and Agent services through deeplinks and MCP services, delivering a range of convenient features and automation capabilities.
-* **Open Plugin System**: Supports plugin development to extend the launcher with more interesting and practical features. (Coming Soon)
+* **Open Extension System**: Supports extension development to extend the launcher with more interesting and practical features. [>> View Community Extensions](https://github.com/SJMC-Dev/awesome-SJMCL-extensions/blob/main/README.en.md)
 
 > Note: some features may be limited by region, platform, or bundle type.
 
@@ -35,29 +35,44 @@ SJMCL currently supports the following platforms:
 
 | Platform  | Versions            | Architectures              | Provided Bundles                        |
 |-----------|---------------------|----------------------------|-----------------------------------------|
-| Windows   | 7 and above         | `aarch64`, `i686`, `x86_64`| installer `.exe`, portable `.exe`                 |
+| Windows   | 10 and above       | `aarch64`, `i686`, `x86_64`| installer `.exe`, portable `.exe`                 |
 | macOS     | 10.15 and above     | `aarch64`, `x86_64`        | `.app`, `.dmg`                          |
-| Linux     | webkit2gtk 4.1 (e.g., Ubuntu 22.04) | `aarch64`, `x86_64`   | `.AppImage`, `.deb`, `.rpm`, portable binary |
+| Linux     | webkit2gtk 4.1 (e.g., Ubuntu 22.04) | `aarch64`, `x86_64`   | `.deb`, `.rpm`, portable binary |
 
 To learn about how to use SJMCL’s features and browse frequently asked questions, please refer to the [User Documentation](https://mc.sjtu.cn/sjmcl/en/docs).
-
-### Windows 7
-
-If you need to run SJMCL on Windows 7, please first [download the Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download) and install it. We recommend choosing the 'Evergreen Bootstrapper'.
 
 <details>
 <summary><h3>Install from Command Line</h3></summary>
 
 <details>
-<summary><h4>Arch Linux</h4></summary>
+<summary><h4>Linux</h4></summary>
 
-SJMCL is available on the Arch User Repository (AUR). You can install it using a common [AUR helper](https://wiki.archlinux.org/title/AUR_helpers):
+Install the latest stable release with the Linux installer:
+
+```bash
+curl -LsSf https://mc.sjtu.cn/sjmcl/releases/install.sh | sh -s -- --source sjmc
+```
+
+Install the latest stable release via [Homebrew](https://brew.sh) Cask if [Homebrew](https://brew.sh) is installed:
+
+```bash
+brew install --cask sjmcl
+```
+
+
+Install the portable Linux build without root access:
+
+```bash
+curl -LsSf https://mc.sjtu.cn/sjmcl/releases/install.sh | sh -s -- --portable --source sjmc
+```
+
+Install from the Arch User Repository (AUR) with a common [AUR helper](https://wiki.archlinux.org/title/AUR_helpers):
 
 ```bash
 yay -S sjmcl-bin
 ```
 
-Manual installation without an AUR helper:
+If you do not use an AUR helper, you can also install manually:
 
 ```bash
 git clone https://aur.archlinux.org/sjmcl-bin.git
@@ -65,7 +80,44 @@ cd sjmcl-bin
 makepkg -si
 ```
 
+Install from Snap Store:
+
+```bash
+sudo snap install sjmcl
+```
+
+> [!WARNING]
+> When installing via Snap, game data may be stored in a sandboxed directory by default. Before uninstalling the launcher, please back up important data such as saves, resource packs, and mods in a timely manner.
+
 </details>
+
+<details>
+<summary><h4>macOS</h4></summary>
+
+Install with Homebrew:
+
+```bash
+brew install --cask sjmcl
+```
+
+</details>
+
+<details>
+<summary><h4>Windows</h4></summary>
+
+Install with Winget:
+
+```powershell
+winget install SJMC.SJMCL
+```
+
+> [!WARNING]
+> The Winget index is publicly maintained. Before installing, consider running `winget show SJMC.SJMCL` to inspect the installer URL, and make sure the download source is from `github.com/UNIkeEN/SJMCL` or `sjmcl.club`.
+
+</details>
+
+For more installation options and platform notes, see the [User Documentation](https://mc.sjtu.cn/sjmcl/en/docs/install).
+
 </details>
 
 ## Development and Contributing
@@ -74,13 +126,13 @@ To get started, clone the repository and install the required dependencies:
 
 ```bash
 git clone git@github.com:UNIkeEN/SJMCL.git
-npm install
+pnpm install
 ```
 
 To run the project in development mode:
 
 ```bash
-npm run tauri dev
+pnpm tauri dev
 ```
 
 We warmly invite contributions from everyone. 
@@ -89,9 +141,13 @@ We warmly invite contributions from everyone.
 * API references and some developers’ insights can be found in the [Developer Documentation](https://mc.sjtu.cn/sjmcl/en/dev).
 * Feel free to share your ideas through [Pull Requests](https://github.com/UNIkeEN/SJMCL/pulls) or [GitHub Issues](https://github.com/UNIkeEN/SJMCL/issues).
 
-### Repo Activity
+### Developing Extensions
 
-![Repo Activity](https://repobeats.axiom.co/api/embed/ee2f4be0fbc708179a6b40c83cd8ce80702fe6fe.svg "Repobeats analytics image")
+If you want to develop extensions for SJMCL, check out the [Extension Documentation](https://mc.sjtu.cn/sjmcl/en/dev/extension/). It includes an introduction to the extension system and API references. We also provide a scaffold to help you quickly create a template project and get started.
+
+### Contributors
+
+![Contributors](https://contrib.rocks/image?repo=UNIkeEN/SJMCL "Contributors")
 
 ## Copyright
 

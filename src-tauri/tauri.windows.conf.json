@@ -6,6 +6,11 @@
         "installerIcon": "assets/icons/icon.ico",
         "languages": [
           "English",
+          "Spanish",
+          "French",
+          "Japanese",
+          "Korean",
+          "Russian",
           "SimpChinese",
           "TradChinese"
         ],
@@ -18,7 +23,7 @@
     "windows": [
       {
         "label": "main",
-        "title": " ",
+        "title": "SJMC Launcher",
         "url": "/",
         "width": 820,
         "height": 550,
@@ -26,7 +31,7 @@
         "minHeight": 550,
         "center": true,
         "decorations": false,
-        "dragDropEnabled": false
+        "dragDropEnabled": true
       },
       {
         "label": "game_error",
@@ -38,6 +43,7 @@
         "minWidth": 640,
         "minHeight": 440,
         "center": true,
+        "decorations": false,
         "dragDropEnabled": false
       },
       {
@@ -50,6 +56,7 @@
         "minWidth": 640,
         "minHeight": 440,
         "center": true,
+        "decorations": false,
         "dragDropEnabled": false
       }
     ]

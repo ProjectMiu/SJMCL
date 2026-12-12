@@ -1,64 +1,74 @@
-use reqwest::redirect::Policy;
-use reqwest::{Client, Error};
+use cafebabe::constant_pool::{ConstantPoolItem, LiteralConstant};
 use serde::{Deserialize, Serialize};
+use sjmcl_downloader::Task;
+use sjmcl_types::error::{SJMCLError, SJMCLResult};
 use std::collections::HashMap;
 use std::fs::{self, File};
 use std::io::Read;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use tauri::AppHandle;
-use tauri_plugin_http::reqwest;
 use url::Url;
 use zip::ZipArchive;
 
-use crate::error::{SJMCLError, SJMCLResult};
-use crate::instance::helpers::client_json::{LaunchArgumentTemplate, LibrariesValue, McClientInfo};
-use crate::instance::helpers::loader::common::add_library_entry;
+use crate::download::DownloadTask;
+use crate::instance::helpers::client_json::{
+  DownloadsArtifact, LibrariesDownloads, LibrariesValue, McClientInfo, reset_fields_from_patches,
+};
+use crate::instance::helpers::loader::common::{InstallPlan, add_library_entry};
 use crate::instance::helpers::misc::get_instance_subdir_paths;
 use crate::instance::models::misc::{Instance, InstanceError, InstanceSubdirType, ModLoader};
 use crate::launch::helpers::file_validator::convert_library_name_to_path;
-use crate::resource::helpers::misc::{convert_url_to_target_source, get_download_api};
+use crate::resource::helpers::loader_meta::forge::get_legacy_forge_file;
+use crate::resource::helpers::misc::{get_download_api, get_download_urls};
 use crate::resource::models::{ResourceType, SourceType};
-use crate::tasks::commands::schedule_progressive_task_group;
-use crate::tasks::download::DownloadParam;
-use crate::tasks::PTaskParam;
 
-async fn fetch_bmcl_forge_installer_url(
-  root: Url,
-  game_version: &str,
-  loader_ver: &str,
-  branch: Option<&str>,
-) -> Result<String, Error> {
-  let client = Client::builder().redirect(Policy::limited(5)).build()?;
+// Additional client dependencies listed by the first Forge 1.6.1 installer (8.9.0.753).
+const EARLY_FORGE_LAUNCHWRAPPER_LIBRARIES: &[(&str, ResourceType, i64, &str)] = &[
+  (
+    "net.minecraft:launchwrapper:1.3",
+    ResourceType::Libraries,
+    17357,
+    "78049b4cc4611e812a8d2e27c08a295d15df1fba",
+  ),
+  (
+    "org.ow2.asm:asm-all:4.1",
+    ResourceType::Libraries,
+    214592,
+    "054986e962b88d8660ae4566475658469595ef58",
+  ),
+  (
+    "lzma:lzma:0.0.1",
+    ResourceType::Libraries,
+    5762,
+    "521616dc7487b42bef0e803bd2fa3faf668101d7",
+  ),
+  (
+    "org.scala-lang:scala-library:2.10.2",
+    ResourceType::ForgeMavenNew,
+    7121818,
+    "6ba65d12cd09d441083262d6f73d2257fec7c663",
+  ),
+  (
+    "org.scala-lang:scala-compiler:2.10.2",
+    ResourceType::ForgeMavenNew,
+    14411577,
+    "64c8b1380cc53d6850823d6e4e7ae984aa44ef9c",
+  ),
+];
 
-  let response = client
-    .get(root)
-    .query(&[
-      ("mcversion", game_version),
-      ("version", loader_ver),
-      ("branch", branch.unwrap_or("")),
-      ("category", "installer"),
-      ("format", "jar"),
-    ])
-    .send()
-    .await?;
-
-  let final_url = response.url().to_string();
-  Ok(final_url)
-}
-
-pub async fn install_forge_loader(
+fn get_forge_file_sources(
   priority: &[SourceType],
   game_version: &str,
   loader: &ModLoader,
-  lib_dir: PathBuf,
-  task_params: &mut Vec<PTaskParam>,
-) -> SJMCLResult<()> {
+  category: &str,
+  format: &str,
+) -> SJMCLResult<Vec<Url>> {
   let loader_ver = &loader.version;
 
-  let mut installer_url_opt: Option<Url> = None;
+  let mut sources = Vec::new();
   for source_type in priority.iter() {
     if let Ok(root) = get_download_api(*source_type, ResourceType::ForgeInstall) {
-      let url_res: SJMCLResult<Url> = match source_type {
+      let url = match source_type {
         SourceType::Official => {
           let full_ver = vec![
             game_version,
@@ -69,50 +79,78 @@ pub async fn install_forge_loader(
           .filter(|s| !s.is_empty())
           .collect::<Vec<_>>()
           .join("-");
-          Ok(root.join(&format!("{full_ver}/forge-{full_ver}-installer.jar"))?)
+          root.join(&format!("{full_ver}/forge-{full_ver}-{category}.{format}"))?
         }
         SourceType::BMCLAPIMirror => {
-          let s = fetch_bmcl_forge_installer_url(
-            root,
-            game_version,
-            loader_ver,
-            loader.branch.as_deref(),
-          )
-          .await?;
-          Ok(Url::parse(&s)?)
+          let mut url = root;
+          url.query_pairs_mut().extend_pairs([
+            ("mcversion", game_version),
+            ("version", loader_ver.as_str()),
+            ("branch", loader.branch.as_deref().unwrap_or("")),
+            ("category", category),
+            ("format", format),
+          ]);
+          url
         }
       };
-      if let Ok(url) = url_res {
-        installer_url_opt = Some(url);
-        break;
-      }
+      sources.push(url);
     }
   }
 
-  let installer_url = installer_url_opt.ok_or(SJMCLError(
-    "failed to resolve Forge installer URL".to_string(),
-  ))?;
+  if sources.is_empty() {
+    return Err(SJMCLError("failed to resolve Forge installer URL".into()));
+  }
+  Ok(sources)
+}
 
-  let installer_coord = format!("net.minecraftforge:forge:{}-installer", loader.version);
+fn legacy_forge_coordinate(game_version: &str, loader: &ModLoader, category: &str) -> String {
+  format!(
+    "net.minecraftforge:forge:{}-{}:{}@zip",
+    game_version, loader.version, category
+  )
+}
+
+pub async fn install_forge_loader(
+  app: &AppHandle,
+  priority: &[SourceType],
+  game_version: &str,
+  loader: &ModLoader,
+  lib_dir: PathBuf,
+  task_params: &mut Vec<DownloadTask>,
+) -> SJMCLResult<()> {
+  let legacy_file =
+    get_legacy_forge_file(app, game_version, &loader.version, loader.branch.as_deref()).await;
+  let (category, format) = legacy_file
+    .as_ref()
+    .map(|file| (file.category.as_str(), file.format.as_str()))
+    .unwrap_or(("installer", "jar"));
+  let sources = get_forge_file_sources(priority, game_version, loader, category, format)?;
+
+  let installer_coord = legacy_file
+    .as_ref()
+    .map(|file| legacy_forge_coordinate(game_version, loader, &file.category))
+    .unwrap_or_else(|| format!("net.minecraftforge:forge:{}-installer", loader.version));
   let installer_rel = convert_library_name_to_path(&installer_coord, None)?;
   let installer_path = lib_dir.join(&installer_rel);
 
-  task_params.push(PTaskParam::Download(DownloadParam {
-    src: installer_url,
+  task_params.push(DownloadTask {
+    sources,
     dest: installer_path.clone(),
     filename: None,
-    sha1: None,
-  }));
+    size: None,
+    sha1: legacy_file.map(|file| file.hash),
+  });
 
   Ok(())
 }
 
-pub async fn download_forge_libraries(
+pub fn download_forge_libraries(
   app: &AppHandle,
   priority: &[SourceType],
   instance: &Instance,
   client_info: &mut McClientInfo,
-) -> SJMCLResult<()> {
+  parent_tasks: &[Task],
+) -> SJMCLResult<InstallPlan> {
   let subdirs = get_instance_subdir_paths(
     app,
     instance,
@@ -122,14 +160,41 @@ pub async fn download_forge_libraries(
   let [root_dir, lib_dir] = subdirs.as_slice() else {
     return Err(InstanceError::InvalidSourcePath.into());
   };
-  let mut task_params = vec![];
+  // Use the archive selected for this download group, even if an installer is cached.
+  for category in ["universal", "client"] {
+    let name = legacy_forge_coordinate(&instance.version, &instance.mod_loader, category);
+    let archive_rel = convert_library_name_to_path(&name, None)?;
+    let archive_path = lib_dir.join(archive_rel);
+    if let Some(task) = parent_tasks.iter().find(|task| {
+      task.executor == "download" && task.dest.as_deref() == Some(archive_path.as_path())
+    }) {
+      let sha1 = task
+        .sha1
+        .as_deref()
+        .ok_or(InstanceError::InstallProfileParseError)?;
+      return prepare_legacy_forge(
+        priority,
+        instance,
+        root_dir,
+        lib_dir,
+        client_info,
+        category,
+        sha1,
+      );
+    }
+  }
 
+  let mut task_params = vec![];
+  let mut processors = vec![];
   let installer_coord = format!(
     "net.minecraftforge:forge:{}-installer",
     instance.mod_loader.version
   );
   let installer_rel = convert_library_name_to_path(&installer_coord, None)?;
   let installer_path = lib_dir.join(&installer_rel);
+  if !installer_path.is_file() {
+    return Err(InstanceError::LoaderInstallerNotFound.into());
+  }
   let bin_patch = lib_dir.join(convert_library_name_to_path(
     &format!(
       "net.minecraftforge:forge:{}:clientdata@lzma",
@@ -137,16 +202,13 @@ pub async fn download_forge_libraries(
     ),
     None,
   )?);
-  if !installer_path.exists() {
-    return Err(InstanceError::LoaderInstallerNotFound.into());
-  }
   let file = File::open(&installer_path)?;
   let mut archive = ZipArchive::new(file)?;
 
   // Extract maven folder contents to lib_dir
   for i in 0..archive.len() {
     let mut file = archive.by_index(i)?;
-    let path = file.mangled_name();
+    let path = file.mangled_name()?;
     let outpath = if path.starts_with("maven/") {
       // Remove "maven/" prefix and join with lib_dir
       let relative_path = path.strip_prefix("maven/").unwrap();
@@ -159,10 +221,10 @@ pub async fn download_forge_libraries(
 
     if file.is_file() {
       // Create parent directories if they don't exist
-      if let Some(p) = outpath.parent() {
-        if !p.exists() {
-          fs::create_dir_all(p)?;
-        }
+      if let Some(p) = outpath.parent()
+        && !p.exists()
+      {
+        fs::create_dir_all(p)?;
       }
 
       // Extract file
@@ -215,31 +277,33 @@ pub async fn download_forge_libraries(
       if args_map.contains_key(&format!("{{{key}}}")) {
         continue;
       }
-      let mut value_client = value.client.clone();
-      if value_client.starts_with('[') && value_client.ends_with(']') {
-        value_client = value_client
-          .trim_start_matches('[')
-          .trim_end_matches(']')
-          .to_string();
-        value_client = lib_dir
-          .join(convert_library_name_to_path(&value_client, None)?)
+      let value_client = if let Some(library) = value.client.strip_circumfix('[', ']') {
+        lib_dir
+          .join(convert_library_name_to_path(library, None)?)
           .to_string_lossy()
-          .to_string();
-      }
+          .into_owned()
+      } else {
+        value.client.clone()
+      };
       args_map.insert(format!("{{{key}}}"), value_client);
     }
 
     for processor in profile.processors.iter_mut() {
       if processor.args.contains(&"DOWNLOAD_MOJMAPS".to_string()) {
-        if let Some(mojmaps) = args_map.get("{MOJMAPS}") {
-          if let Some(client_mappings) = client_info.downloads.get("client_mappings") {
-            task_params.push(PTaskParam::Download(DownloadParam {
-              src: client_mappings.url.parse()?,
-              dest: lib_dir.join(mojmaps),
-              filename: None,
-              sha1: Some(client_mappings.sha1.clone()),
-            }));
-          }
+        if let Some(mojmaps) = args_map.get("{MOJMAPS}")
+          && let Some(client_mappings) = client_info.downloads.get("client_mappings")
+        {
+          task_params.push(DownloadTask {
+            sources: get_download_urls(
+              &client_mappings.url.parse()?,
+              &[ResourceType::Launcher],
+              priority,
+            )?,
+            dest: lib_dir.join(mojmaps),
+            filename: None,
+            size: u64::try_from(client_mappings.size).ok(),
+            sha1: Some(client_mappings.sha1.clone()),
+          });
         }
         processor.args.clear();
         continue;
@@ -258,15 +322,11 @@ pub async fn download_forge_libraries(
       }
 
       for arg in processor.args.iter_mut() {
-        if arg.starts_with('[') && arg.ends_with(']') {
-          *arg = arg
-            .trim_start_matches('[')
-            .trim_end_matches(']')
-            .to_string();
+        if let Some(library) = arg.strip_circumfix('[', ']') {
           *arg = lib_dir
-            .join(convert_library_name_to_path(arg, None)?)
+            .join(convert_library_name_to_path(library, None)?)
             .to_string_lossy()
-            .to_string();
+            .into_owned();
         }
         for (key, value) in &args_map {
           *arg = arg.replace(key, value);
@@ -282,59 +342,46 @@ pub async fn download_forge_libraries(
       }
     });
 
-    fs::write(
-      instance.version_path.join("install_profile.json"),
-      &serde_json::to_vec_pretty(&profile)?,
-    )?;
+    processors = profile.processors;
 
     let forge_info: McClientInfo = serde_json::from_str(&version)?;
     client_info.main_class = forge_info.main_class.clone();
 
+    let mut loader_libraries = vec![];
     for lib in forge_info.libraries.iter() {
       let name = &lib.name;
       add_library_entry(&mut client_info.libraries, name, Some(lib.clone()))?;
+      add_library_entry(&mut loader_libraries, name, Some(lib.clone()))?;
 
-      let url = lib
-        .downloads
-        .as_ref()
-        .and_then(|d| d.artifact.as_ref())
-        .map(|a| a.url.as_str())
-        .unwrap_or_default();
-      if url.is_empty() {
+      let artifact = lib.downloads.as_ref().and_then(|d| d.artifact.as_ref());
+      let Some(artifact) = artifact.filter(|artifact| !artifact.url.is_empty()) else {
         continue;
-      }
+      };
 
-      task_params.push(PTaskParam::Download(DownloadParam {
-        src: convert_url_to_target_source(
-          &Url::parse(url)?,
+      task_params.push(DownloadTask {
+        sources: get_download_urls(
+          &Url::parse(&artifact.url)?,
           &[
             ResourceType::ForgeMaven,
             ResourceType::ForgeMavenNew,
             ResourceType::Libraries,
           ],
-          &priority[0],
+          priority,
         )?,
         dest: lib_dir.join(&convert_library_name_to_path(name, None)?),
         filename: None,
-        sha1: None,
-      }));
+        size: u64::try_from(artifact.size).ok(),
+        sha1: Some(artifact.sha1.clone()).filter(|sha1| !sha1.is_empty()),
+      });
     }
 
-    let (arguments, minecraft_arguments) = if let Some(v_args) = &client_info.arguments {
-      let nf_args = forge_info
-        .arguments
-        .ok_or(InstanceError::ModLoaderVersionParseError)?;
-
-      let new_args = LaunchArgumentTemplate {
-        game: [v_args.game.clone(), nf_args.game.clone()].concat(),
-        jvm: [v_args.jvm.clone(), nf_args.jvm.clone()].concat(),
-      };
-      (Some(new_args), None)
+    let arguments = forge_info.arguments.clone();
+    let minecraft_arguments = if arguments.is_some() {
+      None
     } else {
-      (None, forge_info.minecraft_arguments)
+      forge_info.minecraft_arguments.clone()
     };
-    client_info.arguments = arguments.clone();
-    client_info.minecraft_arguments = minecraft_arguments.clone();
+
     client_info.patches.push(McClientInfo {
       id: "forge".to_string(),
       version: Some(forge_info.id.clone()),
@@ -343,37 +390,34 @@ pub async fn download_forge_libraries(
       main_class: forge_info.main_class.clone(),
       arguments,
       minecraft_arguments,
+      libraries: loader_libraries,
       ..Default::default()
     });
 
     for lib in profile.libraries.iter() {
       let name = &lib.name;
-      let url = lib
-        .downloads
-        .as_ref()
-        .and_then(|d| d.artifact.as_ref())
-        .map(|a| a.url.as_str())
-        .unwrap_or_default();
+      let artifact = lib.downloads.as_ref().and_then(|d| d.artifact.as_ref());
 
-      if url.is_empty() {
+      let Some(artifact) = artifact.filter(|artifact| !artifact.url.is_empty()) else {
         continue;
-      }
+      };
 
       let rel = convert_library_name_to_path(&name.to_string(), None)?;
-      task_params.push(PTaskParam::Download(DownloadParam {
-        src: convert_url_to_target_source(
-          &Url::parse(url)?,
+      task_params.push(DownloadTask {
+        sources: get_download_urls(
+          &Url::parse(&artifact.url)?,
           &[
             ResourceType::ForgeMaven,
             ResourceType::ForgeMavenNew,
             ResourceType::Libraries,
           ],
-          &priority[0],
+          priority,
         )?,
         dest: lib_dir.join(&rel),
         filename: None,
-        sha1: None,
-      }));
+        size: u64::try_from(artifact.size).ok(),
+        sha1: Some(artifact.sha1.clone()).filter(|sha1| !sha1.is_empty()),
+      });
     }
   } else {
     // It's legacy version Forge installer
@@ -406,10 +450,10 @@ pub async fn download_forge_libraries(
 
     let mut file = archive.by_name(&profile.install.file_path)?;
     let dest_path = lib_dir.join(convert_library_name_to_path(&profile.install.path, None)?);
-    if let Some(parent) = dest_path.parent() {
-      if !parent.exists() {
-        fs::create_dir_all(parent)?;
-      }
+    if let Some(parent) = dest_path.parent()
+      && !parent.exists()
+    {
+      fs::create_dir_all(parent)?;
     }
     let mut output = File::create(&dest_path)?;
     std::io::copy(&mut file, &mut output)?;
@@ -431,39 +475,204 @@ pub async fn download_forge_libraries(
       };
 
       let rel = convert_library_name_to_path(&name, None)?;
-      let src = convert_url_to_target_source(
+      let sources = get_download_urls(
         &url.join(&rel)?,
         &[
           ResourceType::ForgeMaven,
           ResourceType::ForgeMavenNew,
           ResourceType::Libraries,
         ],
-        &priority[0],
+        priority,
       )?;
-      task_params.push(PTaskParam::Download(DownloadParam {
-        src,
+      task_params.push(DownloadTask {
+        sources,
         dest: lib_dir.join(&rel),
         filename: None,
+        size: None,
         sha1: None,
-      }));
+      });
     }
     client_info.patches.push(new_patch);
   }
 
+  reset_fields_from_patches(client_info);
+
   let mut seen = std::collections::HashSet::new();
-  task_params.retain(|param| match param {
-    PTaskParam::Download(dp) => seen.insert(dp.dest.clone()),
-  });
+  task_params.retain(|param| seen.insert(param.dest.clone()));
 
-  schedule_progressive_task_group(
-    app.clone(),
-    format!("forge-libraries?{}", instance.id),
-    task_params,
-    true,
-  )
-  .await?;
+  Ok(InstallPlan {
+    tasks: task_params,
+    processors,
+  })
+}
 
-  Ok(())
+fn prepare_legacy_forge(
+  priority: &[SourceType],
+  instance: &Instance,
+  root_dir: &Path,
+  lib_dir: &Path,
+  client_info: &mut McClientInfo,
+  category: &str,
+  sha1: &str,
+) -> SJMCLResult<InstallPlan> {
+  let name = legacy_forge_coordinate(&instance.version, &instance.mod_loader, category);
+  let path = convert_library_name_to_path(&name, None)?;
+  let archive_path = lib_dir.join(&path);
+  if !archive_path.is_file() {
+    return Err(InstanceError::LoaderInstallerNotFound.into());
+  }
+  let mut archive = ZipArchive::new(File::open(&archive_path)?)?;
+  let sources = get_forge_file_sources(
+    &[SourceType::Official],
+    &instance.version,
+    &instance.mod_loader,
+    category,
+    "zip",
+  )?;
+
+  let mut patch = McClientInfo {
+    id: "forge".to_string(),
+    version: Some(instance.mod_loader.version.clone()),
+    priority: Some(30000),
+    inherits_from: Some(instance.version.clone()),
+    libraries: vec![LibrariesValue {
+      name,
+      downloads: Some(LibrariesDownloads {
+        artifact: Some(DownloadsArtifact {
+          path,
+          url: sources[0].to_string(),
+          sha1: sha1.to_string(),
+          size: fs::metadata(&archive_path)?.len() as i64,
+        }),
+        ..Default::default()
+      }),
+      ..Default::default()
+    }],
+    ..Default::default()
+  };
+  let tasks = if archive
+    .index_for_name("cpw/mods/fml/common/launcher/FMLTweaker.class")
+    .is_some()
+  {
+    // Early 1.6.1 archives use LaunchWrapper and bundle their deobfuscation data.
+    let arguments = client_info
+      .minecraft_arguments
+      .as_deref()
+      .ok_or(InstanceError::InstallProfileParseError)?;
+    patch.main_class = Some("net.minecraft.launchwrapper.Launch".into());
+    patch.minecraft_arguments = Some(format!(
+      "{arguments} --tweakClass cpw.mods.fml.common.launcher.FMLTweaker"
+    ));
+    let mut tasks = Vec::new();
+    // Archives without an installer profile need these dependencies added explicitly.
+    for &(name, resource_type, size, sha1) in EARLY_FORGE_LAUNCHWRAPPER_LIBRARIES {
+      let path = convert_library_name_to_path(name, None)?;
+      let url = get_download_api(SourceType::Official, resource_type)?.join(&path)?;
+      patch.libraries.push(LibrariesValue {
+        name: name.to_string(),
+        downloads: Some(LibrariesDownloads {
+          artifact: Some(DownloadsArtifact {
+            path: path.clone(),
+            url: url.to_string(),
+            sha1: sha1.to_string(),
+            size,
+          }),
+          ..Default::default()
+        }),
+        ..Default::default()
+      });
+      tasks.push(DownloadTask {
+        sources: get_download_urls(&url, &[resource_type], priority)?,
+        dest: lib_dir.join(path),
+        filename: None,
+        size: Some(size as u64),
+        sha1: Some(sha1.to_string()),
+      });
+    }
+    tasks
+  } else {
+    // Pre-LaunchWrapper Forge overrides vanilla classes directly through the classpath.
+    get_legacy_fml_library_tasks(&mut archive, root_dir, priority)?
+  };
+  client_info.patches.push(patch);
+  reset_fields_from_patches(client_info);
+
+  Ok(InstallPlan {
+    tasks,
+    processors: Vec::new(),
+  })
+}
+
+fn get_legacy_fml_library_tasks(
+  archive: &mut ZipArchive<File>,
+  root_dir: &Path,
+  priority: &[SourceType],
+) -> SJMCLResult<Vec<DownloadTask>> {
+  let mut bytes = Vec::new();
+  match archive.by_name("cpw/mods/fml/relauncher/CoreFMLLibraries.class") {
+    Ok(mut file) => {
+      file.read_to_end(&mut bytes)?;
+    }
+    Err(zip::result::ZipError::FileNotFound) => return Ok(Vec::new()),
+    Err(error) => return Err(error.into()),
+  }
+  let class = cafebabe::parse_class(&bytes).map_err(|_| InstanceError::InstallProfileParseError)?;
+  let strings = class
+    .constantpool_iter()
+    .filter_map(|item| match item {
+      ConstantPoolItem::LiteralConstant(LiteralConstant::String(value)) => Some(value.into_owned()),
+      _ => None,
+    })
+    .collect::<Vec<_>>();
+
+  // CoreFMLLibraries declares parallel filename/hash arrays in constant-pool order.
+  let names = strings
+    .iter()
+    .filter(|value| value.ends_with(".jar") || value.ends_with(".zip"))
+    .cloned()
+    .collect::<Vec<_>>();
+  let hashes = strings
+    .iter()
+    .filter(|value| value.len() == 40 && value.bytes().all(|byte| byte.is_ascii_hexdigit()))
+    .cloned()
+    .collect::<Vec<_>>();
+  if names.len() != hashes.len() {
+    return Err(InstanceError::InstallProfileParseError.into());
+  }
+  let mut libraries = names.into_iter().zip(hashes).collect::<Vec<_>>();
+  let properties = java_properties::read(archive.by_name("fmlversion.properties")?)?;
+  if let Some(hash) = properties.get("fmlbuild.deobfuscation.hash") {
+    let version = properties
+      .get("fmlbuild.mcversion")
+      .ok_or(InstanceError::InstallProfileParseError)?;
+    libraries.push((format!("deobfuscation_data_{version}.zip"), hash.clone()));
+  }
+
+  let base_url = get_download_api(SourceType::Official, ResourceType::ForgeFmlLibraries)?;
+  libraries
+    .into_iter()
+    .map(|(name, hash)| {
+      if !name
+        .bytes()
+        .all(|byte| byte.is_ascii_alphanumeric() || b"._-".contains(&byte))
+        || hash.len() != 40
+        || !hash.bytes().all(|byte| byte.is_ascii_hexdigit())
+      {
+        return Err(InstanceError::InstallProfileParseError.into());
+      }
+      Ok(DownloadTask {
+        sources: get_download_urls(
+          &base_url.join(&name)?,
+          &[ResourceType::ForgeFmlLibraries],
+          priority,
+        )?,
+        dest: root_dir.join("lib").join(name),
+        filename: None,
+        size: None,
+        sha1: Some(hash),
+      })
+    })
+    .collect()
 }
 
 #[derive(Serialize, Deserialize, Debug, Default)]

@@ -1,51 +1,50 @@
 mod account;
 mod discover;
-mod error;
+mod download;
+mod extension;
 mod instance;
 mod intelligence;
 mod launch;
 mod launcher_config;
-mod partial;
 mod resource;
-mod storage;
-mod tasks;
 mod utils;
 
 use account::helpers::authlib_injector::info::refresh_and_update_auth_servers;
 use account::helpers::offline::yggdrasil_server::YggdrasilServer;
 use account::models::AccountInfo;
-use instance::helpers::misc::refresh_and_update_instances;
-use instance::helpers::mods::translation::LocalModTranslationsCache;
+use instance::helpers::misc::{InstanceRefreshLock, refresh_and_update_instances};
 use instance::models::misc::Instance;
-use intelligence::azalea_bot::models::AgentState;
 use launch::models::LaunchingState;
-use launcher_config::helpers::java::refresh_and_update_javas;
+use launcher_config::helpers::java::{JavaDiscovery, ensure_java_discovery};
+use launcher_config::helpers::misc::auto_clear_download_cache;
 use launcher_config::models::{JavaInfo, LauncherConfig};
-use resource::helpers::mod_db::{initialize_mod_db, ModDataBase};
+use resource::helpers::mod_db::{ModDataBase, initialize_mod_db};
+use resource::helpers::translation::LocalModTranslationsCache;
+use resource::helpers::translation::cache::ResourceTranslationsCache;
+use sjmcl_types::storage::Storage;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{LazyLock, Mutex, OnceLock};
-use storage::Storage;
-use tasks::monitor::TaskMonitor;
+use tauri::Manager;
 use utils::portable::is_portable;
-use utils::web::build_sjmcl_client;
+use utils::web::{build_sjmcl_download_client, build_sjmcl_general_client};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 use tauri::path::BaseDirectory;
-use tauri::Manager;
+use tauri_plugin_opener::OpenerExt;
 
 #[cfg(target_os = "windows")]
 use tauri_plugin_decorum::WebviewWindowExt;
 
-use crate::intelligence::models::ChatHistory;
-
 static EXE_PATH: LazyLock<PathBuf> = LazyLock::new(|| std::env::current_exe().unwrap());
-
 static EXE_DIR: LazyLock<PathBuf> = LazyLock::new(|| EXE_PATH.parent().unwrap().to_path_buf());
-
 static IS_PORTABLE: LazyLock<bool> = LazyLock::new(|| is_portable().unwrap_or(false));
-
 static APP_DATA_DIR: OnceLock<PathBuf> = OnceLock::new();
+
+fn open_modpack_deeplink(handle: &tauri::AppHandle, path: &str) {
+  let deep_link = format!("sjmcl://import-modpack?path={}", urlencoding::encode(path));
+  let _ = handle.opener().open_url(&deep_link, None::<&str>);
+}
 
 pub async fn run() {
   let exit_code = {
@@ -57,20 +56,27 @@ pub async fn run() {
       .plugin(tauri_plugin_http::init())
       .plugin(tauri_plugin_opener::init())
       .plugin(tauri_plugin_os::init())
-      .plugin(tauri_plugin_process::init())
-      .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+      .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
         let main_window = app.get_webview_window("main").expect("no main window");
-
         let _ = main_window.show(); // may hide by launcher_visibility settings
-                                    // FIXME: this show() seems no use in macOS build mode (ref: https://github.com/tauri-apps/tauri/issues/13400#issuecomment-2866462355).
+        // FIXME: this show() seems no use in macOS build mode (ref: https://github.com/tauri-apps/tauri/issues/13400#issuecomment-2866462355).
         let _ = main_window.set_focus();
+
+        // .mrpack file association (warm start)
+        for arg in &args {
+          if arg.ends_with(".mrpack") && !arg.starts_with("sjmcl://") {
+            open_modpack_deeplink(app, arg);
+          }
+        }
       }))
       .plugin(
         tauri_plugin_window_state::Builder::new()
           .with_state_flags(
             tauri_plugin_window_state::StateFlags::POSITION
-              | tauri_plugin_window_state::StateFlags::SIZE,
+              | tauri_plugin_window_state::StateFlags::SIZE
+              | tauri_plugin_window_state::StateFlags::MAXIMIZED,
           )
+          .with_filter(|label| label == "main")
           .build(),
       );
 
@@ -81,7 +87,7 @@ pub async fn run() {
       .invoke_handler(tauri::generate_handler![
         launcher_config::commands::retrieve_launcher_config,
         launcher_config::commands::update_launcher_config,
-        launcher_config::commands::restore_launcher_config,
+        launcher_config::commands::reset_launcher_config,
         launcher_config::commands::export_launcher_config,
         launcher_config::commands::import_launcher_config,
         launcher_config::commands::reveal_launcher_config,
@@ -90,7 +96,9 @@ pub async fn run() {
         launcher_config::commands::delete_custom_background,
         launcher_config::commands::retrieve_java_list,
         launcher_config::commands::validate_java,
+        launcher_config::commands::fetch_mojang_java_versions,
         launcher_config::commands::download_mojang_java,
+        launcher_config::commands::retrieve_supported_graphics_renderers,
         launcher_config::commands::check_game_directory,
         launcher_config::commands::clear_download_cache,
         launcher_config::commands::check_launcher_update,
@@ -109,6 +117,8 @@ pub async fn run() {
         account::commands::update_player_skin_offline_local,
         account::commands::delete_player,
         account::commands::refresh_player,
+        account::commands::retrieve_microsoft_friend_list,
+        account::commands::update_microsoft_friend,
         account::commands::retrieve_auth_server_list,
         account::commands::fetch_auth_server,
         account::commands::add_auth_server,
@@ -119,11 +129,12 @@ pub async fn run() {
         instance::commands::create_instance,
         instance::commands::update_instance_config,
         instance::commands::retrieve_instance_game_config,
-        instance::commands::restore_instance_game_config,
+        instance::commands::reset_instance_game_config,
         instance::commands::retrieve_instance_subdir_path,
+        instance::commands::read_instance_file,
         instance::commands::delete_instance,
         instance::commands::rename_instance,
-        instance::commands::copy_resource_to_instances,
+        instance::commands::copy_resources_to_instances,
         instance::commands::move_resource_to_instance,
         instance::commands::retrieve_world_list,
         instance::commands::retrieve_world_details,
@@ -138,22 +149,15 @@ pub async fn run() {
         instance::commands::retrieve_screenshot_list,
         instance::commands::toggle_mod_by_extension,
         instance::commands::create_launch_desktop_shortcut,
-        instance::commands::finish_mod_loader_install,
         instance::commands::check_change_mod_loader_availablity,
         instance::commands::change_mod_loader,
+        instance::commands::change_optifine,
+        instance::commands::remove_mod_loader,
+        instance::commands::remove_optifine,
         instance::commands::retrieve_modpack_meta_info,
         instance::commands::add_custom_instance_icon,
-        intelligence::commands::retrieve_llm_models,
-        intelligence::commands::fetch_llm_chat_response,
-        intelligence::commands::fetch_llm_chat_response_stream,
-        intelligence::commands::save_intelligence_provider,
-        intelligence::commands::delete_intelligence_provider,
-        intelligence::commands::set_active_intelligence_provider,
-        intelligence::commands::retrieve_chat_sessions,
-        intelligence::commands::retrieve_chat_session,
-        intelligence::commands::save_chat_session,
-        intelligence::commands::delete_chat_session,
-        intelligence::commands::join_local_server,
+        instance::commands::retrieve_exportable_file_list,
+        instance::commands::export_modpack,
         launch::commands::select_suitable_jre,
         launch::commands::validate_game_files,
         launch::commands::validate_selected_player,
@@ -175,25 +179,19 @@ pub async fn run() {
         resource::commands::fetch_remote_resource_by_id,
         discover::commands::fetch_news_sources_info,
         discover::commands::fetch_news_post_summaries,
-        tasks::commands::schedule_progressive_task_group,
-        tasks::commands::cancel_progressive_task,
-        tasks::commands::resume_progressive_task,
-        tasks::commands::stop_progressive_task,
-        tasks::commands::retrieve_progressive_task_list,
-        tasks::commands::create_transient_task,
-        tasks::commands::get_transient_task,
-        tasks::commands::set_transient_task_state,
-        tasks::commands::cancel_transient_task,
-        tasks::commands::cancel_progressive_task_group,
-        tasks::commands::stop_progressive_task_group,
-        tasks::commands::resume_progressive_task_group,
-        tasks::commands::delete_progressive_task_group,
+        extension::commands::retrieve_extension_list,
+        extension::commands::add_extension,
+        extension::commands::delete_extension,
         utils::commands::retrieve_memory_info,
-        utils::commands::extract_filename,
-        utils::commands::delete_file,
-        utils::commands::delete_directory,
+        utils::commands::retrieve_resolution_upbound,
         utils::commands::retrieve_truetype_font_list,
         utils::commands::check_service_availability,
+        utils::commands::extract_filename,
+        utils::commands::create_window,
+        utils::commands::delete_file,
+        utils::commands::delete_directory,
+        utils::commands::read_file,
+        utils::commands::write_file,
       ])
       .setup(|app| {
         // init APP_DATA_DIR
@@ -213,6 +211,7 @@ pub async fn run() {
         let os = launcher_config.basic_info.platform.clone();
         let exe_sha256 = launcher_config.basic_info.exe_sha256.clone();
         let auto_purge_launcher_logs = launcher_config.general.advanced.auto_purge_launcher_logs;
+        let launcher_mcp_config = launcher_config.intelligence.mcp_server.launcher.clone();
         app.manage(Mutex::new(launcher_config));
 
         let account_info = AccountInfo::load().unwrap_or_default();
@@ -224,28 +223,31 @@ pub async fn run() {
 
         let instances: HashMap<String, Instance> = HashMap::new();
         app.manage(Mutex::new(instances));
-
-        let chat_history = ChatHistory::load().unwrap_or_default();
-        app.manage(Mutex::new(chat_history));
+        app.manage(InstanceRefreshLock::default());
 
         let javas: Vec<JavaInfo> = vec![];
         app.manage(Mutex::new(javas));
+        app.manage(JavaDiscovery::default());
 
         let mod_database = ModDataBase::new();
         app.manage(Mutex::new(mod_database));
 
-        app.manage(Box::pin(TaskMonitor::new(app.handle().clone())));
-
         let local_mod_translations = LocalModTranslationsCache::load().unwrap_or_default();
         app.manage(Mutex::new(local_mod_translations));
 
-        let client = build_sjmcl_client(app.handle(), true, false);
+        let resource_translations = ResourceTranslationsCache::load().unwrap_or_default();
+        app.manage(Mutex::new(resource_translations));
+
+        let client = build_sjmcl_general_client(app.handle(), true);
         app.manage(client);
+
+        let download_client = build_sjmcl_download_client(app.handle(), true);
+        app
+          .handle()
+          .plugin(download::init_plugin(download_client))?;
 
         let launching_queue = Vec::<LaunchingState>::new();
         app.manage(Mutex::new(launching_queue));
-
-        app.manage(Mutex::new(AgentState::default()));
 
         // start local yggdrasil server for offline accounts
         let local_ygg_server = YggdrasilServer::new();
@@ -273,24 +275,21 @@ pub async fn run() {
         // Refresh all instances
         let app_handle = app.handle().clone();
         tauri::async_runtime::spawn(async move {
-          refresh_and_update_instances(&app_handle, true).await;
+          refresh_and_update_instances(&app_handle).await;
         });
 
         // Refresh all javas
         let app_handle = app.handle().clone();
         tauri::async_runtime::spawn(async move {
-          refresh_and_update_javas(&app_handle).await;
+          if let Err(error) = ensure_java_discovery(&app_handle).await {
+            log::warn!("Java discovery failed: {:?}", error);
+          }
         });
 
         // Initialize mod database
         let app_handle = app.handle().clone();
         tauri::async_runtime::spawn(async move {
           initialize_mod_db(&app_handle).await.unwrap_or_default();
-        });
-
-        let app_handle = app.handle().clone();
-        tauri::async_runtime::spawn(async move {
-          tasks::background::monitor_background_process(app_handle).await;
         });
 
         // Send statistics
@@ -306,6 +305,11 @@ pub async fn run() {
           });
         }
 
+        let app_handle = app.handle().clone();
+        tauri::async_runtime::spawn(async move {
+          let _ = auto_clear_download_cache(&app_handle).await;
+        });
+
         // On platforms other than macOS, set the menu to empty to hide the default menu.
         // On macOS, some shortcuts depend on default menu: https://github.com/tauri-apps/tauri/issues/12458
         #[cfg(not(target_os = "macos"))]
@@ -318,10 +322,10 @@ pub async fn run() {
         // on Windows, setup overlay native caption buttons
         #[cfg(target_os = "windows")]
         {
-          if let Some(main_window) = app.get_webview_window("main") {
-            if let Err(e) = main_window.create_overlay_titlebar() {
-              log::warn!("Failed to setup native windows caption buttons: {e}");
-            }
+          if let Some(main_window) = app.get_webview_window("main")
+            && let Err(e) = main_window.create_overlay_titlebar()
+          {
+            log::warn!("Failed to setup native windows caption buttons: {e}");
           }
         }
 
@@ -330,21 +334,76 @@ pub async fn run() {
         #[cfg(any(target_os = "linux", target_os = "windows"))]
         {
           use tauri_plugin_deep_link::DeepLinkExt;
-          app.deep_link().register_all()?;
+          if let Err(e) = app.deep_link().register_all() {
+            log::warn!("Failed to register deep links: {e}");
+          }
+        }
+
+        // Start the launcher MCP server if enabled
+        if launcher_mcp_config.enabled {
+          intelligence::mcp_server::launcher::run(app.handle().clone(), &launcher_mcp_config);
         }
 
         Ok(())
       })
       .build(tauri::generate_context!())
-      .expect("error while building tauri application")
-      .run_return(|_, _| {})
+      // Catch and show a native error dialog when Tauri fails to initialize.
+      // A plain panic would be invisible to the user by default, and tauri-plugin-dialog isn't available since the app never started.
+      .unwrap_or_else(|e| {
+        log::error!("Failed to build Tauri application: {:?}", e);
+        eprintln!("Failed to build Tauri application: {:?}", e); // fallback when logging is not available
+        native_dialog::DialogBuilder::message()
+          .set_title("Initialization error")
+          .set_text(format!("Cannot initialize SJMCL due to an error:\n{e}"))
+          .set_level(native_dialog::MessageLevel::Error)
+          .alert()
+          .show()
+          .ok();
+        std::process::exit(1);
+      })
+      .run_return(|app_handle, event| {
+        match event {
+          // .mrpack file association (cold start, reopen with deeplink)
+          tauri::RunEvent::Ready => {
+            #[cfg(not(target_os = "macos"))]
+            {
+              for arg in std::env::args() {
+                if arg.ends_with(".mrpack") && !arg.starts_with("sjmcl://") {
+                  open_modpack_deeplink(app_handle, &arg);
+                  break;
+                }
+              }
+            }
+          }
+          #[cfg(target_os = "macos")]
+          tauri::RunEvent::Opened { urls } => {
+            for url in urls {
+              if let Ok(path) = url.to_file_path()
+                && path.extension().is_some_and(|ext| ext == "mrpack")
+                && let Some(path_str) = path.to_str()
+              {
+                open_modpack_deeplink(app_handle, path_str);
+              }
+            }
+          }
+          // set normal exit flag.
+          tauri::RunEvent::Exit => {
+            log::info!("Launcher exited normally.");
+            let _ = LauncherConfig::load().map(|mut config| {
+              config.last_run_exited_normally = true;
+              let _ = config.save();
+            });
+          }
+          _ => {}
+        }
+      })
   };
 
-  log::info!("Launcher exited with code {exit_code}.");
-  let _ = LauncherConfig::load().map(|mut config| {
-    config.last_run_exited_normally = exit_code == 0;
-    let _ = config.save();
-  });
+  // log::info!("Launcher exited with code {exit_code}.");
+  // let _ = LauncherConfig::load().map(|mut config| {
+  //   config.last_run_exited_normally = exit_code == 0;
+  //   let _ = config.save();
+  // });
 
   std::process::exit(exit_code);
 }
